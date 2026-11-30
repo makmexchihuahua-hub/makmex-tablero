@@ -673,6 +673,23 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 .piPaso{border:1.5px solid var(--ok);background:var(--ok-soft);border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:13.5px}
 .piCarac{font-size:12.5px;color:var(--ink-2);margin:0 0 10px}.piCarac summary{cursor:pointer;color:var(--ink-3)}
 
+/* precio ideal · por publicar */
+.puFila{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 8px}
+.puR{display:grid;grid-template-columns:26px 56px minmax(120px,1.4fr) repeat(3,72px) 132px minmax(110px,1.3fr) 178px;gap:8px;align-items:center;font-size:13.5px}
+.puR .ft{width:52px;height:52px;border-radius:8px;background:#fff;border:1px solid var(--line);object-fit:contain;display:block}
+.puR .ft.vacia{display:flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:10px}
+.puR input[type=checkbox]{width:20px;height:20px}
+.puR .piChip,.puFila>.piChip{white-space:normal;display:inline-block;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.puR .puB{display:flex;gap:6px;justify-content:flex-end}.puR .puB .invbtn{padding:7px 12px}
+.puR small{display:block;font-size:11px;color:var(--ink-3)}.puR b{font-family:var(--display);font-size:17px}
+.puR .sube{color:var(--ok)}.puR .baja{color:var(--bad,#b3261e)}
+.puDet{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:13px;overflow-x:auto}
+.puDet table{border-collapse:collapse}.puDet td,.puDet th{padding:3px 9px;text-align:right;white-space:nowrap}.puDet td:first-child,.puDet th:first-child{text-align:left}
+.puCmd{display:inline-block;max-width:100%;overflow-x:auto;background:var(--surface-2);border-radius:8px;padding:6px 10px;font-family:ui-monospace,monospace;font-size:12.5px;user-select:all}
+#piGrid.puGrid{display:block}
+#puPub:disabled,#puXls:disabled{opacity:.4;cursor:default}
+@media (max-width:760px){.puR{grid-template-columns:26px minmax(0,1fr) minmax(0,1fr)}.puR .ft,.puR .ft.vacia{display:none}.puR .puM,.puR .puAv,.puR .puB{grid-column:2 / -1}.puR .puB{justify-content:flex-start}.puR .puI{grid-column:2}.puR .puD{grid-column:3}}
+
 /* proyectos e ideas */
 #p-proyectos{display:none}
 .przTabs{display:flex;gap:8px;margin:2px 0 10px;flex-wrap:wrap;align-items:center}
@@ -1055,7 +1072,7 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
   </section>
   <section class="panel ancho" id="p-precio">
     <h2>Precio ideal <small id="piSubTit"></small></h2>
-    <div class="piTabs" id="piTabs"><button type="button" class="rgChip sel" data-pit="nuevos">Nuevos<span class="cnt2" id="piNN">0</span></button><button type="button" class="rgChip" data-pit="catalogo">Catálogo<span class="cnt2" id="piNC">0</span></button></div>
+    <div class="piTabs" id="piTabs"><button type="button" class="rgChip sel" data-pit="nuevos">Nuevos<span class="cnt2" id="piNN">0</span></button><button type="button" class="rgChip" data-pit="catalogo">Catálogo<span class="cnt2" id="piNC">0</span></button><button type="button" class="rgChip" data-pit="publicar">Por publicar<span class="cnt2" id="piNP">–</span></button></div>
     <div id="piPaso"></div>
     <div class="piBarra" id="piBarra"></div>
     <div class="piGrid" id="piGrid"></div>
@@ -5952,6 +5969,162 @@ function spPintarAviso() {
 document.getElementById("btnSurtir").addEventListener("click", spEmpezar);
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("#spCapa").classList.contains("hidden")) spCerrar(); });
 
+/* ---------------- precio ideal · por publicar ---------------- */
+const PU = {pag: null, ofertas: null, combos: [], filas: [], sicar: {}, hist: {}, marca: new Set(), abierto: new Set(), cuando: 0, cargando: 0, error: "", falta: false, msg: ""};
+const PU_G = ["AA", "A", "B", "C", "D", "E", "F"];
+const PU_CMD = "open ~/makmex/sitio/comandos/publicar_precios.command";
+const puIgual = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
+async function puPagina() {   // lo que de verdad trae la página (pedido.json primero: si está en los dos, manda grados.json)
+  const baja = (a, opc) => fetch("https://makmex.com/" + a + "?t=" + Date.now(), {cache: "no-store"}).then(r => { if (!r.ok) { if (opc) return null; throw new Error("no pude leer " + a + " de la página"); } return r.json(); });
+  const [g, e, of, co] = await Promise.all([baja("grados.json"), baja("pedido.json"), baja("ofertas.json", true).catch(() => null), baja("combos.json", true).catch(() => null)]);
+  const pag = {}, ix = {}; e.cols.forEach((k, i) => ix[k] = i);
+  for (const f of e.rows) if (Array.isArray(f[ix.pp])) { const o = {}; for (const k of ["pp", "kt", "kp", "bat", "car"]) o[k] = f[ix[k]] || null; pag[String(f[ix.model]).toUpperCase()] = o; }
+  for (const m in g.m) if (Array.isArray(g.m[m].pp)) { const o = {}; for (const k of ["pp", "kt", "kp", "bat", "car"]) o[k] = g.m[m][k] || null; pag[m.toUpperCase()] = o; }
+  const hoy = hoyStr();
+  PU.pag = pag; PU.combos = (co && co.combos) || [];
+  PU.ofertas = of && of.m && (!of.inicio || hoy >= of.inicio) && (!of.fin || hoy <= of.fin) ? {fin: of.fin, m: new Set(Object.keys(of.m).map(x => x.toUpperCase()))} : null;
+}
+async function puCargar(forzar) {
+  if (PU.cargando || (!forzar && Date.now() - PU.cuando < 120000)) return;
+  PU.cargando = 1; PU.error = "";
+  try {
+    await puPagina();
+    try { PU.filas = await q("precio_publicacion", "select=id,modelo,tipo,estado,antes,despues,origen,detalle,autorizado_en,aplicado_en&order=id.desc"); PU.falta = false; }
+    catch (e) { if (!/404|PGRST2|does not exist|schema cache/i.test(e.message)) throw e; PU.falta = true; PU.filas = []; }
+    const ms = puLista().map(x => x.p.modelo); PU.sicar = {};
+    for (let i = 0; i < ms.length; i += 20) {
+      const claves = ms.slice(i, i + 20).flatMap(m => PU_G.map(g => m + "-" + g));
+      for (const f of await q("sicar_existencia", "select=suc,clave,precio1&clave=in." + enLista(claves) + "&order=clave,suc")) if (Number(f.precio1) > 0) (PU.sicar[f.clave] = PU.sicar[f.clave] || new Set()).add(Math.round(Number(f.precio1)));
+    }
+    PU.cuando = Date.now();
+  } catch (e) { PU.error = e.message === "sesion" ? "Tu sesión venció: vuelve a entrar." : e.message; }
+  PU.cargando = 0;
+  if (PI.tab === "publicar") piPintar();
+}
+function puPieza(m) {   // batería o cargador del kit con el precio A que YA está en la página
+  const b = PU.pag[String(m || "").toUpperCase()], p = piRegistrados().find(x => x.modelo === String(m || "").toUpperCase());
+  if (!b || !p) return null;
+  const d = piDesc(p); return {kit: piRed(b.pp[1] * (1 - d.dk))};
+}
+function puNuevo(p, b) {   // {pp, kt, kp} que le tocan con la ficha de hoy; null si falta con qué calcular su kit
+  const v = piVar(p), pp = PU_G.map(g => v[g]), o = {pp, kt: null, kp: null};
+  if (b.kp) {
+    const bt = puPieza(b.bat), ca = puPieza(b.car); if (!bt || !ca) return null;
+    const p2 = pp.map(x => piRed(x * (1 - Number(p.l2))));
+    o.kt = p2.map(x => piRed(x + bt.kit * 1.12)); o.kp = p2.map(x => Math.round(x + bt.kit + ca.kit));
+  }
+  return o;
+}
+function puLista() {
+  if (!PU.pag) return [];
+  const L = [];
+  for (const p of piRegistrados()) {
+    const b = PU.pag[p.modelo]; if (!b || !(piAA(p) > 0)) continue;
+    const n = puNuevo(p, b), antes = {pp: b.pp, kt: b.kt || null, kp: b.kp || null}, t = piTipo(p);
+    const lejos = (x, y) => x && y && x.some((k, i) => Math.abs(k - y[i]) > 10);
+    const pp = n ? n.pp : PU_G.map(g => piVar(p)[g]);
+    if (pp[0] === b.pp[0] && !lejos(pp, b.pp) && !(n && lejos(n.kp, b.kp))) continue;
+    const pct = pp[0] / b.pp[0] - 1, avisos = [];
+    let no = "";
+    if (["BATERIAS", "CARGADORES", "COMBO"].includes(t)) no = "Es " + (t === "BATERIAS" ? "batería" : t === "CARGADORES" ? "cargador" : "combo") + ": mueve el precio de otros productos, se publica aparte";
+    else if (!n) no = "No encuentro el precio de su batería o cargador en la página";
+    if (no) avisos.push(no);
+    if (Math.abs(pct) > 0.15) avisos.push((pct > 0 ? "Sube" : "Baja") + " más de 15%");
+    if (PU.ofertas && PU.ofertas.m.has(p.modelo)) avisos.push("Con oferta vigente: se aplica al terminar (" + PU.ofertas.fin + ")");
+    if (pp[0] === b.pp[0]) avisos.push("El AA no cambia; cambian otras calificaciones o el kit");
+    L.push({p, b, antes, n, pp, pct, avisos, no});
+  }
+  return L.sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct) || a.p.modelo.localeCompare(b.p.modelo));
+}
+function puSicar(x) {   // qué precio trae SICAR (espejo de existencias): nuevo, el de la página, otro o sin dato
+  const r = {nuevo: 0, pagina: 0, otro: 0}, vistos = [];
+  PU_G.forEach((g, i) => (PU.sicar[x.p.modelo + "-" + g] || []).forEach(v => { vistos.push(g + " " + pesos(v)); r[v === x.pp[i] ? "nuevo" : v === x.b.pp[i] ? "pagina" : "otro"]++; }));
+  return {cual: !vistos.length ? "sin dato" : r.otro || (r.nuevo && r.pagina) ? "otro" : r.nuevo ? "nuevo" : "pagina", texto: vistos.join(" · ")};
+}
+const puEspera = () => PU.filas.filter(f => f.estado === "autorizado");
+const puMarcados = () => { const enE = new Set(puEspera().map(f => f.modelo)); return puLista().filter(x => PU.marca.has(x.p.modelo) && !x.no && !enE.has(x.p.modelo)); };
+function puDet(x) {
+  const t = (n, a, b) => a ? '<tr><td>' + n + ' · página</td>' + a.map(v => '<td>' + pesos(v) + '</td>').join("") + '</tr><tr><td><b>' + n + ' · nuevo</b></td>' + (b || []).map((v, i) => '<td>' + (v !== a[i] ? '<b>' + pesos(v) + '</b>' : pesos(v)) + '</td>').join("") + '</tr>' : "";
+  const cb = PU.combos.filter(c => (c.parts || []).some(k => String(k[0]).toUpperCase() === x.p.modelo)).map(c => c.code), S = puSicar(x), h = PU.hist[x.p.modelo];
+  return '<div class="puDet"><table><tr><th></th>' + PU_G.map(g => '<th>' + g + '</th>').join("") + '</tr>' + t("Solo", x.b.pp, x.pp) + (x.n ? t("Con batería", x.b.kt, x.n.kt) + t("Kit", x.b.kp, x.n.kp) : "") + '</table>' +
+    '<div class="piNota">SICAR: ' + esc(S.texto || "sin dato (el espejo solo trae claves con existencia)") + '</div>' +
+    (cb.length ? '<div class="piNota">Combos que lo incluyen (su precio se mueve): ' + esc(cb.join(", ")) + '</div>' : '') +
+    '<div class="piNota">Precio ideal: HD ' + (Number(x.p.precio_hd) || "—") + ' · dólar ' + (Number(x.p.dolar) || "—") + ' · % ' + (piPct4(x.p.pct_hd) || "—") + '</div>' +
+    '<div class="piHist">' + (h ? (h.length ? h.map(k => '<div>' + new Date(k.ts).toLocaleString("es-MX", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) + ' · <b>' + esc(k.campo) + '</b>: ' + esc(k.antes == null ? "—" : k.antes) + ' → ' + esc(k.despues == null ? "—" : k.despues) + (k.correo ? ' · ' + esc(k.correo) : '') + '</div>').join("") : 'Sin cambios a mano registrados.') : 'Cargando historial…') + '</div></div>';
+}
+function puFila(x, espera) {
+  const m = x.p.modelo, S = puSicar(x), s = {"sin dato": ["pen", "sin dato"], nuevo: ["ok", "ya trae el nuevo"], pagina: ["am", "sigue el de la página"], otro: ["ro", "otro precio"]}[S.cual];
+  return '<div class="puFila" data-pu="' + esc(m) + '"><div class="puR">' +
+    '<input type="checkbox" data-pum="' + esc(m) + '" aria-label="Marcar ' + esc(m) + '"' + (PU.marca.has(m) && !x.no && !espera ? " checked" : "") + (x.no || espera ? " disabled" : "") + '>' + piImg(x.p, "ft") +
+    '<div class="puM"><b>' + esc(m) + '</b><small>' + esc((x.p.marca || "") + " · " + (x.p.categoria || "")) + '</small></div>' +
+    '<div class="puI"><small>en la página</small><b class="num">' + pesos(x.b.pp[0]) + '</b></div><div class="puD"><small>nuevo</small><b class="num">' + pesos(x.pp[0]) + '</b></div>' +
+    '<div class="puI"><small>cambio</small><b class="num ' + (x.pct >= 0 ? "sube" : "baja") + '">' + (x.pct >= 0 ? "+" : "−") + Math.abs(x.pct * 100).toFixed(0) + '%</b></div>' +
+    '<div class="puD"><small>SICAR</small><span class="piChip ' + s[0] + '">' + s[1] + '</span></div>' +
+    '<div class="puAv">' + (espera ? '<span class="piChip ok">autorizado, en espera</span> ' : '') + x.avisos.map(a => '<span class="piChip ' + (x.no === a ? "ro" : "am") + '">' + esc(a) + '</span>').join(" ") + '</div>' +
+    '<div class="puB"><button type="button" class="invbtn" data-pud="' + esc(m) + '">' + (PU.abierto.has(m) ? "Ocultar" : "Ver") + '</button> <button type="button" class="invbtn" data-pue="' + esc(m) + '">Editar</button></div></div>' +
+    (PU.abierto.has(m) ? puDet(x) : '') + '</div>';
+}
+function puHistorial() {
+  const linea = (f, extra) => '<div class="puFila"><b>' + esc(f.modelo) + '</b>' + (f.tipo === "regreso" ? ' <span class="piChip pen">regreso</span>' : '') + ' · AA ' + pesos(f.antes.pp[0]) + ' → <b>' + pesos(f.despues.pp[0]) + '</b> · ' + extra + '</div>';
+  const enE = puEspera(), ap = PU.filas.filter(f => f.estado === "aplicado").sort((a, b) => String(b.aplicado_en).localeCompare(String(a.aplicado_en)) || b.id - a.id), vistos = new Set();
+  const enP = f => { const b = PU.pag && PU.pag[f.modelo]; return b && puIgual(b.pp, f.despues.pp) && puIgual(b.kt, f.despues.kt) && puIgual(b.kp, f.despues.kp); };
+  const A = ap.map(f => {
+    const ultimo = !vistos.has(f.modelo); vistos.add(f.modelo);
+    const libre = !enE.some(x => x.modelo === f.modelo);
+    return linea(f, new Date(f.aplicado_en).toLocaleString("es-MX", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) + " · " +
+      (!ultimo ? '<span class="piChip pen">reemplazado después</span>' : enP(f) ? '<span class="piChip ok">✓ en la página</span>' : '<span class="piChip ro">aplicado, pero la página todavía no lo trae</span>') +
+      (ultimo && libre && f.tipo === "cambio" ? ' <button type="button" class="invbtn" data-pur="' + f.id + '">Regresar al anterior</button>' : ''));
+  }).slice(0, 40).join("");
+  const C = PU.filas.filter(f => f.estado === "conflicto" && !PU.filas.some(y => y.modelo === f.modelo && y.id > f.id)).slice(0, 20).map(f => linea(f, '<span class="piChip ro">no se aplicó</span> ' + esc(f.detalle))).join("");
+  return (enE.length ? '<h3>En espera de tu doble clic (' + enE.length + ')</h3><div class="piPaso">Ya los autorizaste. Para aplicarlos y publicar, abre <b>publicar_precios.command</b>. Pega esto en la Terminal:<br><span class="puCmd">' + PU_CMD + '</span></div>' +
+      enE.map(f => linea(f, '<button type="button" class="invbtn rojo" data-puc="' + f.id + '">Cancelar</button>')).join("") : "") +
+    (C ? '<h3>No se pudieron aplicar</h3>' + C : "") + (A ? '<h3>Aplicados</h3>' + A : "");
+}
+function puPintar() {
+  const g = $("#piGrid"); g.classList.add("puGrid");
+  if (PU.cargando && !PU.pag) { $("#piBarra").innerHTML = ""; g.innerHTML = '<div class="cpVacio">Leyendo los precios de la página…</div>'; return; }
+  if (PU.error || !PU.pag) { $("#piBarra").innerHTML = '<button type="button" class="invbtn" id="puAct">Reintentar</button>'; g.innerHTML = '<div class="cpVacio">' + esc(PU.error || "Todavía no se leen los precios de la página.") + '</div>'; $("#puAct").onclick = () => puCargar(true); piAmarrar(); return; }
+  const L = puLista(), M = puMarcados(), enE = new Set(puEspera().map(f => f.modelo)), su = L.filter(x => x.pct > 0).length;
+  $("#piNP").textContent = L.length;
+  $("#piBarra").innerHTML = '<span class="piChip pen">' + L.length + ' distintos a la página · ' + su + ' suben · ' + L.filter(x => x.pct < 0).length + ' bajan</span>' +
+    '<button type="button" class="invbtn" id="puAct">Actualizar</button><button type="button" class="invbtn" id="puXls"' + (M.length ? "" : " disabled") + '>Excel SICAR (' + M.length + ')</button>' +
+    '<button type="button" class="invbtn lleno" id="puPub"' + (M.length && !PU.falta ? "" : " disabled") + '>PUBLICAR (' + M.length + ')</button>' + (PU.falta ? '<span class="piChip ro">falta correr 22_precio_publicar.sql</span>' : '');
+  g.innerHTML = (L.length ? L.map(x => puFila(x, enE.has(x.p.modelo))).join("") : '<div class="cpVacio">Todo coincide: la página trae los precios de Precio ideal.</div>') + puHistorial();
+  piAmarrar();
+  $("#puAct").onclick = () => puCargar(true);
+  $("#puXls").onclick = () => piXls(puMarcados().map(x => x.p), "SICAR-precios-" + hoyStr() + ".xls");
+  $("#puPub").onclick = puPublicar;
+  g.querySelectorAll("[data-pum]").forEach(c => c.onchange = () => { PU.marca[c.checked ? "add" : "delete"](c.dataset.pum); puPintar(); });
+  g.querySelectorAll("[data-pue]").forEach(b => b.onclick = () => piAbrir(b.dataset.pue));
+  g.querySelectorAll("[data-pud]").forEach(b => b.onclick = async () => {
+    const m = b.dataset.pud; if (PU.abierto.has(m)) { PU.abierto.delete(m); puPintar(); return; }
+    PU.abierto.add(m); puPintar();
+    try { PU.hist[m] = await q("precio_cambio", "select=id,campo,antes,despues,correo,ts&modelo=eq." + encodeURIComponent(m) + "&order=id.desc"); } catch (e) { PU.hist[m] = []; }
+    PU.hist[m] = PU.hist[m].filter(h => !["mercado", "notas", "portada", "decision", "estado"].includes(h.campo)).slice(0, 12);
+    if (PI.tab === "publicar") puPintar();
+  });
+  g.querySelectorAll("[data-puc]").forEach(b => b.onclick = () => puAccion(b, () => rpc("pi_autorizar_cancelar", {p_id: Number(b.dataset.puc)}), "Autorización cancelada"));
+  g.querySelectorAll("[data-pur]").forEach(b => b.onclick = () => { const f = PU.filas.find(x => String(x.id) === b.dataset.pur);
+    if (confirm("¿Regresar " + f.modelo + " en la página de " + pesos(f.despues.pp[0]) + " a " + pesos(f.antes.pp[0]) + "?\n\nLa ficha de Precio ideal no cambia: corrígela si ese ya no es el precio bueno.")) puAccion(b, () => rpc("pi_autorizar_regreso", {p_id: f.id}), "Regreso autorizado: falta el doble clic"); });
+}
+async function puAccion(b, llamada, bien) {
+  if (b) b.disabled = true;
+  try { await llamada(); toast(bien); } catch (e) { toast(e.message, true); }
+  await puCargar(true);
+}
+async function puPublicar() {
+  const b = $("#puPub"); b.disabled = true;
+  const antes = JSON.stringify(puMarcados().map(x => [x.p.modelo, x.antes, x.n]));
+  await puCargar(true);                       // se autoriza contra la página y lo que está en pantalla, no contra una copia vieja
+  if (PU.error) { toast(PU.error, true); return; }
+  const M = puMarcados();
+  if (!M.length || JSON.stringify(M.map(x => [x.p.modelo, x.antes, x.n])) !== antes) { toast("Los precios cambiaron mientras revisabas: vuelve a verlos antes de publicar", true); return; }
+  const su = M.filter(x => x.pct > 0).length, ba = M.filter(x => x.pct < 0).length, fuerte = M.filter(x => Math.abs(x.pct) > 0.15).length, viejo = M.filter(x => puSicar(x).cual !== "nuevo").length;
+  if (!confirm("¿Autorizar " + M.length + (M.length === 1 ? " producto" : " productos") + " para makmex.com y HandyMan?\n\n" + su + " suben · " + ba + " bajan" + (fuerte ? "\n" + fuerte + " cambian más de 15%" : "") +
+      (viejo ? "\n" + viejo + " todavía no traen el precio nuevo en SICAR (o no hay dato)" : "") + "\n\nNo se publica todavía: falta tu doble clic en la Mac.")) { piPintar(); return; }
+  await puAccion(null, () => rpc("pi_autorizar", {p_items: M.map(x => ({modelo: x.p.modelo, antes: x.antes, despues: x.n}))}).then(() => M.forEach(x => PU.marca.delete(x.p.modelo))), "Autorizados: falta tu doble clic en publicar_precios.command");
+}
+
 /* ---------------- precio ideal (nuevos + catálogo) ---------------- */
 const PI = {lista: [], fotos: {}, hist: {}, carac: {}, cuando: 0, cargando: 0, error: "", falta11: false, tab: "nuevos", filtro: "todos", busca: "", cat: "", ord: "vendidos",
             pag: 1, abierto: null, pila: [], ladoOrd: "vendidos", ladoTodo: false, inv: {}, invRef: null};
@@ -6134,6 +6307,8 @@ function piPintar() {
   document.querySelectorAll("#piTabs [data-pit]").forEach(b => b.classList.toggle("sel", b.dataset.pit === PI.tab));
   if (PI.error === "falta") { $("#piBarra").innerHTML = ""; g.innerHTML = '<div class="cpVacio" style="grid-column:1/-1">Falta correr <b>10_precio_ideal.sql</b> en Supabase.</div>'; return; }
   if (PI.error) { $("#piBarra").innerHTML = ""; g.innerHTML = '<div class="cpVacio" style="grid-column:1/-1">' + esc(PI.error) + '</div>'; return; }
+  if (PI.tab === "publicar") { puPintar(); return; }
+  g.classList.remove("puGrid");
   let barra = '<input type="search" id="piBusca" placeholder="Buscar modelo, marca o categoría" value="' + esc(PI.busca) + '">';
   if (PI.tab === "nuevos") {
     barra = [["todos", "Todos"], ["pendiente", "Pendientes"], ["aprobado", "Aprobados"], ["rechazado", "Rechazados"]].map(([k, t]) =>
@@ -6158,7 +6333,7 @@ function piPintar() {
   if (PI.tab === "nuevos") piFotosPortada(V.map(p => p.modelo)).then(() => { V.forEach(p => { const c = g.querySelector('[data-pim="' + CSS.escape(p.modelo) + '"] .ft'); if (c && c.tagName !== "IMG") { const d = PI.fotos[p.modelo] && PI.fotos[p.modelo][p.portada]; if (d) c.outerHTML = '<img class="ft" alt="" src="' + d + '">'; } }); }).catch(() => {});
 }
 function piAmarrar() {
-  document.querySelectorAll("#piTabs [data-pit]").forEach(b => b.onclick = () => { PI.tab = b.dataset.pit; PI.pag = 1; piPintar(); });
+  document.querySelectorAll("#piTabs [data-pit]").forEach(b => b.onclick = () => { PI.tab = b.dataset.pit; PI.pag = 1; piPintar(); if (PI.tab === "publicar") { puCargar(); piPintar(); } });
   document.querySelectorAll("#piBarra [data-pif]").forEach(b => b.onclick = () => { PI.filtro = b.dataset.pif; PI.pag = 1; piPintar(); });
   const bu = $("#piBusca"); if (bu) { let t = null; bu.onkeydown = ev => { if (ev.key !== "Enter") return; ev.preventDefault(); clearTimeout(t);   // lector: clave + Enter abre la ficha si queda una sola
       PI.busca = bu.value; PI.pag = 1; const L = piFiltrar(); if (L.length === 1) piAbrir(L[0].modelo); else piPintar(); };
