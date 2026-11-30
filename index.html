@@ -6001,8 +6001,9 @@ async function puCargar(forzar) {
   PU.cargando = 0;
   if (PI.tab === "publicar") piPintar();
 }
+function puIndice() { PU.ix = {}; for (const p of piRegistrados()) PU.ix[p.modelo] = p; return PU.ix; }
 function puPieza(m) {   // batería o cargador del kit con el precio A que YA está en la página
-  const b = PU.pag[String(m || "").toUpperCase()], p = piRegistrados().find(x => x.modelo === String(m || "").toUpperCase());
+  const b = PU.pag[String(m || "").toUpperCase()], p = (PU.ix || puIndice())[String(m || "").toUpperCase()];
   if (!b || !p) return null;
   const d = piDesc(p); return {kit: piRed(b.pp[1] * (1 - d.dk))};
 }
@@ -6017,7 +6018,7 @@ function puNuevo(p, b) {   // {pp, kt, kp} que le tocan con la ficha de hoy; nul
 }
 function puLista() {
   if (!PU.pag) return [];
-  const L = [];
+  const L = []; puIndice();
   for (const p of piRegistrados()) {
     const b = PU.pag[p.modelo]; if (!b || !(piAA(p) > 0)) continue;
     const n = puNuevo(p, b), antes = {pp: b.pp, kt: b.kt || null, kp: b.kp || null}, t = piTipo(p);
@@ -6042,7 +6043,12 @@ function puSicar(x) {   // qué precio trae SICAR (espejo de existencias): nuevo
   return {cual: !vistos.length ? "sin dato" : r.otro || (r.nuevo && r.pagina) ? "otro" : r.nuevo ? "nuevo" : "pagina", texto: vistos.join(" · ")};
 }
 const puEspera = () => PU.filas.filter(f => f.estado === "autorizado");
-const puMarcados = () => { const enE = new Set(puEspera().map(f => f.modelo)); return puLista().filter(x => PU.marca.has(x.p.modelo) && !x.no && !enE.has(x.p.modelo)); };
+const puEsp = m => puEspera().find(f => f.modelo === m);
+const puVigente = (x, f) => f.tipo === "cambio" && x.n && puIgual(f.despues.pp, x.n.pp) && puIgual(f.despues.kt, x.n.kt) && puIgual(f.despues.kp, x.n.kp);   // ¿lo autorizado sigue siendo lo que dice la ficha?
+const puMarcados = () => puLista().filter(x => PU.marca.has(x.p.modelo) && !x.no);                   // para el Excel: también lo ya autorizado
+const puPorAutorizar = () => puMarcados().filter(x => { const f = puEsp(x.p.modelo); return !f || (f.tipo === "cambio" && !puVigente(x, f)); });   // para PUBLICAR: lo que falta autorizar
+const puAutorizados = () => puLista().filter(x => { const f = puEsp(x.p.modelo); return f && puVigente(x, f); });
+const puXls = L => piXls(L.map(x => x.p), "SICAR-precios-" + hoyStr() + ".xls");
 function puDet(x) {
   const t = (n, a, b) => a ? '<tr><td>' + n + ' · página</td>' + a.map(v => '<td>' + pesos(v) + '</td>').join("") + '</tr><tr><td><b>' + n + ' · nuevo</b></td>' + (b || []).map((v, i) => '<td>' + (v !== a[i] ? '<b>' + pesos(v) + '</b>' : pesos(v)) + '</td>').join("") + '</tr>' : "";
   const cb = PU.combos.filter(c => (c.parts || []).some(k => String(k[0]).toUpperCase() === x.p.modelo)).map(c => c.code), S = puSicar(x), h = PU.hist[x.p.modelo];
@@ -6055,12 +6061,12 @@ function puDet(x) {
 function puFila(x, espera) {
   const m = x.p.modelo, S = puSicar(x), s = {"sin dato": ["pen", "sin dato"], nuevo: ["ok", "ya trae el nuevo"], pagina: ["am", "sigue el de la página"], otro: ["ro", "otro precio"]}[S.cual];
   return '<div class="puFila" data-pu="' + esc(m) + '"><div class="puR">' +
-    '<input type="checkbox" data-pum="' + esc(m) + '" aria-label="Marcar ' + esc(m) + '"' + (PU.marca.has(m) && !x.no && !espera ? " checked" : "") + (x.no || espera ? " disabled" : "") + '>' + piImg(x.p, "ft") +
+    '<input type="checkbox" data-pum="' + esc(m) + '" aria-label="Marcar ' + esc(m) + '"' + (PU.marca.has(m) && !x.no ? " checked" : "") + (x.no ? " disabled" : "") + '>' + piImg(x.p, "ft") +
     '<div class="puM"><b>' + esc(m) + '</b><small>' + esc((x.p.marca || "") + " · " + (x.p.categoria || "")) + '</small></div>' +
     '<div class="puI"><small>en la página</small><b class="num">' + pesos(x.b.pp[0]) + '</b></div><div class="puD"><small>nuevo</small><b class="num">' + pesos(x.pp[0]) + '</b></div>' +
     '<div class="puI"><small>cambio</small><b class="num ' + (x.pct >= 0 ? "sube" : "baja") + '">' + (x.pct >= 0 ? "+" : "−") + Math.abs(x.pct * 100).toFixed(0) + '%</b></div>' +
     '<div class="puD"><small>SICAR</small><span class="piChip ' + s[0] + '">' + s[1] + '</span></div>' +
-    '<div class="puAv">' + (espera ? '<span class="piChip ok">autorizado, en espera</span> ' : '') + x.avisos.map(a => '<span class="piChip ' + (x.no === a ? "ro" : "am") + '">' + esc(a) + '</span>').join(" ") + '</div>' +
+    '<div class="puAv">' + (!espera ? '' : espera.tipo === "regreso" ? '<span class="piChip pen">regreso en espera</span> ' : puVigente(x, espera) ? '<span class="piChip ok">autorizado, en espera</span> ' : '<span class="piChip ro">la ficha cambió después de autorizar: márcalo y autorízalo otra vez</span> ') + x.avisos.map(a => '<span class="piChip ' + (x.no === a ? "ro" : "am") + '">' + esc(a) + '</span>').join(" ") + '</div>' +
     '<div class="puB"><button type="button" class="invbtn" data-pud="' + esc(m) + '">' + (PU.abierto.has(m) ? "Ocultar" : "Ver") + '</button> <button type="button" class="invbtn" data-pue="' + esc(m) + '">Editar</button></div></div>' +
     (PU.abierto.has(m) ? puDet(x) : '') + '</div>';
 }
@@ -6076,7 +6082,7 @@ function puHistorial() {
       (ultimo && libre && f.tipo === "cambio" ? ' <button type="button" class="invbtn" data-pur="' + f.id + '">Regresar al anterior</button>' : ''));
   }).slice(0, 40).join("");
   const C = PU.filas.filter(f => f.estado === "conflicto" && !PU.filas.some(y => y.modelo === f.modelo && y.id > f.id)).slice(0, 20).map(f => linea(f, '<span class="piChip ro">no se aplicó</span> ' + esc(f.detalle))).join("");
-  return (enE.length ? '<h3>En espera de tu doble clic (' + enE.length + ')</h3><div class="piPaso">Ya los autorizaste. Para aplicarlos y publicar, abre <b>publicar_precios.command</b>. Pega esto en la Terminal:<br><span class="puCmd">' + PU_CMD + '</span></div>' +
+  return (enE.length ? '<h3>En espera de tu doble clic (' + enE.length + ')</h3><div class="piPaso"><b>1.</b> Importa en SICAR el Excel de lo autorizado: <button type="button" class="invbtn" id="puXlsA"' + (puAutorizados().length ? "" : " disabled") + '>Excel SICAR de lo autorizado (' + puAutorizados().length + ')</button> <button type="button" class="invbtn rojo" id="puCanT">Cancelar todas (' + enE.length + ')</button><br><b>2.</b> Para aplicarlos y publicar, abre <b>publicar_precios.command</b>. Pega esto en la Terminal:<br><span class="puCmd">' + PU_CMD + '</span></div>' +
       enE.map(f => linea(f, '<button type="button" class="invbtn rojo" data-puc="' + f.id + '">Cancelar</button>')).join("") : "") +
     (C ? '<h3>No se pudieron aplicar</h3>' + C : "") + (A ? '<h3>Aplicados</h3>' + A : "");
 }
@@ -6084,15 +6090,18 @@ function puPintar() {
   const g = $("#piGrid"); g.classList.add("puGrid");
   if (PU.cargando && !PU.pag) { $("#piBarra").innerHTML = ""; g.innerHTML = '<div class="cpVacio">Leyendo los precios de la página…</div>'; return; }
   if (PU.error || !PU.pag) { $("#piBarra").innerHTML = '<button type="button" class="invbtn" id="puAct">Reintentar</button>'; g.innerHTML = '<div class="cpVacio">' + esc(PU.error || "Todavía no se leen los precios de la página.") + '</div>'; $("#puAct").onclick = () => puCargar(true); piAmarrar(); return; }
-  const L = puLista(), M = puMarcados(), enE = new Set(puEspera().map(f => f.modelo)), su = L.filter(x => x.pct > 0).length;
+  const L = puLista(), M = puMarcados(), T = puPorAutorizar(), libres = L.filter(x => !x.no), todas = libres.length > 0 && M.length === libres.length, su = L.filter(x => x.pct > 0).length;
   $("#piNP").textContent = L.length;
   $("#piBarra").innerHTML = '<span class="piChip pen">' + L.length + ' distintos a la página · ' + su + ' suben · ' + L.filter(x => x.pct < 0).length + ' bajan</span>' +
-    '<button type="button" class="invbtn" id="puAct">Actualizar</button><button type="button" class="invbtn" id="puXls"' + (M.length ? "" : " disabled") + '>Excel SICAR (' + M.length + ')</button>' +
-    '<button type="button" class="invbtn lleno" id="puPub"' + (M.length && !PU.falta ? "" : " disabled") + '>PUBLICAR (' + M.length + ')</button>' + (PU.falta ? '<span class="piChip ro">falta correr 22_precio_publicar.sql</span>' : '');
-  g.innerHTML = (L.length ? L.map(x => puFila(x, enE.has(x.p.modelo))).join("") : '<div class="cpVacio">Todo coincide: la página trae los precios de Precio ideal.</div>') + puHistorial();
+    '<button type="button" class="invbtn" id="puAct">Actualizar</button><button type="button" class="invbtn" id="puTodos"' + (libres.length ? "" : " disabled") + '>' + (todas ? "Quitar marcas" : "Marcar todos") + '</button><button type="button" class="invbtn" id="puXls"' + (M.length ? "" : " disabled") + '>Excel SICAR (' + M.length + ')</button>' +
+    '<button type="button" class="invbtn lleno" id="puPub"' + (T.length && !PU.falta ? "" : " disabled") + '>PUBLICAR (' + T.length + ')</button>' + (PU.falta ? '<span class="piChip ro">falta correr 22_precio_publicar.sql</span>' : '');
+  g.innerHTML = (L.length ? L.map(x => puFila(x, puEsp(x.p.modelo))).join("") : '<div class="cpVacio">Todo coincide: la página trae los precios de Precio ideal.</div>') + puHistorial();
   piAmarrar();
   $("#puAct").onclick = () => puCargar(true);
-  $("#puXls").onclick = () => piXls(puMarcados().map(x => x.p), "SICAR-precios-" + hoyStr() + ".xls");
+  $("#puXls").onclick = () => puXls(puMarcados());
+  $("#puTodos").onclick = () => { if (todas) PU.marca.clear(); else libres.forEach(x => PU.marca.add(x.p.modelo)); puPintar(); };
+  const xa = $("#puXlsA"); if (xa) xa.onclick = () => puXls(puAutorizados());
+  const ct = $("#puCanT"); if (ct) ct.onclick = () => puCancelarTodas(ct);
   $("#puPub").onclick = puPublicar;
   g.querySelectorAll("[data-pum]").forEach(c => c.onchange = () => { PU.marca[c.checked ? "add" : "delete"](c.dataset.pum); puPintar(); });
   g.querySelectorAll("[data-pue]").forEach(b => b.onclick = () => piAbrir(b.dataset.pue));
@@ -6112,17 +6121,25 @@ async function puAccion(b, llamada, bien) {
   try { await llamada(); toast(bien); } catch (e) { toast(e.message, true); }
   await puCargar(true);
 }
+async function puCancelarTodas(b) {
+  const E = puEspera();
+  if (!confirm("¿Cancelar " + E.length + (E.length === 1 ? " autorización" : " autorizaciones") + " en espera?\n\nLas fichas de Precio ideal no cambian; las puedes volver a autorizar.")) return;
+  b.disabled = true; let bien = 0, error = "";
+  for (const f of E) { try { await rpc("pi_autorizar_cancelar", {p_id: f.id}); bien++; } catch (e) { error = e.message; } }
+  toast(bien + " de " + E.length + " canceladas" + (error ? " · " + error : ""), !!error);
+  await puCargar(true);
+}
 async function puPublicar() {
   const b = $("#puPub"); b.disabled = true;
-  const antes = JSON.stringify(puMarcados().map(x => [x.p.modelo, x.antes, x.n]));
+  const antes = JSON.stringify(puPorAutorizar().map(x => [x.p.modelo, x.antes, x.n]));
   await puCargar(true);                       // se autoriza contra la página y lo que está en pantalla, no contra una copia vieja
   if (PU.error) { toast(PU.error, true); return; }
-  const M = puMarcados();
+  const M = puPorAutorizar();
   if (!M.length || JSON.stringify(M.map(x => [x.p.modelo, x.antes, x.n])) !== antes) { toast("Los precios cambiaron mientras revisabas: vuelve a verlos antes de publicar", true); return; }
   const su = M.filter(x => x.pct > 0).length, ba = M.filter(x => x.pct < 0).length, fuerte = M.filter(x => Math.abs(x.pct) > 0.15).length, viejo = M.filter(x => puSicar(x).cual !== "nuevo").length;
   if (!confirm("¿Autorizar " + M.length + (M.length === 1 ? " producto" : " productos") + " para makmex.com y HandyMan?\n\n" + su + " suben · " + ba + " bajan" + (fuerte ? "\n" + fuerte + " cambian más de 15%" : "") +
       (viejo ? "\n" + viejo + " todavía no traen el precio nuevo en SICAR (o no hay dato)" : "") + "\n\nNo se publica todavía: falta tu doble clic en la Mac.")) { piPintar(); return; }
-  await puAccion(null, () => rpc("pi_autorizar", {p_items: M.map(x => ({modelo: x.p.modelo, antes: x.antes, despues: x.n}))}).then(() => M.forEach(x => PU.marca.delete(x.p.modelo))), "Autorizados: falta tu doble clic en publicar_precios.command");
+  await puAccion(null, () => rpc("pi_autorizar", {p_items: M.map(x => ({modelo: x.p.modelo, antes: x.antes, despues: x.n}))}), "Autorizados: falta tu doble clic en publicar_precios.command");
 }
 
 /* ---------------- precio ideal (nuevos + catálogo) ---------------- */
