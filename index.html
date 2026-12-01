@@ -686,8 +686,10 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 .puDet{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:13px;overflow-x:auto}
 .puDet table{border-collapse:collapse}.puDet td,.puDet th{padding:3px 9px;text-align:right;white-space:nowrap}.puDet td:first-child,.puDet th:first-child{text-align:left}
 .puCmd{display:inline-block;max-width:100%;overflow-x:auto;background:var(--surface-2);border-radius:8px;padding:6px 10px;font-family:ui-monospace,monospace;font-size:12.5px;user-select:all}
+.puFila>label{display:inline;margin:0}.puFila>label input[type=checkbox]{width:20px;height:20px;vertical-align:middle;margin-right:6px}
+.puAp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.puAp select{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font:inherit;color:inherit}
 #piGrid.puGrid{display:block}
-#puPub:disabled,#puXls:disabled{opacity:.4;cursor:default}
+#puPub:disabled,#puXls:disabled,#puXlsAp:disabled{opacity:.4;cursor:default}
 @media (max-width:760px){.puR{grid-template-columns:26px minmax(0,1fr) minmax(0,1fr)}.puR .ft,.puR .ft.vacia{display:none}.puR .puM,.puR .puAv,.puR .puB{grid-column:2 / -1}.puR .puB{justify-content:flex-start}.puR .puI{grid-column:2}.puR .puD{grid-column:3}}
 
 /* proyectos e ideas */
@@ -6020,7 +6022,7 @@ document.getElementById("btnSurtir").addEventListener("click", spEmpezar);
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("#spCapa").classList.contains("hidden")) spCerrar(); });
 
 /* ---------------- precio ideal · por publicar ---------------- */
-const PU = {pag: null, ofertas: null, combos: [], filas: [], sicar: {}, hist: {}, marca: new Set(), abierto: new Set(), cuando: 0, cargando: 0, error: "", falta: false, msg: ""};
+const PU = {pag: null, ofertas: null, combos: [], filas: [], sicar: {}, hist: {}, marca: new Set(), marcaA: new Set(), diaA: "", abierto: new Set(), cuando: 0, cargando: 0, error: "", falta: false, msg: ""};
 const PU_G = ["AA", "A", "B", "C", "D", "E", "F"];
 const PU_CMD = "open ~/makmex/sitio/comandos/publicar_precios.command";
 const puIgual = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
@@ -6099,6 +6101,20 @@ const puMarcados = () => puLista().filter(x => PU.marca.has(x.p.modelo) && !x.no
 const puPorAutorizar = () => puMarcados().filter(x => { const f = puEsp(x.p.modelo); return !f || (f.tipo === "cambio" && !puVigente(x, f)); });   // para PUBLICAR: lo que falta autorizar
 const puAutorizados = () => puLista().filter(x => { const f = puEsp(x.p.modelo); return f && puVigente(x, f); });
 const puXls = L => piXls(L.map(x => x.p), "SICAR-precios-" + hoyStr() + ".xls");
+/* aplicados: lo último que se aplicó de cada modelo. El Excel se arma con la ficha, así que solo va si la ficha sigue en ese precio */
+const puDia = f => new Date(f.aplicado_en).toLocaleDateString("en-CA");
+function puAplicados() {
+  const vistos = new Set(), ix = puIndice();
+  return PU.filas.filter(f => f.estado === "aplicado").sort((a, b) => String(b.aplicado_en).localeCompare(String(a.aplicado_en)) || b.id - a.id).map(f => {
+    const ultimo = !vistos.has(f.modelo), p = ix[f.modelo]; vistos.add(f.modelo);
+    const v = p && piAA(p) > 0 ? piVar(p) : null, pp = v && PU_G.map(g => v[g]);
+    const no = !ultimo ? "reemplazado después" : !pp ? "ya no está en Precio ideal" : piTipo(p) === "COMBO" ? "es combo: se arma aparte" : !puIgual(pp, f.despues.pp) ? "la ficha ya trae otro precio: no va en el Excel" : "";
+    const k = !no && f.despues.kt && f.despues.kp && PU_G.some((g, i) => { const [a, b] = piXlsPrecios(p, v[g]); return Math.abs(a - f.despues.kt[i]) > 10 || Math.abs(b - f.despues.kp[i]) > 10; });
+    return {f, p, ultimo, no, aviso: k ? "precio 2 o 3 del Excel distinto a la página (su batería o cargador cambió en la ficha)" : ""};
+  });
+}
+const puApVista = () => puAplicados().filter(x => !PU.diaA || puDia(x.f) === PU.diaA);
+const puApExcel = () => { const V = puApVista().filter(x => !x.no), M = V.filter(x => PU.marcaA.has(x.f.modelo)); return M.length ? M : V; };   // los marcados; sin marcas, todos los que se ven
 function puDet(x) {
   const t = (n, a, b) => a ? '<tr><td>' + n + ' · página</td>' + a.map(v => '<td>' + pesos(v) + '</td>').join("") + '</tr><tr><td><b>' + n + ' · nuevo</b></td>' + (b || []).map((v, i) => '<td>' + (v !== a[i] ? '<b>' + pesos(v) + '</b>' : pesos(v)) + '</td>').join("") + '</tr>' : "";
   const cb = PU.combos.filter(c => (c.parts || []).some(k => String(k[0]).toUpperCase() === x.p.modelo)).map(c => c.code), S = puSicar(x), h = PU.hist[x.p.modelo];
@@ -6121,20 +6137,26 @@ function puFila(x, espera) {
     (PU.abierto.has(m) ? puDet(x) : '') + '</div>';
 }
 function puHistorial() {
-  const linea = (f, extra) => '<div class="puFila"><b>' + esc(f.modelo) + '</b>' + (f.tipo === "regreso" ? ' <span class="piChip pen">regreso</span>' : '') + ' · AA ' + pesos(f.antes.pp[0]) + ' → <b>' + pesos(f.despues.pp[0]) + '</b> · ' + extra + '</div>';
-  const enE = puEspera(), ap = PU.filas.filter(f => f.estado === "aplicado").sort((a, b) => String(b.aplicado_en).localeCompare(String(a.aplicado_en)) || b.id - a.id), vistos = new Set();
+  const linea = (f, extra, antes) => '<div class="puFila">' + (antes || "") + '<b>' + esc(f.modelo) + '</b>' + (f.tipo === "regreso" ? ' <span class="piChip pen">regreso</span>' : '') + ' · AA ' + pesos(f.antes.pp[0]) + ' → <b>' + pesos(f.despues.pp[0]) + '</b> · ' + extra + '</div>';
+  const enE = puEspera(), todosA = puAplicados(), V = puApVista(), puede = V.filter(x => !x.no), mA = puede.filter(x => PU.marcaA.has(x.f.modelo)).length, dias = {};
+  todosA.forEach(x => { const d = puDia(x.f); dias[d] = (dias[d] || 0) + 1; });
   const enP = f => { const b = PU.pag && PU.pag[f.modelo]; return b && puIgual(b.pp, f.despues.pp) && puIgual(b.kt, f.despues.kt) && puIgual(b.kp, f.despues.kp); };
-  const A = ap.map(f => {
-    const ultimo = !vistos.has(f.modelo); vistos.add(f.modelo);
+  const A = V.slice(0, 300).map(({f, ultimo, no, aviso}) => {
     const libre = !enE.some(x => x.modelo === f.modelo);
     return linea(f, new Date(f.aplicado_en).toLocaleString("es-MX", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) + " · " +
       (!ultimo ? '<span class="piChip pen">reemplazado después</span>' : enP(f) ? '<span class="piChip ok">✓ en la página</span>' : '<span class="piChip ro">aplicado, pero la página todavía no lo trae</span>') +
-      (ultimo && libre && f.tipo === "cambio" ? ' <button type="button" class="invbtn" data-pur="' + f.id + '">Regresar al anterior</button>' : ''));
-  }).slice(0, 40).join("");
+      (ultimo && no ? ' <span class="piChip am">' + esc(no) + '</span>' : '') + (aviso ? ' <span class="piChip am">' + esc(aviso) + '</span>' : '') +
+      (ultimo && libre && f.tipo === "cambio" ? ' <button type="button" class="invbtn" data-pur="' + f.id + '">Regresar al anterior</button>' : ''),
+      ultimo ? '<label><input type="checkbox" data-puma="' + esc(f.modelo) + '" aria-label="Marcar ' + esc(f.modelo) + ' para el Excel"' + (no ? " disabled" : PU.marcaA.has(f.modelo) ? " checked" : "") + '></label>' : '');
+  }).join("");
+  const barraA = '<div class="piPaso puAp"><select id="puDiaA" aria-label="Día en que se aplicó"><option value="">Todos los días (' + todosA.length + ')</option>' +
+    Object.keys(dias).sort().reverse().map(d => '<option value="' + d + '"' + (d === PU.diaA ? " selected" : "") + '>' + new Date(d + "T12:00").toLocaleDateString("es-MX", {day: "numeric", month: "short"}) + ' (' + dias[d] + ')</option>').join("") + '</select>' +
+    '<button type="button" class="invbtn" id="puTodosA"' + (puede.length ? "" : " disabled") + '>' + (mA && mA === puede.length ? "Quitar marcas" : "Marcar todos") + '</button>' +
+    '<button type="button" class="invbtn" id="puXlsAp"' + (puede.length ? "" : " disabled") + '>Excel SICAR de ' + (mA ? "los marcados (" + mA : "todos los de abajo (" + puede.length) + ')</button></div>';
   const C = PU.filas.filter(f => f.estado === "conflicto" && !PU.filas.some(y => y.modelo === f.modelo && y.id > f.id)).slice(0, 20).map(f => linea(f, '<span class="piChip ro">no se aplicó</span> ' + esc(f.detalle))).join("");
   return (enE.length ? '<h3>En espera de tu doble clic (' + enE.length + ')</h3><div class="piPaso"><b>1.</b> Importa en SICAR el Excel de lo autorizado: <button type="button" class="invbtn" id="puXlsA"' + (puAutorizados().length ? "" : " disabled") + '>Excel SICAR de lo autorizado (' + puAutorizados().length + ')</button> <button type="button" class="invbtn rojo" id="puCanT">Cancelar todas (' + enE.length + ')</button><br><b>2.</b> Para aplicarlos y publicar, abre <b>publicar_precios.command</b>. Pega esto en la Terminal:<br><span class="puCmd">' + PU_CMD + '</span></div>' +
       enE.map(f => linea(f, '<button type="button" class="invbtn rojo" data-puc="' + f.id + '">Cancelar</button>')).join("") : "") +
-    (C ? '<h3>No se pudieron aplicar</h3>' + C : "") + (A ? '<h3>Aplicados</h3>' + A : "");
+    (C ? '<h3>No se pudieron aplicar</h3>' + C : "") + (todosA.length ? '<h3>Aplicados</h3>' + barraA + A : "");
 }
 function puPintar() {
   const g = $("#piGrid"); g.classList.add("puGrid");
@@ -6151,6 +6173,12 @@ function puPintar() {
   $("#puXls").onclick = () => puXls(puMarcados());
   $("#puTodos").onclick = () => { if (todas) PU.marca.clear(); else libres.forEach(x => PU.marca.add(x.p.modelo)); puPintar(); };
   const xa = $("#puXlsA"); if (xa) xa.onclick = () => puXls(puAutorizados());
+  const xp = $("#puXlsAp"); if (xp) {
+    xp.onclick = () => puXls(puApExcel());
+    $("#puDiaA").onchange = e => { PU.diaA = e.target.value; PU.marcaA.clear(); puPintar(); };
+    $("#puTodosA").onclick = () => { const P = puApVista().filter(x => !x.no); if (P.every(x => PU.marcaA.has(x.f.modelo))) PU.marcaA.clear(); else P.forEach(x => PU.marcaA.add(x.f.modelo)); puPintar(); };
+    g.querySelectorAll("[data-puma]").forEach(c => c.onchange = () => { PU.marcaA[c.checked ? "add" : "delete"](c.dataset.puma); puPintar(); });
+  }
   const ct = $("#puCanT"); if (ct) ct.onclick = () => puCancelarTodas(ct);
   $("#puPub").onclick = puPublicar;
   g.querySelectorAll("[data-pum]").forEach(c => c.onchange = () => { PU.marca[c.checked ? "add" : "delete"](c.dataset.pum); puPintar(); });
@@ -6723,6 +6751,25 @@ function xlsBiff(filas) {   // las filas (texto o número) → el flujo BIFF8 (l
   rec(0x0293, [...u16(0x8000), 0, 255]);              // estilo Normal
   const posHoja = partes.length + 4;                  // aquí va el brinco al BOF de la hoja (se parcha abajo)
   rec(0x0085, [...u32(0), ...u16(0), 8, 0, 69, 83, 84, 65, 78, 68, 65, 82]);                                   // BOUNDSHEET «ESTANDAR»
+  /* textos: cada uno UNA sola vez en la tabla compartida (SST) y la celda solo apunta a él, como lo guarda Excel
+     (la característica va igual en 7 renglones: el catálogo completo baja de 14.5 a 4 MB, 1 dic 2026). Los bloques son de 8,224 bytes: lo que no
+     cabe sigue en CONTINUE, y si se parte un texto, el bloque nuevo repite su marca de 1 o 2 bytes por letra. */
+  const textos = new Map(); let nText = 0;
+  const texto = v => { const s = String(v); return s.length > 4000 ? s.slice(0, 3999) + "…" : s; };
+  const esTexto = v => v !== "" && v != null && typeof v !== "number";
+  filas.forEach(fila => fila.forEach(v => { if (esTexto(v)) { const s = texto(v); nText++; if (!textos.has(s)) textos.set(s, textos.size); } }));
+  let blq = [...u32(nText), ...u32(textos.size)], prim = true;
+  const cierra = () => { rec(prim ? 0x00FC : 0x003C, blq); prim = false; blq = []; };
+  for (const s of textos.keys()) {
+    let alto = 0; for (let i = 0; i < s.length; i++) if (s.charCodeAt(i) > 255) { alto = 1; break; }
+    if (blq.length + 3 > 8224) cierra();
+    blq.push(...u16(s.length), alto);
+    for (let i = 0; i < s.length; i++) {
+      if (blq.length + 1 + alto > 8224) { cierra(); blq.push(alto); }
+      const cc = s.charCodeAt(i); blq.push(cc & 255); if (alto) blq.push((cc >> 8) & 255);
+    }
+  }
+  cierra();
   rec(0x000A, []);
   const ini = partes.length;
   partes[posHoja] = ini & 255; partes[posHoja + 1] = (ini >> 8) & 255; partes[posHoja + 2] = (ini >> 16) & 255; partes[posHoja + 3] = (ini >>> 24) & 255;
@@ -6731,40 +6778,42 @@ function xlsBiff(filas) {   // las filas (texto o número) → el flujo BIFF8 (l
   filas.forEach((fila, r) => fila.forEach((v, c) => {
     if (v === "" || v == null) return;
     if (typeof v === "number") { rec(0x0203, [...u16(r), ...u16(c), ...u16(15), ...f64(v)]); return; }         // NUMBER
-    let t = String(v); if (t.length > 4000) t = t.slice(0, 3999) + "…";
-    let alto = false; for (let i = 0; i < t.length; i++) if (t.charCodeAt(i) > 255) { alto = true; break; }
-    const ch = []; for (let i = 0; i < t.length; i++) { const cc = t.charCodeAt(i); ch.push(cc & 255); if (alto) ch.push((cc >> 8) & 255); }
-    rec(0x0204, [...u16(r), ...u16(c), ...u16(15), ...u16(t.length), alto ? 1 : 0, ...ch]);                    // LABEL (texto)
+    rec(0x00FD, [...u16(r), ...u16(c), ...u16(15), ...u32(textos.get(texto(v)))]);                             // LABELSST (apunta al texto)
   }));
   rec(0x000A, []);
   return Uint8Array.from(partes);
 }
 function xlsCfb(flujo) {   // mete el BIFF en su contenedor CDFV2: eso ES el archivo .xls
   const SEC = 512, nFlu = Math.ceil(flujo.length / SEC);
-  let nFat = 1;
-  while (nFat * 128 < nFat + 1 + nFlu) nFat++;
-  const total = nFat + 1 + nFlu;                       // sectores: [FAT…][directorio][flujo…]
+  let nFat = 1, nDif = 0;                              // el encabezado solo apunta a 109 sectores FAT (~7 MB); los demás van en sectores DIFAT (127 cada uno). Sin ellos Excel daba por dañado el catálogo completo
+  while (nFat * 128 < nFat + nDif + 1 + nFlu) { nFat++; nDif = nFat > 109 ? Math.ceil((nFat - 109) / 127) : 0; }
+  const nDir = nFat + nDif, total = nDir + 1 + nFlu;   // sectores: [FAT…][DIFAT…][directorio][flujo…]
   const f = new Uint8Array(512 + total * SEC), dv = new DataView(f.buffer);
   [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1].forEach((b, i) => { f[i] = b; });
   dv.setUint16(24, 0x003E, true); dv.setUint16(26, 3, true); dv.setUint16(28, 0xFFFE, true);
   dv.setUint16(30, 9, true); dv.setUint16(32, 6, true);
-  dv.setUint32(44, nFat, true); dv.setUint32(48, nFat, true); dv.setUint32(56, 4096, true);
+  dv.setUint32(44, nFat, true); dv.setUint32(48, nDir, true); dv.setUint32(56, 4096, true);
   dv.setUint32(60, 0xFFFFFFFE, true); dv.setUint32(64, 0, true);
-  dv.setUint32(68, 0xFFFFFFFE, true); dv.setUint32(72, 0, true);
+  dv.setUint32(68, nDif ? nFat : 0xFFFFFFFE, true); dv.setUint32(72, nDif, true);
   for (let i = 0; i < 109; i++) dv.setUint32(76 + i * 4, i < nFat ? i : 0xFFFFFFFF, true);
   for (let j = 0; j < nFat * 128; j++)
-    dv.setUint32(512 + j * 4, j >= total ? 0xFFFFFFFF : j < nFat ? 0xFFFFFFFD : j === nFat ? 0xFFFFFFFE : j === total - 1 ? 0xFFFFFFFE : j + 1, true);
-  const dir = 512 + nFat * SEC;
+    dv.setUint32(512 + j * 4, j >= total ? 0xFFFFFFFF : j < nFat ? 0xFFFFFFFD : j < nDir ? 0xFFFFFFFC : j === nDir ? 0xFFFFFFFE : j === total - 1 ? 0xFFFFFFFE : j + 1, true);
+  for (let d = 0; d < nDif; d++) {
+    const o = 512 + (nFat + d) * SEC;
+    for (let i = 0; i < 127; i++) { const k = 109 + d * 127 + i; dv.setUint32(o + i * 4, k < nFat ? k : 0xFFFFFFFF, true); }
+    dv.setUint32(o + 508, d === nDif - 1 ? 0xFFFFFFFE : nFat + d + 1, true);
+  }
+  const dir = 512 + nDir * SEC;
   const entrada = (n, txt, tipo) => { const o = dir + n * 128; for (let i = 0; i < txt.length; i++) dv.setUint16(o + i * 2, txt.charCodeAt(i), true);
     dv.setUint16(o + 64, (txt.length + 1) * 2, true); f[o + 66] = tipo; f[o + 67] = 1;
     dv.setInt32(o + 68, -1, true); dv.setInt32(o + 72, -1, true); dv.setInt32(o + 76, -1, true); return o; };
   const r0 = entrada(0, "Root Entry", 5);
   dv.setInt32(r0 + 76, 1, true); dv.setUint32(r0 + 116, 0xFFFFFFFE, true); dv.setUint32(r0 + 120, 0, true);
   const e1 = entrada(1, "Workbook", 2);
-  dv.setUint32(e1 + 116, nFat + 1, true); dv.setUint32(e1 + 120, flujo.length, true);
+  dv.setUint32(e1 + 116, nDir + 1, true); dv.setUint32(e1 + 120, flujo.length, true);
   dv.setInt32(dir + 2 * 128 + 68, -1, true); dv.setInt32(dir + 2 * 128 + 72, -1, true); dv.setInt32(dir + 2 * 128 + 76, -1, true);
   dv.setInt32(dir + 3 * 128 + 68, -1, true); dv.setInt32(dir + 3 * 128 + 72, -1, true); dv.setInt32(dir + 3 * 128 + 76, -1, true);
-  f.set(flujo, 512 + (nFat + 1) * SEC);
+  f.set(flujo, 512 + (nDir + 1) * SEC);
   return f;
 }
 function piXlsPrecios(p, ak) {   // PRECIO 2 y 3 de SICAR para esta calificación, según el tipo (acomodo del maestro)
@@ -6776,7 +6825,9 @@ function piXlsPrecios(p, ak) {   // PRECIO 2 y 3 de SICAR para esta calificació
   }
   return [piRed(ak * (1 - Number(p.l2))), piRed(ak * (1 - Number(p.l3)))];
 }
-function piXlsFilas(productos) {   // los renglones del .xls: encabezados + 7 por producto (AA…F)
+/* CARACTERISTICAS solo va en el alta (1 dic 2026, Emilio): la base la guarda recortada a 600 letras y en un Excel de precios
+   podría acortar la que SICAR ya tiene completa. */
+function piXlsFilas(productos, conCarac) {   // los renglones del .xls: encabezados + 7 por producto (AA…F)
   const filas = [XLS_COLS.slice()], fuera = [], avisos = [];
   for (const p of productos) {
     const t = piTipo(p);
@@ -6787,7 +6838,7 @@ function piXlsFilas(productos) {   // los renglones del .xls: encabezados + 7 po
     let desc = String(p.descripcion || "").trim();
     const code = t === "KIT" ? piBatCode(p) : "";
     if (code && !desc.toUpperCase().endsWith(" " + code)) desc += " " + code;   // el maestro lleva el código de batería al final del título
-    const carac = PI.carac[p.modelo] || "";
+    const carac = conCarac ? PI.carac[p.modelo] || "" : "";
     for (const suf of ["AA", "A", "B", "C", "D", "E", "F"]) {
       const ak = v[suf], [p2, p3] = piXlsPrecios(p, ak);
       filas.push([p.modelo + "-" + suf, p.upc ? p.upc + "-" + suf : "", desc, "", "", "", "", ak, p2, "", p3, "", "", "", "", "", carac, p.marca || "", p.categoria || "", "", "", "", "", ""]);
@@ -6804,27 +6855,29 @@ async function piXlsCarac(modelos) {   // las características de los elegidos (
     parte.forEach(m => { if (PI.carac[m] === undefined) PI.carac[m] = ""; });
   }
 }
-async function piXls(productos, nombre) {
+async function piXls(productos, nombre, conCarac) {
   try {
-    await piXlsCarac(productos.map(p => p.modelo));
-    const {filas, fuera, avisos} = piXlsFilas(productos);
+    if (conCarac) await piXlsCarac(productos.map(p => p.modelo));
+    const {filas, fuera, avisos} = piXlsFilas(productos, conCarac);
     if (filas.length <= 1) { toast("Nada que exportar" + (fuera.length ? " · " + fuera.join(" · ").slice(0, 120) : ""), true); return; }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([xlsCfb(xlsBiff(filas))], {type: "application/vnd.ms-excel"}));
     a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     const extra = fuera.concat(avisos);
     toast(nombre + ": " + (filas.length - 1) + " renglones de " + (filas.length - 1) / 7 + " productos" + (extra.length ? " · OJO: " + extra.join(" · ").slice(0, 160) : ""), extra.length > 0);
-    $("#piPaso").innerHTML = "";
+    const van = new Set(filas.slice(1).map(x => x[0].replace(/-(AA|[A-F])$/, ""))), cortas = [...van].filter(m => conCarac && (PI.carac[m] || "").length === 600);
+    $("#piPaso").innerHTML = (fuera.length ? '<div class="piPaso" id="piXlsFuera"><b>' + fuera.length + (fuera.length === 1 ? ' producto no va' : ' productos no van') + ' en este Excel:</b> ' + esc(fuera.join(" · ")) + '</div>' : "") +
+      (cortas.length ? '<div class="piPaso" id="piXlsCortas" style="border-color:var(--bad,#b3261e);background:var(--bad-soft,#fbe9e7)"><b>OJO: ' + cortas.length + (cortas.length === 1 ? ' producto lleva' : ' productos llevan') + ' la columna CARACTERISTICAS recortada a 600 letras.</b> Si en SICAR está completa, importar este Excel la acortaría.</div>' : "");
   } catch (e) { toast("No se pudo armar el Excel: " + e.message, true); }
 }
 const piIngresadosRecientes = () => { const corte = Date.now() - 14 * 864e5; return piRegistrados().filter(p => p.ingresado_en && new Date(p.ingresado_en).getTime() >= corte); };
 function piXlsElegir() {
   const ing = piIngresadosRecientes(), vista = piFiltrar(), hoy = new Date().toISOString().slice(0, 10);
-  $("#piPaso").innerHTML = '<div class="piPaso"><b>Excel de SICAR (.xls)</b> · 7 renglones por producto (AA–F), precios 1/2/3 con el acomodo del maestro. ' +
+  $("#piPaso").innerHTML = '<div class="piPaso"><b>Excel de SICAR (.xls)</b> · 7 renglones por producto (AA–F), precios 1/2/3 con el acomodo del maestro. La columna CARACTERISTICAS solo va en el alta; en el de precios sale vacía. ' +
     '<button type="button" class="invbtn" id="piXlsIng"' + (ing.length ? '' : ' disabled') + '>Alta: ingresados en los últimos 14 días (' + ing.length + ')</button> ' +
     '<button type="button" class="invbtn" id="piXlsVista"' + (vista.length ? '' : ' disabled') + '>La vista actual (' + vista.length + ')</button> ' +
     '<button type="button" class="invbtn" id="piXlsNo">Cerrar</button></div>';
-  $("#piXlsIng").onclick = () => piXls(piIngresadosRecientes(), "SICAR-alta-" + hoy + ".xls");
+  $("#piXlsIng").onclick = () => piXls(piIngresadosRecientes(), "SICAR-alta-" + hoy + ".xls", true);
   $("#piXlsVista").onclick = () => piXls(piFiltrar(), "SICAR-precios-" + hoy + ".xls");
   $("#piXlsNo").onclick = () => { $("#piPaso").innerHTML = ""; };
 }
