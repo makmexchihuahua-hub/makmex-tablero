@@ -1378,11 +1378,12 @@ async function refrescar(primera) {
     const tareas = [];
     if (primera || Date.now() - ultimoReparto > CADA_S_REPARTO * 1000) {
       tareas.push((async () => {
+        const propio = hmpReparto();
         const [ex, td] = await Promise.all([
           q("sicar_existencia", "select=suc,clave,descripcion,existencia,precio1,categoria,departamento&existencia=gt.0&order=clave,suc"),
           traspasos.length ? q("sicar_traspaso_detalle", "select=suc,tra_id,clave,cantidad,borrado&tra_id=in." + enLista([...new Set(traspasos.map(t => t.tra_id))]) + "&order=suc,tra_id,art_id") : []
         ]);
-        D.existencias = ex; D.trasDet = td;
+        D.existencias = ex; D.trasDet = td; await propio;
         D.reparto = calcularReparto(); ultimoReparto = Date.now();
         if (primera) { pintarReparto(); pintarCriticos().then(opPintarMenu).catch(() => {}); }
       })());
@@ -1534,7 +1535,7 @@ function calcularReparto() {
     const des = destinoDe[d.suc + ":" + d.tra_id]; if (!des || d.borrado || ESPECIAL.test(d.clave)) continue;
     m(d.clave).camino[des] = (m(d.clave).camino[des] || 0) + Number(d.cantidad);
   }
-  const envios = {2: [], 3: [], 4: []}, regresar = [];
+  const envios = {2: [], 3: [], 4: []}, regresar = [], propio = hmpModelos(), propios = [];
   for (const r of Object.values(MOD)) {
     const tc = Object.values(r.ced).reduce((a, b) => a + b, 0);
     const total = tc + r.tienda[2] + r.tienda[3] + r.tienda[4] + r.camino[1] + r.camino[2] + r.camino[3] + r.camino[4];
@@ -1549,6 +1550,7 @@ function calcularReparto() {
     for (const des of ORDEN_REPARTO) {
       const tiene = r.tienda[des] + r.camino[des] > 0;
       if (!toca[des] || tiene || !Object.keys(libre).length) continue;
+      if (des === 4 && propio[r.mod.toUpperCase()] > 0) { propios.push(r.mod); continue; }   // HandyMan ya lo tiene propio
       const c = Object.keys(libre).sort((a, b) => libre[b] - libre[a] || rango(partes(a)[1]) - rango(partes(b)[1]))[0];   // la calificación con más sobrante; empate: la mejor
       envios[des].push({clave: c, mod: r.mod, grado: partes(c)[1], desc: r.desc, precio: r.precio, cat: r.cat, dep: r.dep, cedis: tc, total, conserva});
       libre[c] -= 1; if (libre[c] <= 0) delete libre[c];
@@ -1566,7 +1568,7 @@ function calcularReparto() {
   repetidos.sort((a, b) => b.sobran * Number(b.precio || 0) - a.sobran * Number(a.precio || 0) || a.mod.localeCompare(b.mod));
   for (const k in envios) envios[k].sort((a, b) => (a.dep || "").localeCompare(b.dep || "") || a.clave.localeCompare(b.clave));
   regresar.sort((a, b) => a.clave.localeCompare(b.clave));
-  return {envios, regresar, repetidos, modelos: Object.keys(MOD).length, hora: new Date()};
+  return {envios, regresar, propios, repetidos, modelos: Object.keys(MOD).length, hora: new Date()};
 }
 const tipoDe = r => /bater|cargador/i.test((r.cat || "") + " " + (r.dep || "") + " " + (r.desc || "")) ? "bateria" : /accesor|consumible|disco|broca|punta|hoja|lija|cuchilla|ropa|guante|lente|malet|estuche|bolsa/i.test((r.cat || "") + " " + (r.dep || "")) ? "accesorio" : "herramienta";
 
@@ -1601,7 +1603,7 @@ function pintarReparto() {
     (UI.destino === 0 ? '<b>' + e.piezas + (e.piezas === 1 ? " pza" : " pzas") + '</b>en Denmor' : '<b>' + (e.precio ? pesos(e.precio) : "—") + '</b>CEDIS tiene ' + e.cedis + " de " + e.total) + '</div></div>').join("")
     : '<div class="vacio">' + (UI.destino === -2 ? 'Denmor no tiene modelos repetidos.' : 'Nada que mandar aquí por ahora.') + '</div>';
   envPintarAviso(); spPintarAviso();
-  $("#repartoPie").textContent = "Calculado a las " + R.hora.toLocaleTimeString("es-MX", {hour: "2-digit", minute: "2-digit"}) + " con las existencias de las 4 tiendas y lo que va en camino · " + R.modelos + " modelos · se recalcula cada " + (CADA_S_REPARTO / 60) + " min";
+  $("#repartoPie").textContent = hmpNota(R) + "Calculado a las " + R.hora.toLocaleTimeString("es-MX", {hour: "2-digit", minute: "2-digit"}) + " con las existencias de las 4 tiendas y lo que va en camino · " + R.modelos + " modelos · se recalcula cada " + (CADA_S_REPARTO / 60) + " min";
 }
 
 
@@ -1819,6 +1821,26 @@ async function hmpCargar() {
     HMP.ex = ex; HMP.mov = mov; HMP.error = "";
   } catch (e) { HMP.error = /404|PGRST/.test(e.message) ? "falta" : e.message; }
   HMP.cuando = Date.now(); HMP.cargando = false; hmpPinta();
+}
+/* «Qué mandar» cuenta lo propio de HandyMan. Si no se puede leer, se queda con lo último leído y lo dice abajo de la lista */
+const HMR = {filas: [], mal: true, cuando: 0, prom: null, demanda: []};
+function hmpReparto() {
+  if (!HMR.prom || Date.now() - HMR.cuando > 15000) {
+    HMR.cuando = Date.now();
+    HMR.prom = hmpQ("propio_existencia", "select=clave,piezas&piezas=gt.0&order=clave&limit=1000").then(f => { HMR.filas = f; HMR.mal = false; }).catch(() => { HMR.mal = true; });
+  }
+  return HMR.prom;
+}
+function hmpModelos() {   // modelo → piezas propias (las dañadas o incompletas, «-DR», no quedan con el nombre del modelo)
+  const M = {};
+  for (const e of HMR.filas) if (Number(e.piezas) > 0) { const m = partes(e.clave)[0].toUpperCase(); M[m] = (M[m] || 0) + Number(e.piezas); }
+  return M;
+}
+function hmpNota(R) {
+  if (UI.destino !== 4) return "";
+  const no = [...new Set((R.propios || []).concat(HMR.demanda))].sort();
+  return (HMR.mal ? "OJO: no se pudo leer la mercancía propia de HandyMan; puede proponer modelos que ya tiene. " : "") +
+    (no.length ? "No se proponen porque HandyMan ya los tiene propios (" + no.length + "): " + no.join(", ") + ". " : "");
 }
 function hmpPinta() {
   const el = $("#hmpBloque"); if (!el) return;
@@ -3724,6 +3746,8 @@ async function cargarDinero() {
 async function cargarDemanda() {
   try {
     D.demanda = await q("v_reparto_demanda", "select=suc,modelo,descripcion,precio1,pzas_180,imp_180,ultima,stock_1,stock_2,stock_3,stock_4,en_camino,fuente,stock_total&order=imp_180.desc,suc,modelo");
+    await hmpReparto(); const propio = hmpModelos(), esPropio = x => x.suc === 4 && propio[String(x.modelo).toUpperCase()] > 0;
+    HMR.demanda = D.demanda.filter(esPropio).map(x => x.modelo); D.demanda = D.demanda.filter(x => !esPropio(x));
     const ped = await q("bitacora_vista", "select=id,ts,suc,usuario,tipo,ref&tipo=in.(reparto_pedir,reparto_atendido)&order=id.desc&limit=400", {unaPagina: true});
     D.pedidos = new Map(); for (const p of ped) { const k = p.suc + ":" + p.ref; if (!D.pedidos.has(k)) D.pedidos.set(k, p); }
   } catch (e) { D.demanda = []; if (!/v_reparto_demanda|bitacora_vista/.test(e.message)) throw e; }
