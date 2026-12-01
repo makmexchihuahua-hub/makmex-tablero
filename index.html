@@ -3348,12 +3348,43 @@ const mgLlave = r => r.tipo === "lote" ? "L" + r.lote : "E" + r.suc + ":" + r.co
 const mgArgs = r => r.tipo === "lote" ? {p_lote: r.lote, p_suc: null, p_com_id: null} : {p_lote: null, p_suc: r.suc, p_com_id: r.com_id};
 const mgErr = e => e.message === "sesion" ? "la sesión caducó; vuelve a entrar" : e.message || "error";
 
+/* ----- suma a precio 1 y a precio 2 del maestro (solo lectura; la lista 2 sale de la ficha) ----- */
+const mgModelo = clave => (/^(.+)-(?:AA|A|B|C|D|E|F)$/.exec(String(clave || "").trim().toUpperCase()) || [])[1] || "";   // los -KITnA no son claves del maestro
+async function mgListas(det) {
+  det.l2 = {}; det.l2error = "";
+  const ms = [...new Set((det.claves || []).map(k => mgModelo(k.clave)).filter(Boolean))];
+  try {
+    for (let i = 0; i < ms.length; i += 100)
+      for (const p of await q("precio_producto", "select=modelo,l2&modelo=in." + enLista(ms.slice(i, i + 100)) + "&order=modelo"))
+        if (p.l2 != null && Number(p.l2) >= 0 && Number(p.l2) < 0.95) det.l2[String(p.modelo).toUpperCase()] = Number(p.l2);
+  } catch (e) { det.l2error = mgErr(e); }
+}
+function mgP2(det, k) {       // null = no se puede saber (sin precio 1 o sin ficha): no se inventa
+  const l2 = (det.l2 || {})[mgModelo(k.clave)];
+  return Number(k.precio_actual) > 0 && l2 != null ? piRed(Number(k.precio_actual) * (1 - l2)) : null;
+}
+function mgSumas(det) {
+  const s = {t1: 0, t2: 0, sin1: [], sin2: []};
+  for (const k of det.claves || []) {
+    const pz = Number(k.piezas || 0), p2 = mgP2(det, k), tx = k.clave + " (" + mgN(pz) + " pz)";
+    if (Number(k.precio_actual) > 0) s.t1 += Math.round(pz * Number(k.precio_actual) * 100); else s.sin1.push(tx);
+    if (p2 != null) s.t2 += Math.round(pz * p2 * 100); else s.sin2.push(tx);
+  }
+  s.t1 /= 100; s.t2 /= 100;
+  return s;
+}
+function mgSumasHtml(det) {
+  const s = mgSumas(det);
+  return '<div class="mgFila mgSumas"><span>Venta total a precio 1 <b class="mgT1">' + pesosC(s.t1) + '</b></span>' +
+    '<span>a precio 2 (distribuidor, pieza sola) <b class="mgT2">' + (det.l2error ? "no se pudo leer" : pesosC(s.t2)) + '</b></span></div>';
+}
+
 async function mgCargar() {
   if (!esDueno() || MG.cargando) return;
   MG.cargando = 1; MG.error = "";
   try {
     MG.lista = await rpc("cs_resumen", {}) || []; MG.falta = false;
-    if (MG.sel) MG.det = await rpc("cs_costeo", MG.sel.args);
+    if (MG.sel) { const d = await rpc("cs_costeo", MG.sel.args); await mgListas(d); MG.det = d; }
   } catch (e) {
     MG.falta = /PGRST202|Could not find the function/.test(e.message || "");
     if (!MG.falta) MG.error = mgErr(e);
@@ -3459,7 +3490,10 @@ function mgPintar() {
         || '<div class="przAviso">Todavía no hay lotes ni folios eBay.</div>');
 }
 function mgDetalleHtml(r) {
-  const avisos = [];
+  const avisos = [], su = mgSumas(r);
+  if (r.l2error) avisos.push("No se pudo leer la lista 2 de las fichas: " + esc(r.l2error));
+  if (su.sin1.length) avisos.push("La suma a precio 1 NO incluye: " + su.sin1.map(esc).join(", ") + " (sin precio).");
+  if (su.sin2.length && !r.l2error) avisos.push("La suma a precio 2 NO incluye: " + su.sin2.map(esc).join(", ") + " (sin precio o sin ficha).");
   if ((r.claves_sin_precio || []).length) avisos.push("Sin precio en SICAR ni en la ficha (fuera del reparto): " + r.claves_sin_precio.map(esc).join(", ") + ". Ponles precio para poder fijar.");
   if ((r.claves_incompletas || []).length) avisos.push("Faltan pedidos de: " + r.claves_incompletas.map(esc).join(", ") + " (captúralos en la pestaña eBay). Sin pedido no tienen costo.");
   if (r.desactualizado) avisos.push("Llegaron claves después de fijar los precios: vuelve a fijar para incluirlas.");
@@ -3471,22 +3505,22 @@ function mgDetalleHtml(r) {
         (k.precio_base != null && Number(k.precio_base) !== Number(k.precio_actual) ? "<small>fijo " + pesosC(k.precio_base) + "</small>" : "") + '</td>' +
       '<td class="cp">' + (k.costo_pieza != null ? pesosC(k.costo_pieza) : "—") + (r.por_pedido && k.costo_pedido != null ? "<small>pedido " + pesosC(k.costo_pedido) + "</small>" : "") + '</td>' +
       '<td class="mg' + (m != null && m < 0 ? " neg" : "") + '">' + (m == null ? "—" : mgPct(m, 1)) + '</td>' +
-      '<td>' + mgN(k.vendidas) + '</td><td>' + pesosC(k.importe) + '</td></tr>';
+      '<td>' + mgN(k.vendidas) + '</td><td>' + pesosC(k.importe) + '</td><td class="p2">' + (mgP2(r, k) == null ? "—" : pesosC(mgP2(r, k))) + '</td></tr>';
   }).join("");
   return '<div class="lcBarra"><button type="button" class="lcBtn" id="mgVolver">‹ Todos</button>' +
       (r.claves && r.claves.length ? '<button type="button" class="lcBtn pri" id="mgFijar">' + (r.estado === "fijo" ? "Volver a fijar con precios de hoy" : "Fijar precios del reparto") + '</button>' : "") +
       (r.fijado_en ? '<button type="button" class="lcBtn" id="mgSoltar">Soltar precios fijos</button>' : "") + '<span class="przAviso" id="mgAviso" style="margin:0"></span></div>' +
-    '<div class="lcCard" style="cursor:default"><b>' + esc(mgTitulo(MG.sel.r)) + '</b>' + mgChips(Object.assign({}, MG.sel.r, r)) + mgCuerpo(r) +
+    '<div class="lcCard" style="cursor:default"><b>' + esc(mgTitulo(MG.sel.r)) + '</b>' + mgChips(Object.assign({}, MG.sel.r, r)) + mgCuerpo(r) + mgSumasHtml(r) +
       '<div class="mgFila"><span>mercancía ' + pesosC(r.mercancia) + (r.por_pedido ? " (por pedido)" : "") + '</span><span>transporte ' + (r.tiene_transporte ? pesosC(r.transporte) : "sin capturar") + '</span>' +
       (Number(r.otros) ? '<span>otros ' + pesosC(r.otros) + '</span>' : "") + (r.fijado_en ? '<span>precios fijados el ' + esc(String(r.fijado_en).slice(0, 10)) + '</span>' : "") + '</div></div>' +
     avisos.map(a => '<div class="przAviso">' + a + '</div>').join("") +
-    '<div class="mgTabla"><table><thead><tr><th class="tx">Clave</th><th class="tx">Descripción</th><th>Pz</th><th>Precio hoy</th><th>Costo / pz</th><th>Margen</th><th>Vendidas</th><th>Vendido</th></tr></thead>' +
-    '<tbody>' + (filas || '<tr><td class="tx" colspan="8">Sin piezas en SICAR todavía.</td></tr>') + '</tbody></table></div>';
+    '<div class="mgTabla"><table><thead><tr><th class="tx">Clave</th><th class="tx">Descripción</th><th>Pz</th><th>Precio hoy</th><th>Costo / pz</th><th>Margen</th><th>Vendidas</th><th>Vendido</th><th>Precio 2</th></tr></thead>' +
+    '<tbody>' + (filas || '<tr><td class="tx" colspan="9">Sin piezas en SICAR todavía.</td></tr>') + '</tbody></table></div>';
 }
 async function mgAbrir(llave) {
   const r = MG.lista.find(x => mgLlave(x) === llave); if (!r) return;
   MG.sel = {r, args: mgArgs(r)}; MG.det = null; $("#lcMargen").innerHTML = '<div class="przAviso">Calculando ' + esc(mgTitulo(r)) + '…</div>';
-  try { MG.det = await rpc("cs_costeo", MG.sel.args); } catch (e) { MG.sel = null; MG.error = mgErr(e); }
+  try { const d = await rpc("cs_costeo", MG.sel.args); await mgListas(d); MG.det = d; } catch (e) { MG.sel = null; MG.error = mgErr(e); }
   mgPintar(); $("#opScroll").scrollTop = 0;
 }
 async function mgFijar(soltar) {
