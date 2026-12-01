@@ -807,6 +807,11 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 #rcUpc{flex:1;min-width:0;font:inherit;font-size:22px;padding:14px 14px;border-radius:12px;border:2px solid var(--accent);background:var(--surface);color:var(--ink);box-sizing:border-box;letter-spacing:.04em}
 #rcTeclado{width:54px;border-radius:12px;border:1px solid var(--line-2);font-size:20px;background:var(--surface)}
 #rcTeclado.on{background:var(--accent-soft);border-color:var(--accent)}
+#rcModForm{display:grid;grid-template-columns:minmax(0,1fr) 58px auto;gap:6px;margin-top:8px}
+#rcModForm label{grid-column:1/-1;font-size:12.5px;color:var(--ink-3);margin-bottom:-3px}
+#rcModForm input{min-width:0;font:inherit;font-size:17px;padding:10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);box-sizing:border-box;width:100%}
+#rcModCant{text-align:center}
+#rcModSug button{text-align:left;padding:6px 11px;font-size:13px}
 #rcUlt{min-height:44px;font-size:15px;font-weight:600;margin:8px 0;padding:8px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
 #rcUlt.bien{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}#rcUlt.ojo{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}#rcUlt.mal{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
 #rcUlt small{display:block;font-weight:400;font-size:12.5px;color:var(--ink-2)}
@@ -1209,6 +1214,8 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 <div id="rcCapa" class="hidden" role="dialog" aria-modal="true" aria-label="Recepción de mercancía"><div class="rcIn">
   <div class="rcCab"><h3 id="rcTit">Recepción</h3><button type="button" class="lcBtn" id="rcCerrar">Cerrar</button></div>
   <form id="rcForm" autocomplete="off"><input id="rcUpc" inputmode="none" placeholder="Escanea el UPC…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="UPC escaneado"><button type="button" id="rcTeclado" title="Teclear a mano" aria-label="Mostrar teclado">⌨</button></form>
+  <form id="rcModForm" autocomplete="off"><label for="rcMod">¿Sin caja o sin código? Teclea el modelo de fábrica</label><input id="rcMod" maxlength="60" placeholder="p. ej. 2767-20" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"><input id="rcModCant" inputmode="numeric" maxlength="2" value="1" aria-label="Piezas"><button type="submit" class="lcBtn pri" id="rcModAgregar">Agregar</button></form>
+  <div class="rcCand" id="rcModSug"></div>
   <div id="rcUlt" role="status"></div>
   <div id="rcCola"></div>
   <div class="rcBtns" id="rcBtns"><button type="button" class="invbtn" id="rcDeshacer">Deshacer último</button><button type="button" class="invbtn" id="rcRapidoBtn">+ Añadir producto rápido</button><button type="button" class="invbtn" id="rcActualizar">Actualizar SICAR</button></div>
@@ -2993,8 +3000,9 @@ function rcPintarPanel() {
 /* ---- la capa del lote ---- */
 const rcLoteFila = () => RC.lotes.find(l => l.numero === RC.lote) || {numero: RC.lote, estado: "abierto"};
 const rcAbiertoLote = () => rcLoteFila().estado === "abierto";
-function rcFoco() { setTimeout(() => { const i = $("#rcUpc"); if (i && !$("#rcCapa").classList.contains("hidden") && rcAbiertoLote() && !RC.edita && !$("#rcRapido").classList.contains("abierto")) i.focus(); }, 60); }
+function rcFoco() { setTimeout(() => { const i = $("#rcUpc"), a = document.activeElement; if (a && a.closest && a.closest("#rcModForm") && a.tagName === "INPUT") return; if (i && !$("#rcCapa").classList.contains("hidden") && rcAbiertoLote() && !RC.edita && !$("#rcRapido").classList.contains("abierto")) i.focus(); }, 60); }
 async function rcAbrir(n) {
+  $("#rcMod").value = ""; $("#rcModCant").value = "1"; $("#rcModSug").innerHTML = "";
   RC.lote = n; RC.recibos = []; RC.conc = null; RC.cajas = {}; RC.abierto = ""; RC.edita = 0; RC.filtro = "todo"; RC.todos = false; RC.ult = null; RC.mios = new Set();
   $("#rcCapa").classList.remove("hidden"); document.body.style.overflow = "hidden";
   $("#rcRapido").classList.remove("abierto");
@@ -3033,7 +3041,7 @@ async function rcConciliar() {
   rcPintar();
 }
 function rcProgramarConc() { clearTimeout(RC.concT); RC.concT = setTimeout(rcConciliar, 1200); }
-function rcFilaTemporal(c) { return {id: "t:" + c.cid, cliente_id: c.cid, lote_numero: c.lote, upc: c.upc, sku_real: null, descripcion: "", cantidad: 1, estado: "normal", faltan: false, extra: false, nota: "", temporal: true}; }
+function rcFilaTemporal(c) { return {id: "t:" + c.cid, cliente_id: c.cid, lote_numero: c.lote, upc: c.upc || null, sku_real: c.sku || null, descripcion: c.desc || "", cantidad: 1, estado: "normal", faltan: false, extra: false, nota: "", temporal: true}; }
 function rcGuardarUpcDe(r) {      // lo que regresa rc_* trae el estado del UPC: se guarda en el caché
   if (!r || !r.upc) return;
   RC.upcs[r.upc] = Object.assign({}, RC.upcs[r.upc] || {upc: r.upc, candidatos: []}, {estado: r.upc_estado, marca: r.upc_marca || "", descripcion: r.upc_descripcion || ""});
@@ -3057,7 +3065,8 @@ function rcEscanear(valor) {
   const crudo = String(valor || "").trim(); if (!crudo) return;
   if (!rcAbiertoLote()) { rcAviso("mal", "El lote " + RC.lote + " está cerrado: ábrelo en «Costos» para recibir mercancía."); return; }
   const u = rcUpcNorm(crudo);
-  if (!/^\d{6,14}$/.test(u)) { rcAviso("mal", "No parece un UPC: " + crudo.slice(0, 40), "Usa «Añadir producto rápido»."); return; }
+  // con letras o guiones no es un código de barras (2767-20 no debe entrar como el UPC 276720)
+  if (!/^[\d\s]+$/.test(crudo) || !/^\d{6,14}$/.test(u)) { rcAviso("mal", "No parece un UPC: " + crudo.slice(0, 40), "Si no trae código, teclea el modelo en «¿Sin caja o sin código?»."); return; }
   const c = {lote: RC.lote, upc: u, cid: rcNuevoId(), t: Date.now()};
   RC.cola.push(c); rcColaGuardar(); RC.mios.add(c.cid);
   RC.recibos.push(rcFilaTemporal(c));
@@ -3068,12 +3077,50 @@ function rcEscanear(valor) {
   else rcAviso("bien", "+1 · " + sk.map(p => p.sku + (p.piezas > 1 ? " ×" + p.piezas : "")).join(" + ") + " · " + n + (n === 1 ? " caja" : " cajas"), (up.marca ? up.marca + " · " : "") + (up.descripcion || "") + (up.estado === "sugerido" ? " (SKU sugerido, sin confirmar)" : ""));
   rcPintar(); rcSubir();
 }
+/* ---- sin caja: modelo de fábrica tecleado ---- */
+const rcLlave = s => rcSku(s).replace(/[^A-Z0-9]/g, "");                                            // igual que rc_sku_llave
+const rcBase = s => rcSku(s).replace(/-(AA|A|B|C|D|E|F)(-KIT[0-9]+A)?$/, "");                         // igual que rc_sku_base
+function rcModelos() {            // modelos que ya conocemos: existencias, SICAR del lote y UPC aprendidos
+  if (rcModelos.de === D.existencias && rcModelos.conc === RC.conc) return rcModelos.m;
+  const m = new Map(), pon = (s, d) => { const k = rcLlave(s); if (k && !m.has(k)) m.set(k, {sku: rcSku(s), desc: d || ""}); };
+  for (const s of (RC.conc && RC.conc.skus) || []) if (s.claves) pon(rcBase(s.claves.split(", ")[0]), s.descripcion);
+  for (const e of D.existencias || []) pon(rcBase(e.clave), e.descripcion);
+  for (const u of Object.keys(RC.piezas)) for (const p of RC.piezas[u]) if ((RC.upcs[u] || {}).estado === "confirmado") pon(p.sku, (RC.upcs[u] || {}).descripcion);
+  Object.assign(rcModelos, {de: D.existencias, conc: RC.conc, m});
+  return m;
+}
+function rcModSugerir() {
+  const k = rcLlave($("#rcMod").value), s = [];
+  if (k.length >= 3 && !/^\d{12,14}$/.test(k)) for (const [ll, x] of rcModelos()) { if (ll.startsWith(k)) { s.push(x); if (s.length >= 6) break; } }
+  $("#rcModSug").innerHTML = s.map(x => '<button type="button" data-rcmod="' + esc(x.sku) + '"><b>' + esc(x.sku) + '</b> ' + esc(x.desc.slice(0, 38)) + '</button>').join("");
+}
+function rcModAgregar() {
+  const inp = $("#rcMod"), crudo = inp.value.trim(), n = Number($("#rcModCant").value);
+  if (!crudo) { rcAviso("mal", "Escribe el modelo de la herramienta."); inp.focus(); return; }
+  // el lector escaneó con el foco en este campo: es un código de barras, no un modelo
+  if (/^\d{12,14}$/.test(crudo)) { inp.value = ""; rcModSugerir(); rcEscanear(crudo); return; }
+  if (!rcAbiertoLote()) { rcAviso("mal", "El lote " + RC.lote + " está cerrado: ábrelo en «Costos» para recibir mercancía."); return; }
+  if (!(Number.isInteger(n) && n >= 1 && n <= 99)) { rcAviso("mal", "Piezas: de 1 a 99."); $("#rcModCant").focus(); return; }
+  // se quita la letra de SICAR, salvo que el modelo completo exista tal cual
+  const m = rcModelos(), sku0 = m.has(rcLlave(crudo)) ? rcSku(crudo) : rcBase(crudo), con = m.get(rcLlave(sku0)), sku = con ? con.sku : sku0;
+  if (rcLlave(sku).length < 2) { rcAviso("mal", "No parece un modelo: " + crudo.slice(0, 40)); return; }
+  for (let i = 0; i < n; i++) {
+    const c = {lote: RC.lote, sku, desc: con ? con.desc.slice(0, 200) : "", cid: rcNuevoId(), t: Date.now()};
+    RC.cola.push(c); RC.mios.add(c.cid); RC.recibos.push(rcFilaTemporal(c));
+  }
+  rcColaGuardar();
+  const tot = RC.recibos.filter(r => !r.upc && r.sku_real && rcLlave(r.sku_real) === rcLlave(sku)).reduce((a, r) => a + r.cantidad, 0);
+  inp.value = ""; $("#rcModCant").value = "1"; RC.abierto = ""; rcModSugerir();
+  rcAviso(con ? "bien" : "ojo", "+" + n + " · " + sku + " sin caja · " + tot + (tot === 1 ? " pieza" : " piezas"), con ? con.desc : "Modelo que no está en existencias: revisa que esté bien escrito.");
+  inp.focus(); rcPintar(); rcSubir();
+}
 async function rcSubir() {
   if (RC.subiendo) return; RC.subiendo = 1; clearTimeout(RC.reintento);
   while (RC.cola.length) {
     const c = RC.cola[0];
     try {
-      const r = await rpc("rc_escanear", {p_lote: c.lote, p_upc: c.upc, p_cliente_id: c.cid});
+      const r = c.upc ? await rpc("rc_escanear", {p_lote: c.lote, p_upc: c.upc, p_cliente_id: c.cid})
+        : await rpc("rc_rapido", {p_lote: c.lote, p_descripcion: c.desc || "", p_sku: c.sku, p_cantidad: 1, p_nota: "", p_extra: false, p_cliente_id: c.cid});
       const fila = r.recibo; rcGuardarUpcDe(fila);
       const i = RC.recibos.findIndex(x => x.cliente_id === c.cid);
       if (RC.lote === c.lote) { if (i >= 0) RC.recibos[i] = fila; else RC.recibos.push(fila); }
@@ -3084,7 +3131,7 @@ async function rcSubir() {
       }
       RC.cola.shift(); rcColaGuardar();                     // la base lo rechazó: no se reintenta
       RC.recibos = RC.recibos.filter(x => x.cliente_id !== c.cid);
-      if (RC.lote === c.lote) rcAviso("mal", "No se registró " + c.upc + ": " + rcMsg(e));
+      if (RC.lote === c.lote) rcAviso("mal", "No se registró " + (c.upc || c.sku) + ": " + rcMsg(e));
     }
   }
   if (!RC.cola.length) RC.colaError = "";
@@ -3102,7 +3149,7 @@ async function rcDeshacer() {
     try { await rpc("rc_recibo_borrar", {p_id: r.id}); RC.recibos = RC.recibos.filter(x => x.id !== r.id); }
     catch (e) { rcAviso("mal", "No se pudo deshacer: " + rcMsg(e)); return; }
   }
-  rcAviso("ojo", "Deshecho: " + (r.upc ? "UPC " + r.upc : r.descripcion || r.sku_real)); rcPintar(); rcProgramarConc(); rcFoco();
+  rcAviso("ojo", "Deshecho: " + (r.upc ? "UPC " + r.upc : r.sku_real || r.descripcion)); rcPintar(); rcProgramarConc(); rcFoco();
 }
 async function rcRapidoGuardar() {
   const desc = $("#rcrDesc").value.trim(), sku = rcSku($("#rcrSku").value), cant = Number($("#rcrCant").value), av = $("#rcrAviso");
@@ -3122,7 +3169,7 @@ async function rcRapidoGuardar() {
 function rcGrupos() {
   const G = new Map();
   for (const r of RC.recibos) {
-    const k = r.upc ? "u:" + r.upc : "r:" + r.id;
+    const k = r.upc ? "u:" + r.upc : r.sku_real ? "m:" + rcLlave(r.sku_real) : "r:" + r.id;
     if (!G.has(k)) G.set(k, {k, upc: r.upc, cajas: [], ult: 0});
     const g = G.get(k); g.cajas.push(r); g.ult = Math.max(g.ult, r.temporal ? Infinity : Number(r.id));
   }
@@ -3155,14 +3202,14 @@ function rcTotales() {
 function rcPintarUlt() {
   const u = RC.ult, el = $("#rcUlt");
   el.className = u ? u.tipo : "";
-  el.innerHTML = u ? esc(u.txt) + (u.sub ? "<small>" + esc(u.sub) + "</small>" : "") : (rcAbiertoLote() ? "Escanea cada caja. Escanear otra vez el mismo UPC = otra caja." : "Lote cerrado: solo consulta y excepciones.");
+  el.innerHTML = u ? esc(u.txt) + (u.sub ? "<small>" + esc(u.sub) + "</small>" : "") : (rcAbiertoLote() ? "Escanea cada caja; si no trae código, teclea el modelo. Escanear otra vez el mismo UPC = otra caja." : "Lote cerrado: solo consulta y excepciones.");
   $("#rcCola").textContent = RC.cola.length ? RC.cola.length + (RC.cola.length === 1 ? " escaneo sin subir" : " escaneos sin subir") + (RC.colaError ? " · " + RC.colaError + " · se reintenta solo" : " · subiendo…") : "";
 }
 function rcPintar() {
   if ($("#rcCapa").classList.contains("hidden")) return;
   const l = rcLoteFila(), ab = l.estado === "abierto", t = rcTotales();
   $("#rcTit").innerHTML = "Recepción · lote " + RC.lote + "<small>" + esc(l.proveedor || "") + (l.estado === "cerrado" ? " · cerrado" : "") + "</small>";
-  $("#rcForm").classList.toggle("hidden", !ab); $("#rcDeshacer").classList.toggle("hidden", !ab); $("#rcRapidoBtn").classList.toggle("hidden", !ab);
+  $("#rcForm").classList.toggle("hidden", !ab); $("#rcModForm").classList.toggle("hidden", !ab); $("#rcModSug").classList.toggle("hidden", !ab); $("#rcDeshacer").classList.toggle("hidden", !ab); $("#rcRapidoBtn").classList.toggle("hidden", !ab);
   rcPintarUlt();
   const tile = (n, tx, tono) => '<div class="' + (tono || "") + '"><b class="num">' + n + '</b><span>' + tx + '</span></div>';
   $("#rcRes").innerHTML = tile(t.cajas, (t.cajas === 1 ? "caja escaneada" : "cajas escaneadas") + (RC.conc ? " · " + t.esp + " pz esperadas" : "")) +
@@ -3183,14 +3230,14 @@ function rcPintar() {
   RC.nuevo = "";
 }
 function rcGrupoHtml(g) {
-  const up = g.upc ? RC.upcs[g.upc] : null, sk = g.upc ? (RC.piezas[g.upc] || []) : [], r0 = g.cajas[0];
+  const up = g.upc ? RC.upcs[g.upc] : null, sk = g.upc ? (RC.piezas[g.upc] || []) : [], r0 = g.cajas.find(r => r.descripcion) || g.cajas[0], pz = g.cajas.reduce((a, r) => a + r.cantidad, 0);
   const titulo = g.upc ? ((up && (up.descripcion || up.marca)) ? [up.marca, up.descripcion].filter(Boolean).join(" · ") : "UPC " + g.upc) : (r0.descripcion || r0.sku_real);
   const skuTx = g.upc ? (sk.length ? sk.map(p => p.sku + (p.piezas > 1 ? " ×" + p.piezas : "")).join(" + ") : "sin SKU") : (r0.sku_real || "sin SKU");
   const est = g.upc && up ? (up.estado === "sugerido" ? " · sugerido" + (up.confianza ? " (" + up.confianza + ")" : "") + " por " + up.fuente : up.estado === "confirmado" ? "" : "") : "";
   const abierto = RC.abierto === g.k;
   return '<div class="rcG ' + g.tono + (RC.nuevo && g.upc === RC.nuevo ? " nuevo" : "") + '" data-rcg="' + esc(g.k) + '"><button type="button" class="rcGcab">' +
-    '<span class="tx"><b>' + esc(titulo) + '</b><small>' + esc(skuTx + est + (g.upc ? " · UPC " + g.upc : " · producto rápido") + (g.exc ? " · " + g.exc + " con excepción" : "")) + '</small></span>' +
-    '<span class="n">' + (g.esp ? g.ver + '/' + g.esp : "–") + '<small>' + g.cajas.length + (g.cajas.length === 1 ? " caja" : " cajas") + ' · pz verdes</small></span></button>' +
+    '<span class="tx"><b>' + esc(titulo) + '</b><small>' + esc(skuTx + est + (g.upc ? " · UPC " + g.upc : r0.sku_real ? " · sin caja" : " · producto rápido") + (g.exc ? " · " + g.exc + " con excepción" : "")) + '</small></span>' +
+    '<span class="n">' + (g.esp ? g.ver + '/' + g.esp : "–") + '<small>' + (g.upc ? g.cajas.length + (g.cajas.length === 1 ? " caja" : " cajas") : pz + (pz === 1 ? " pieza" : " piezas")) + ' · pz verdes</small></span></button>' +
     (abierto ? '<div class="rcDet">' + (g.upc ? rcFichaHtml(g.upc) : "") + g.cajas.map(rcCajaHtml).join("") + '</div>' : "") + '</div>';
 }
 function rcFichaHtml(u) {
@@ -3251,6 +3298,9 @@ async function rcFichaGuardar(fi) {
 (function rcArmar() {
   $("#rcLotes").addEventListener("click", ev => { const c = ev.target.closest("[data-rclote]"); if (c) rcAbrir(Number(c.dataset.rclote)); });
   $("#rcForm").addEventListener("submit", ev => { ev.preventDefault(); const v = $("#rcUpc").value; $("#rcUpc").value = ""; rcEscanear(v); });
+  $("#rcModForm").addEventListener("submit", ev => { ev.preventDefault(); rcModAgregar(); });
+  $("#rcMod").addEventListener("input", rcModSugerir);
+  $("#rcModSug").addEventListener("click", ev => { const x = ev.target.closest("[data-rcmod]"); if (!x) return; ev.stopPropagation(); $("#rcMod").value = x.dataset.rcmod; $("#rcModSug").innerHTML = ""; $("#rcMod").focus(); });
   $("#rcTeclado").onclick = () => { const i = $("#rcUpc"), on = i.getAttribute("inputmode") === "none"; i.setAttribute("inputmode", on ? "numeric" : "none"); $("#rcTeclado").classList.toggle("on", on); i.blur(); i.focus(); };
   $("#rcCerrar").onclick = rcCerrar;
   $("#rcDeshacer").onclick = rcDeshacer;
