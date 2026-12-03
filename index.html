@@ -1934,6 +1934,7 @@ async function abrirTraspaso(suc, id) {
     $("#cajonCuerpo").innerHTML = '<div class="kv"><span class="k">Estado</span><span class="v">' + esc(thEstadoTxt(t)) + '</span></div><h4>Artículos</h4>' +
       det.map(d => '<div class="art' + (d.borrado ? " borrado" : "") + '">' + fotoHtml(d.clave) + '<div><div class="c">' + esc(d.clave) + '</div><div class="d">' + esc(d.descripcion) + '</div></div><div class="i num">' + Number(d.cantidad) + ' pz</div></div>').join("") +
       '<div class="kv"><span class="k">Piezas</span><span class="v total num">' + Number(t.piezas || 0) + '</span></div>';
+    if (trasConPrecio(t)) await trasPrecios(det);
     pdfCajon = () => pdfTraspaso(t, det); $("#btnPdfCajon").classList.remove("hidden");
   } catch (e) { $("#cajonCuerpo").innerHTML = '<div class="aviso bad">' + esc(e.message) + '</div>'; }
 }
@@ -2319,14 +2320,16 @@ function pdfTraspaso(t, det) {
   if (!filas.length) { alert("Este traspaso no tiene artículos vigentes."); return; }
   const ruta = (SUCS[t.suc_ori] || t.alias_ori) + " → " + (SUCS[t.suc_des] || t.alias_des);
   const piezas = filas.reduce((a, d) => a + Number(d.cantidad || 0), 0);
+  const cp = trasConPrecio(t), prCel = d => cp ? '<td class="pr num">' + (Number(d.precio1) > 0 ? pesosC(d.precio1) : "—") + "<small>precio 1</small></td>" : "";
   const foto = clave => { const m = /^(.*)-(AA|A|B|C|D|E|F)$/i.exec(clave || "");
     const id = FOTOS.clave[clave] || (m && FOTOS.modelo[m[1]]) || FOTOS.modelo[clave];
     return id ? '<img src="https://makmex.com/img/' + encodeURIComponent(id) + '.webp" onerror="this.style.visibility=\'hidden\'">' : ''; };
   const cuerpo = filas.map((d, i) => '<tr><td class="n num">' + (i + 1) + '</td><td class="f">' + foto(d.clave) +
     '</td><td><div class="k num">' + esc(d.clave) + '</div><div class="d">' + esc(d.descripcion || "") + '</div></td>' +
-    '<td class="bcol">' + barra128(d.clave) + '</td><td class="pz num">' + Number(d.cantidad) + '</td><td><span class="chk"></span></td></tr>').join("");
+    '<td class="bcol">' + barra128(d.clave) + '</td>' + prCel(d) + '<td class="pz num">' + Number(d.cantidad) + '</td><td><span class="chk"></span></td></tr>').join("");
   const f = new Date(), ff = f.toLocaleDateString("es-MX", {day: "numeric", month: "short"}) + " " + f.toLocaleTimeString("es-MX", {hour: "2-digit", minute: "2-digit"});
   abreHoja('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Traspaso ' + t.folio + " " + esc(ruta).replace(/ → /g, "-") + ' · MAKMEX</title><style>' +
+    ".pr{text-align:right;white-space:nowrap;font-weight:700;width:96px}.pr small{display:block;font-weight:400;font-size:10.5px;color:#888}" +
     "body{font:14px/1.4 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1c1917;margin:24px}" +
     "h1{font-size:22px;margin:0}h1 small{font-weight:400;font-size:13px;color:#777;display:block;margin-top:2px}" +
     ".enc{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2.5px solid #1c1917;padding-bottom:10px;margin-bottom:4px}" +
@@ -2344,11 +2347,27 @@ function pdfTraspaso(t, det) {
     '<button class="boton" onclick="print()">Imprimir / Guardar PDF</button>' +
     '<div class="enc"><h1>Traspaso · folio ' + t.folio + "<small>" + esc(ruta) + " · salió el " + esc(thF(t.fecha)) +
     " · " + esc(thEstadoTxt(t)) + " · hoja impresa el " + ff + '</small></h1><span class="logo">MAKMEX</span></div>' +
-    '<p style="margin:6px 0 10px;font-size:13px;color:#555"><b>' + filas.length + (filas.length === 1 ? " renglón" : " renglones") + " · " + piezas + (piezas === 1 ? " pieza" : " piezas") + ".</b> Marca la casilla al recibir cada artículo; la clave trae la calificación exacta.</p>" +
+    '<p style="margin:6px 0 10px;font-size:13px;color:#555"><b>' + filas.length + (filas.length === 1 ? " renglón" : " renglones") + " · " + piezas + (piezas === 1 ? " pieza" : " piezas") + ".</b> Marca la casilla al recibir cada artículo; la clave trae la calificación exacta." +
+    (cp ? " Precio unitario 1 de SICAR (Monterrey; si allá la clave no tiene precio, el de CEDIS)." : "") +
+    (cp && det.sinPrecio ? ' <b style="color:#c9302c">No se pudo leer el precio 1: ' + esc(det.sinPrecio) + "</b>" : "") + "</p>" +
     "<table>" + cuerpo + "</table>" +
     '<div class="kv" style="text-align:right;font-weight:700;padding:8px 7px">Total: ' + piezas + (piezas === 1 ? " pieza" : " piezas") + "</div>" +
     '<div class="pie"><div>Envió (' + esc(SUCS[t.suc_ori] || t.alias_ori) + ')</div><div>Recibió (nombre y firma)</div><div>Fecha y hora de recepción</div></div>' +
     "</body></html>");
+}
+// CEDIS → Monterrey: la hoja del traspaso lleva el precio 1 de SICAR (el de Monterrey; si allá la clave no tiene precio, el de CEDIS)
+const trasConPrecio = t => Number(t.suc_ori) === 1 && Number(t.suc_des) === 4;
+async function trasPrecios(det) {
+  const claves = [...new Set(det.filter(d => !d.borrado && d.clave).map(d => d.clave))];
+  delete det.sinPrecio;
+  if (!claves.length) return;
+  try {
+    const lista = claves.map(c => encodeURIComponent('"' + c.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"')).join(",");
+    const r = await q("sicar_existencia", "select=suc,clave,precio1&suc=in.(1,4)&clave=in.(" + lista + ")");
+    const p = {};
+    for (const e of r) if (Number(e.precio1) > 0 && (Number(e.suc) === 4 || !(e.clave in p))) p[e.clave] = Number(e.precio1);
+    for (const d of det) d.precio1 = p[d.clave] ?? null;
+  } catch (e) { for (const d of det) d.precio1 = null; det.sinPrecio = e.message || String(e); }
 }
 document.getElementById("btnPdfCajon").addEventListener("click", () => { if (pdfCajon) pdfCajon(); });
 
