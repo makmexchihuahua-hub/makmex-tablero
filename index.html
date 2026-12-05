@@ -853,6 +853,39 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 #rcRapido{display:none}#rcRapido.abierto{display:block}
 .rcTit{font-family:var(--display);font-size:15px;font-weight:600;margin:12px 2px 6px;color:var(--ink-2)}
 
+/* clientes top: B1B (solo Emilio, solo lectura) */
+#p-b1b{display:none}
+.ctTarjs{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:2px 0 12px}
+.ctCard{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--surface)}
+.ctCard b{display:block;font-family:var(--display);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.ctCard small{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
+.ctCard.mal b{color:var(--bad)}
+.ctSec{margin:14px 0 6px;font-weight:700;font-size:13px;color:var(--ink-2)}
+.ctSec.mal{color:var(--bad)}
+.ctRueda{overflow-x:auto}
+.ctT{width:100%;border-collapse:collapse;font-size:13px}
+.ctT th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--ink-3);border-bottom:1px solid var(--line);padding:4px 6px;font-weight:600;white-space:nowrap}
+.ctT td{border-bottom:1px solid var(--line);padding:5px 6px;vertical-align:top}
+.ctT td.num,.ctT th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctT td small{display:block;font-size:11px;color:var(--ink-3)}
+.ctT tfoot td{font-weight:700;border-top:1px solid var(--line-2);border-bottom:0}
+.ctT tr.mal td{color:var(--bad)}
+.ctChip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:11.5px;margin-left:6px;color:var(--ink-2);white-space:nowrap}
+.ctChip.ok{color:var(--ok);border-color:var(--ok)}
+.ctChip.falta{color:var(--warn);border-color:var(--warn)}
+.ctChip.mal{color:var(--bad);border-color:var(--bad)}
+.ctOc{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;background:var(--surface);color:var(--ink)}
+.ctOc b{font-family:var(--display);font-size:18px;font-weight:600}
+.ctOc small{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.ctBarra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 10px}
+.ctBarra input,.ctBarra select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px}
+.ctBarra input{flex:1;min-width:120px}
+.ctBtn{border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:13px;color:var(--ink-2);background:var(--surface)}
+.ctNota{font-size:12px;color:var(--ink-3);margin:14px 0 0;line-height:1.4}
+#p-b1b details{border:1px solid var(--line);border-radius:12px;padding:7px 11px;margin-top:6px;background:var(--surface)}
+#p-b1b details>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-2)}
+#p-b1b .clave{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
 /* costos: margen y pedidos eBay */
 #lcMargen .mgFila{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--ink-2);margin-top:3px;font-variant-numeric:tabular-nums}
 #lcMargen .mgFila b{color:var(--ink);font-weight:600}
@@ -1160,6 +1193,39 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
     <div class="przAviso" id="rcAviso"></div>
     <div id="rcLotes"></div>
   </section>
+  <section class="panel" id="p-b1b">
+    <h2>Clientes top: B1B</h2>
+    <div class="przTabs">
+      <button type="button" id="ctTabR" class="on">Resumen</button>
+      <button type="button" id="ctTabC">Cartera <span id="ctNc"></span></button>
+      <button type="button" id="ctTabO">OC <span id="ctNo"></span></button>
+      <button type="button" id="ctTabP">Productos <span id="ctNp"></span></button>
+    </div>
+    <div class="przAviso" id="ctAviso"></div>
+    <div id="ctPanR"></div>
+    <div id="ctPanC" class="hidden"></div>
+    <div id="ctPanO" class="hidden">
+      <div class="ctBarra">
+        <select id="ctFiltroOc" aria-label="Filtro de órdenes de compra">
+          <option value="pend">Solo con algo pendiente</option>
+          <option value="todas">Todas</option>
+        </select>
+      </div>
+      <div id="ctOcs"></div>
+    </div>
+    <div id="ctPanP" class="hidden">
+      <div class="ctBarra">
+        <input id="ctBusca" placeholder="Buscar por marca, parte, título o código del cliente" aria-label="Buscar en el catálogo del cliente">
+        <select id="ctEstadoProd" aria-label="Estado del producto">
+          <option value="">Todos</option>
+          <option value="comprado">Comprados</option>
+          <option value="cotizado">Cotizados</option>
+          <option value="solicitado">Solo solicitados</option>
+        </select>
+      </div>
+      <div id="ctProd"></div>
+    </div>
+  </section>
   <section class="panel" id="p-inventario">
     <h2>Hacer inventario <small id="invResumen"></small></h2>
     <div id="icBloque"></div>
@@ -1419,7 +1485,7 @@ function mostrarPanel(p) {
 }
 
 /* ---------------- pintado ---------------- */
-function pintarTodo() { visCargar(); if (CUENTA && !IC.lista && !IC.cargando) icCargar(true); hmpCargar(); actCargar(); piCargar(); przCargar(); ofCargar(); lcCargar(); rcCargar(); pintarEstado(); pintarVentas(); pintarReparto(); pintarCriticos().then(opPintarMenu).catch(() => {}); pintarTraspasos(); pintarEntradas(); pintarDinero(); opPintarMenu(); }
+function pintarTodo() { visCargar(); if (CUENTA && !IC.lista && !IC.cargando) icCargar(true); hmpCargar(); actCargar(); piCargar(); przCargar(); ofCargar(); lcCargar(); rcCargar(); ctCargar(); pintarEstado(); pintarVentas(); pintarReparto(); pintarCriticos().then(opPintarMenu).catch(() => {}); pintarTraspasos(); pintarEntradas(); pintarDinero(); opPintarMenu(); }
 
 function pintarEstado() {
   const ahora = Date.now(); const avisos = []; const html = [];
@@ -3380,6 +3446,244 @@ async function rcFichaGuardar(fi) {
   $("#rcUpc").addEventListener("blur", () => setTimeout(() => { const a = document.activeElement; if (!a || a === document.body || a === $("#rcCapa")) rcFoco(); }, 250));
   window.addEventListener("online", () => { if (RC.cola.length) rcSubir(); });
 })();
+/* ---------------- clientes top: B1B (solo Emilio, solo lectura) ---------------- */
+const CT = {cid: 0, cliente: null, fac: [], pagos: [], apl: [], acu: [], ren: [], ocs: [], prod: [], cods: [],
+            acuDe: {}, acuOc: {}, codProd: {}, codsDe: {}, tab: "resumen", busca: "", estadoProd: "", filtroOc: "pend",
+            tope: 100, error: "", cargando: 0, listo: 0};
+const CT_CRED = 45;                 // días de crédito pactados con B1B (respaldo cuando la factura no trae OC)
+const CT_MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const ctN = v => Number(v || 0);
+const ctD = s => String(s == null ? "" : s).slice(0, 10);
+const ctMasDias = (iso, n) => { const d = new Date(ctD(iso) + "T12:00:00"); if (isNaN(d)) return ""; d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const ctDifDias = (a, b) => { const x = new Date(ctD(a) + "T12:00:00"), y = new Date(ctD(b) + "T12:00:00"); return isNaN(x) || isNaN(y) ? 0 : Math.round((x - y) / 86400000); };
+const ctMesTx = ym => CT_MESES[Number(ym.slice(5, 7)) - 1] + " " + ym.slice(0, 4);
+
+async function ctCargar() {
+  if (!esDueno() || CT.cargando) return;
+  CT.cargando = 1;
+  try {
+    const clientes = await q("cte_cliente", "select=cliente_id,nombre,rfc,emisores&order=cliente_id");
+    const cl = clientes.find(c => c.nombre === "B1B") || clientes[0];
+    if (!cl) throw new Error("la base está vacía: corre clientes/b1b_subir.py para cargar al cliente");
+    CT.cid = cl.cliente_id; CT.cliente = cl;
+    const f = "&cliente_id=eq." + CT.cid;
+    const [fac, pagos, apl, acu, ren, ocs, prod, cods] = await Promise.all([
+      q("cte_factura", "select=uuid,folio,emisor_rfc,emisor,fecha,subtotal,total,oc,estado_cobro,fecha_pago" + f + "&order=uuid"),
+      q("cte_pago", "select=clave_rastreo,fecha,monto,ordenante,referencia,ocs" + f + "&order=clave_rastreo"),
+      q("cte_pago_factura", "select=fecha_pago,folio,oc,monto,uuid" + f + "&order=uuid,folio,monto"),
+      q("cte_acuse", "select=folio,fecha,total,saldo_pendiente,vencimiento" + f + "&order=folio"),
+      q("cte_acuse_renglon", "select=folio,oc,codigo,estado,cantidad,importe" + f + "&order=folio,oc,codigo"),
+      q("cte_oc", "select=numero,fecha,fecha_entrega_esperada,subtotal,total,estado" + f + "&order=numero"),
+      q("cte_producto", "select=producto_id,marca,parte,titulo,estado,veces_cotizado,veces_comprado,ultimo_precio_cotizado,ultimo_precio_venta,precio_cliente_final,ultima_actividad" +
+        f + "&estado=neq.descartado&order=producto_id"),
+      q("cte_producto_codigo", "select=codigo,producto_id" + f + "&order=codigo")]);
+    const acuDe = {}, acuOc = {}, codProd = {}, codsDe = {};
+    for (const a of acu) acuDe[a.folio] = a;
+    for (const r of ren) if (r.oc && !acuOc[r.oc] && acuDe[r.folio]) acuOc[r.oc] = acuDe[r.folio];
+    for (const c of cods) { codProd[c.codigo] = c.producto_id; (codsDe[c.producto_id] = codsDe[c.producto_id] || []).push(c.codigo); }
+    Object.assign(CT, {fac, pagos, apl, acu, ren, ocs, prod, cods, acuDe, acuOc, codProd, codsDe, error: "", listo: 1});
+  } catch (e) {
+    const m = e.message || "";
+    CT.error = /PGRST205|42P01|does not exist/.test(m) ? "falta correr 23_sobre_pedido.sql en Supabase"
+      : m === "sesion" ? "la sesión caducó; vuelve a entrar" : (m || "error");
+    CT.listo = 0;
+  }
+  CT.cargando = 0;
+  ctPintar();
+}
+
+/* ---- cartera: qué se debe y cuándo vence ---- */
+const ctVivas = () => CT.fac.filter(x => x.estado_cobro !== "cancelada");
+const ctPorCobrar = () => ctVivas().filter(x => x.estado_cobro === "por_cobrar");
+function ctVence(f) {                 // por la OC → acuse (entrega + 45); si la factura no trae OC, fecha + 45
+  const a = f.oc ? CT.acuOc[f.oc] : null;
+  if (a && a.vencimiento) return {dia: ctD(a.vencimiento), acuse: a.folio, via: "acuse " + a.folio};
+  return {dia: ctMasDias(f.fecha, CT_CRED), acuse: "", via: "factura + " + CT_CRED + " días"};
+}
+const ctVencida = f => { const d = ctVence(f).dia; return !!d && d < hoyStr(); };
+function ctSumas() {
+  const año = hoyStr().slice(0, 4);
+  const s = {cartera: 0, vencido: 0, pagado: 0, facturado: 0, nVencidas: 0, año};
+  for (const f of ctVivas()) {
+    const t = ctN(f.total);
+    if (ctD(f.fecha).slice(0, 4) === año) s.facturado += t;
+    if (f.estado_cobro === "por_cobrar") { s.cartera += t; if (ctVencida(f)) { s.vencido += t; s.nVencidas++; } }
+    else if (ctD(f.fecha_pago || f.fecha).slice(0, 4) === año) s.pagado += t;
+  }
+  return s;
+}
+function ctResumen() {
+  if (CT.error) return CT.error;
+  if (!CT.listo) return "cartera, órdenes de compra y catálogo del cliente";
+  const s = ctSumas();
+  return pesos(s.cartera) + " por cobrar · " + (s.vencido ? pesos(s.vencido) + " vencido" : "nada vencido");
+}
+
+/* ---- pestaña 1: resumen ---- */
+function ctPintarResumen() {
+  const s = ctSumas();
+  const meses = {};
+  for (const f of ctVivas()) { const ym = ctD(f.fecha).slice(0, 7); if (!ym) continue; (meses[ym] = meses[ym] || {n: 0, t: 0}); meses[ym].n++; meses[ym].t += ctN(f.total); }
+  const ym = Object.keys(meses).sort().reverse();
+  const ult = CT.pagos.slice().sort((a, b) => ctD(b.fecha).localeCompare(ctD(a.fecha)) || String(a.clave_rastreo).localeCompare(String(b.clave_rastreo))).slice(0, 5);
+  $("#ctPanR").innerHTML =
+    '<div class="ctTarjs">' +
+      '<div class="ctCard"><b>' + pesos(s.cartera) + '</b><small>por cobrar (' + ctPorCobrar().length + ')</small></div>' +
+      '<div class="ctCard' + (s.vencido ? " mal" : "") + '"><b>' + pesos(s.vencido) + '</b><small>vencido (' + s.nVencidas + ')</small></div>' +
+      '<div class="ctCard"><b>' + pesos(s.pagado) + '</b><small>pagado ' + s.año + '</small></div>' +
+      '<div class="ctCard"><b>' + pesos(s.facturado) + '</b><small>facturado ' + s.año + '</small></div>' +
+    '</div>' +
+    '<div class="ctSec">Ventas facturadas por mes</div>' +
+    (ym.length ? '<div class="ctRueda"><table class="ctT"><thead><tr><th>Mes</th><th class="num">Facturas</th><th class="num">Importe</th></tr></thead><tbody>' +
+      ym.map(m => '<tr><td>' + ctMesTx(m) + '</td><td class="num">' + meses[m].n + '</td><td class="num">' + pesosC(meses[m].t) + '</td></tr>').join("") +
+      '</tbody></table></div>' : '<div class="przAviso">Sin facturas todavía.</div>') +
+    '<div class="ctSec">Últimas transferencias</div>' +
+    (ult.length ? '<div class="ctRueda"><table class="ctT"><thead><tr><th>Fecha</th><th class="num">Monto</th><th class="num">Facturas</th><th>Ordenante</th></tr></thead><tbody>' +
+      ult.map(p => { const n = CT.apl.filter(a => ctD(a.fecha_pago) === ctD(p.fecha)).length;
+        return '<tr><td>' + thF(p.fecha) + '<small class="clave">' + esc(p.clave_rastreo) + '</small></td><td class="num">' + pesosC(p.monto) +
+          '</td><td class="num">' + n + '</td><td>' + esc(p.ordenante || "") + '</td></tr>'; }).join("") +
+      '</tbody></table></div>' : '<div class="przAviso">Sin transferencias registradas.</div>') +
+    '<p class="ctNota">' + esc(CT.cliente ? CT.cliente.nombre + (CT.cliente.rfc ? " · " + CT.cliente.rfc : "") : "") +
+      ' · ' + CT.fac.length + ' facturas, ' + CT.ocs.length + ' órdenes y ' + CT.prod.length + ' productos cargados. Solo lectura: la carga la hace clientes/b1b_subir.py.</p>';
+}
+
+/* ---- pestaña 2: cartera ---- */
+function ctFilaFac(f) {
+  const v = ctVence(f), tarde = v.dia && v.dia < hoyStr() ? ctDifDias(hoyStr(), v.dia) : 0;
+  return '<tr' + (tarde ? ' class="mal"' : "") + '><td><b>' + esc(f.folio || "—") + '</b><small>' + esc(f.emisor_rfc || "") + '</small></td>' +
+    '<td>' + thF(f.fecha) + '</td><td>' + esc(f.oc || "—") + '</td>' +
+    '<td>' + (v.dia ? thF(v.dia) + '<small>' + esc(v.via) + (tarde ? " · " + tarde + " días" : "") + '</small>' : "—") + '</td>' +
+    '<td class="num">' + pesosC(f.total) + '</td></tr>';
+}
+function ctTablaFac(fs, titulo, mal) {
+  const tot = fs.reduce((a, f) => a + ctN(f.total), 0);
+  return '<div class="ctSec' + (mal ? " mal" : "") + '">' + titulo + ' (' + fs.length + ')</div>' +
+    (fs.length ? '<div class="ctRueda"><table class="ctT"><thead><tr><th>Factura</th><th>Fecha</th><th>OC</th><th>Vence</th><th class="num">Total</th></tr></thead><tbody>' +
+      fs.map(ctFilaFac).join("") + '</tbody><tfoot><tr><td colspan="4">Total</td><td class="num">' + pesosC(tot) + '</td></tr></tfoot></table></div>'
+      : '<div class="przAviso">Nada aquí.</div>');
+}
+function ctPintarCartera() {
+  const pc = ctPorCobrar().slice().sort((a, b) => ctVence(a).dia.localeCompare(ctVence(b).dia) || String(a.folio).localeCompare(String(b.folio)));
+  const venc = pc.filter(ctVencida), porv = pc.filter(f => !ctVencida(f));
+  const pagos = CT.pagos.slice().sort((a, b) => ctD(b.fecha).localeCompare(ctD(a.fecha)) || String(a.clave_rastreo).localeCompare(String(b.clave_rastreo)));
+  $("#ctPanC").innerHTML =
+    ctTablaFac(venc, "Vencidas", true) + ctTablaFac(porv, "Por vencer", false) +
+    '<div class="ctSec">Pagos recibidos (' + pagos.length + ')</div>' +
+    (pagos.length ? pagos.map(p => {
+      const ap = CT.apl.filter(a => ctD(a.fecha_pago) === ctD(p.fecha));
+      return '<details><summary>' + thF(p.fecha) + ' · ' + pesosC(p.monto) + ' · ' + ap.length + (ap.length === 1 ? ' factura' : ' facturas') + '</summary>' +
+        '<div class="clave">clave de rastreo ' + esc(p.clave_rastreo) + (p.ordenante ? ' · ' + esc(p.ordenante) : "") + (p.ocs ? ' · ' + esc(p.ocs) : "") + '</div>' +
+        (ap.length ? '<div class="ctRueda"><table class="ctT"><thead><tr><th>Factura</th><th>OC</th><th class="num">Aplicado</th></tr></thead><tbody>' +
+          ap.map(a => '<tr><td>' + esc(a.folio || "—") + '</td><td>' + esc(a.oc || "—") + '</td><td class="num">' + pesosC(a.monto) + '</td></tr>').join("") +
+          '</tbody></table></div>' : '<div class="przAviso">Sin relación de facturas.</div>') + '</details>';
+    }).join("") : '<div class="przAviso">Sin pagos registrados.</div>') +
+    '<p class="ctNota">Los PDF para el cliente (estado de cuenta, histórico y anexos) se generan con las herramientas de ' +
+    '~/makmex-clientes/b1b/herramientas, no desde aquí. Las facturas canceladas (refacturaciones) no entran en estos totales.</p>';
+}
+
+/* ---- pestaña 3: OC abiertas (cte_oc.estado viene vacío: el estado se deriva) ---- */
+function ctOcEstado(o) {
+  const facs = ctVivas().filter(f => f.oc === o.numero);
+  const rens = CT.ren.filter(r => r.oc === o.numero);
+  const ent = rens.filter(r => r.estado === "entregado"), pend = rens.filter(r => r.estado === "pendiente");
+  return {facs, rens, ent, pend, fact: facs.length > 0, pagada: facs.length > 0 && facs.every(f => f.estado_cobro === "pagada"),
+          falta: !facs.length || !ent.length || !!pend.length};
+}
+function ctChipsOc(e) {
+  return (e.fact ? '<span class="ctChip ok">facturada' + (e.pagada ? " y pagada" : "") + '</span>' : '<span class="ctChip falta">sin factura</span>') +
+    (e.ent.length ? '<span class="ctChip ok">entregada</span>' : '<span class="ctChip mal">sin entrega</span>') +
+    (e.pend.length ? '<span class="ctChip falta">' + e.pend.length + (e.pend.length === 1 ? ' renglón pendiente' : ' renglones pendientes') + '</span>' : "");
+}
+function ctOcsFiltradas() {
+  return CT.ocs.filter(o => CT.filtroOc === "todas" || ctOcEstado(o).falta)
+    .sort((a, b) => ctD(b.fecha).localeCompare(ctD(a.fecha)) || String(b.numero).localeCompare(String(a.numero)));
+}
+function ctPintarOcs() {
+  const ocs = ctOcsFiltradas();
+  $("#ctOcs").innerHTML = ocs.length ? ocs.map(o => { const e = ctOcEstado(o);
+    return '<button type="button" class="ctOc" data-oc="' + esc(o.numero) + '"><b>OC ' + esc(o.numero) + '</b>' + ctChipsOc(e) +
+      '<small>' + thF(o.fecha) + ' · ' + pesosC(o.total) + (o.fecha_entrega_esperada ? ' · entrega esperada ' + thF(o.fecha_entrega_esperada) : "") + '</small>' +
+      '<small>' + (e.facs.length ? 'factura ' + e.facs.map(f => esc(f.folio || "—")).join(", ") : 'sin factura') +
+      (e.ent.length ? ' · ' + e.ent.length + (e.ent.length === 1 ? ' renglón entregado' : ' renglones entregados') : "") + '</small></button>';
+  }).join("") : '<div class="przAviso">' + (CT.filtroOc === "todas" ? "Todavía no hay órdenes de compra." : "Ninguna orden tiene algo pendiente 🎉") + '</div>';
+}
+function ctTitulo(codigo) {           // título del producto por el código del cliente ([B1Bnnnnn])
+  const p = CT.prod.find(x => x.producto_id === CT.codProd[codigo]);
+  return p ? (p.titulo || [p.marca, p.parte].filter(Boolean).join(" ")) : "";
+}
+async function ctPartidas(num) {
+  const o = CT.ocs.find(x => x.numero === num) || {numero: num}, e = ctOcEstado(o), tit = "OC " + num;
+  abrirCajon(tit, "B1B · " + thF(o.fecha) + " · " + pesosC(o.total), '<div class="vacio">Cargando partidas…</div>');
+  try {
+    const ps = await q("cte_oc_partida", "select=codigo,cantidad,precio_unitario,importe&cliente_id=eq." + CT.cid +
+      "&numero=eq." + encodeURIComponent(num) + "&order=codigo,importe");
+    if ($("#cajonTitulo").textContent !== tit) return;
+    $("#cajonCuerpo").innerHTML = '<h4>Partidas</h4>' +
+      (ps.length ? '<div class="ctRueda"><table class="ctT"><thead><tr><th>Código</th><th>Producto</th><th class="num">Cant.</th><th class="num">Unitario</th><th class="num">Importe</th></tr></thead><tbody>' +
+        ps.map(p => '<tr><td>' + esc(p.codigo || "—") + '</td><td>' + esc(ctTitulo(p.codigo)) + '</td><td class="num">' + ctN(p.cantidad) +
+          '</td><td class="num">' + pesosC(p.precio_unitario) + '</td><td class="num">' + pesosC(p.importe) + '</td></tr>').join("") +
+        '</tbody></table></div>' : '<div class="vacio">Sin partidas registradas.</div>') +
+      '<h4>Entregas y facturas</h4>' +
+      (e.rens.length ? '<div class="ctRueda"><table class="ctT"><thead><tr><th>Acuse</th><th>Código</th><th>Estado</th><th class="num">Cant.</th></tr></thead><tbody>' +
+        e.rens.map(r => '<tr><td>' + esc(r.folio) + '<small>' + thF((CT.acuDe[r.folio] || {}).fecha) + '</small></td><td>' + esc(r.codigo || "—") + '</td><td>' +
+          esc(r.estado || "—") + '</td><td class="num">' + ctN(r.cantidad) + '</td></tr>').join("") + '</tbody></table></div>'
+        : '<div class="vacio">Sin acuses de entrega.</div>') +
+      (e.facs.length ? '<div class="ctRueda"><table class="ctT"><thead><tr><th>Factura</th><th>Fecha</th><th>Cobro</th><th class="num">Total</th></tr></thead><tbody>' +
+        e.facs.map(f => '<tr><td>' + esc(f.folio || "—") + '</td><td>' + thF(f.fecha) + '</td><td>' + esc(f.estado_cobro) + '</td><td class="num">' +
+          pesosC(f.total) + '</td></tr>').join("") + '</tbody></table></div>' : "");
+  } catch (err) { $("#cajonCuerpo").innerHTML = '<div class="aviso bad">No se pudieron leer las partidas: ' + esc(err.message) + '</div>'; }
+}
+
+/* ---- pestaña 4: productos (catálogo del cliente, sin los descartados) ---- */
+function ctProdFiltrados() {
+  const b = CT.busca.trim().toLowerCase();
+  return CT.prod.filter(p => (!CT.estadoProd || p.estado === CT.estadoProd) &&
+      (!b || [p.titulo, p.marca, p.parte, (CT.codsDe[p.producto_id] || []).join(" ")].join(" ").toLowerCase().includes(b)))
+    .sort((a, c) => ctD(c.ultima_actividad).localeCompare(ctD(a.ultima_actividad)) || a.producto_id - c.producto_id);
+}
+function ctPintarProd() {
+  const ps = ctProdFiltrados(), ver = ps.slice(0, CT.tope);
+  $("#ctProd").innerHTML = ps.length ?
+    '<div class="ctRueda"><table class="ctT"><thead><tr><th>Producto</th><th>Marca</th><th>Parte</th><th>Códigos</th><th class="num">Comprado</th>' +
+    '<th class="num">Cotizado</th><th class="num">Último precio</th><th class="num">Cliente final</th><th>Actividad</th></tr></thead><tbody>' +
+    ver.map(p => '<tr><td>' + esc(p.titulo || "—") + '<small>' + esc(p.estado) + '</small></td><td>' + esc(p.marca || "—") + '</td><td>' + esc(p.parte || "—") + '</td>' +
+      '<td>' + esc((CT.codsDe[p.producto_id] || []).join(" ")) + '</td><td class="num">' + ctN(p.veces_comprado) + '</td><td class="num">' + ctN(p.veces_cotizado) + '</td>' +
+      '<td class="num">' + (p.ultimo_precio_venta != null ? pesosC(p.ultimo_precio_venta) : p.ultimo_precio_cotizado != null ? pesosC(p.ultimo_precio_cotizado) + " cot." : "—") + '</td>' +
+      '<td class="num">' + (p.precio_cliente_final != null ? pesosC(p.precio_cliente_final) : "—") + '</td><td>' + thF(p.ultima_actividad) + '</td></tr>').join("") +
+    '</tbody></table></div>' +
+    (ps.length > ver.length ? '<div class="ctBarra"><button type="button" class="ctBtn" id="ctMas">Ver más (' + (ps.length - ver.length) + ')</button></div>' : "") +
+    '<p class="ctNota">' + ver.length + ' de ' + ps.length + ' productos. Los descartados en la revisión del catálogo no se muestran.</p>'
+    : '<div class="przAviso">Ningún producto con ese filtro.</div>';
+}
+
+function ctPintar() {
+  $("#ctAviso").textContent = CT.error ? "⚠ " + CT.error : "";
+  const pc = CT.listo ? ctPorCobrar().length : 0, nf = CT.listo ? CT.ocs.filter(o => ctOcEstado(o).falta).length : 0;
+  $("#ctNc").textContent = pc ? "· " + pc : ""; $("#ctNo").textContent = nf ? "· " + nf : ""; $("#ctNp").textContent = CT.prod.length ? "· " + CT.prod.length : "";
+  for (const [id, t] of [["#ctTabR", "resumen"], ["#ctTabC", "cartera"], ["#ctTabO", "ocs"], ["#ctTabP", "prod"]]) $(id).classList.toggle("on", CT.tab === t);
+  for (const [id, t] of [["#ctPanR", "resumen"], ["#ctPanC", "cartera"], ["#ctPanO", "ocs"], ["#ctPanP", "prod"]]) $(id).classList.toggle("hidden", CT.tab !== t);
+  if (CT.listo) {
+    if (CT.tab === "resumen") ctPintarResumen();
+    else if (CT.tab === "cartera") ctPintarCartera();
+    else if (CT.tab === "ocs") ctPintarOcs();
+    else ctPintarProd();
+  } else if (!CT.error) $("#ctPanR").innerHTML = '<div class="vacio">Cargando…</div>';
+  else $("#ctPanR").innerHTML = "";
+  if (typeof opPintarMenu === "function") opPintarMenu();
+}
+(function ctArmar() {
+  const ir = t => { CT.tab = t; if (t === "prod") CT.tope = 100; ctPintar(); $("#opScroll").scrollTop = 0; };
+  $("#ctTabR").onclick = () => ir("resumen"); $("#ctTabC").onclick = () => ir("cartera");
+  $("#ctTabO").onclick = () => ir("ocs"); $("#ctTabP").onclick = () => ir("prod");
+  $("#ctFiltroOc").onchange = () => { CT.filtroOc = $("#ctFiltroOc").value; ctPintarOcs(); };
+  $("#ctEstadoProd").onchange = () => { CT.estadoProd = $("#ctEstadoProd").value; CT.tope = 100; ctPintarProd(); };
+  $("#ctBusca").oninput = () => { CT.busca = $("#ctBusca").value; CT.tope = 100; ctPintarProd(); };
+  $("#p-b1b").addEventListener("click", ev => {
+    const t = ev.target, oc = t.closest(".ctOc[data-oc]");
+    if (t.id === "ctMas") { CT.tope += 100; ctPintarProd(); return; }
+    if (oc) ctPartidas(oc.dataset.oc);
+  });
+})();
 /* ---------------- costos: margen y pedidos eBay (solo Emilio) ---------------- */
 const MG = {lista: [], det: null, sel: null, pedidos: [], arts: {}, falta: false, faltaPed: false, error: "", cargando: 0};
 const MG_ESTADO = {sin_costo: "sin costo", preliminar: "preliminar", fijo: "precios fijos", incompleto: "faltan pedidos"};
@@ -3604,6 +3908,7 @@ const OP = {abierto: false, actual: "", mods: [
   {id: "proyectos", t: "Proyectos e ideas", nodos: ["#p-proyectos"], ocultar: ["#p-proyectos > h2"], sub: () => przResumen(), mal: () => przRezagados() > 0, ver: () => esDueno()},
   {id: "costos", t: "Costos: lotes y eBay", nodos: ["#p-costos"], ocultar: ["#p-costos > h2"], sub: () => lcResumen(), mal: () => !!LC.error, ver: () => esDueno()},
   {id: "recepcion", t: "Recepción de mercancía", nodos: ["#p-recepcion"], ocultar: ["#p-recepcion > h2"], sub: () => rcResumen(), mal: () => !!RC.error, ver: () => esDueno()},
+  {id: "b1b", t: "Clientes top: B1B", nodos: ["#p-b1b"], ocultar: ["#p-b1b > h2"], sub: () => ctResumen(), mal: () => !!CT.error || ctSumas().vencido > 0, ver: () => esDueno()},
   {id: "personas", t: "Personas y PIN", nodos: ["#secPersonas"], sub: () => "solo el dueño", ver: () => !$("#secPersonas").classList.contains("hidden")}
 ]};
 (function opMover() {
