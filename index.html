@@ -3709,8 +3709,16 @@ async function ctCargar(cid) {
       q("precio_parametro", "select=clave,valor").catch(() => null)]);   // dólar e importacion_* (12_precio_mercado.sql)
     const acuDe = {}, acuOc = {}, codProd = {}, codsDe = {}, cotProd = {};
     for (const a of acu) acuDe[a.folio] = a;
-    for (const r of ren) { const a = acuDe[r.folio];   // con varios acuses por OC gana el ÚLTIMO, como en la línea de etapas
-      if (r.oc && a && (!acuOc[r.oc] || ctD(a.fecha) > ctD(acuOc[r.oc].fecha))) acuOc[r.oc] = a; }
+    // Los acuses del cliente son ACUMULATIVOS: cada uno vuelve a listar los renglones con su estado
+    // de ese día. Por eso todo lo que decide entrega mira el acuse MÁS RECIENTE, nunca la suma de
+    // todos (si no, un renglón pendiente en agosto seguiría pendiente aunque septiembre lo entregue).
+    const ctAcuClv = fo => (ctD((acuDe[fo] || {}).fecha) || "") + "|" + fo;   // fecha y, si empata, folio
+    for (const r of ren) { const a = acuDe[r.folio];
+      if (r.oc && a && (!acuOc[r.oc] || ctAcuClv(r.folio) > ctAcuClv(acuOc[r.oc].folio))) acuOc[r.oc] = a; }
+    const ultClv = {};                                 // (OC, código) → el acuse más reciente que lo menciona
+    for (const r of ren) { const k = r.oc + "\u0000" + r.codigo, c = ctAcuClv(r.folio);
+      if (!ultClv[k] || c > ultClv[k]) ultClv[k] = c; }
+    const renUlt = ren.filter(r => ctAcuClv(r.folio) === ultClv[r.oc + "\u0000" + r.codigo]);   // el estado VIGENTE
     for (const c of cods) { codProd[c.codigo] = c.producto_id; (codsDe[c.producto_id] = codsDe[c.producto_id] || []).push(c.codigo); }
     for (const c of cot) { const pid = codProd[c.codigo];                // historial de precio para el sparkline
       if (pid && c.precio != null) (cotProd[pid] = cotProd[pid] || []).push([ctD(c.fecha), ctN(c.precio)]); }
@@ -3725,7 +3733,7 @@ async function ctCargar(cid) {
     for (const p of prov || []) provDe[p.proveedor] = p;
     for (const x of paqs || []) paq[x.producto_id] = x.paquete || "";
     for (const x of params || []) prm[x.clave] = x.valor;
-    Object.assign(CT, {fac, pagos, apl, acu, ren, ocs, prod, cods, acuDe, acuOc, codProd, codsDe, cotProd, conc,
+    Object.assign(CT, {fac, pagos, apl, acu, ren, renUlt, ocs, prod, cods, acuDe, acuOc, codProd, codsDe, cotProd, conc,
                        fuentesDe, comprasDe, parNorm, parCod, provDe, cargas: cargas || [], paq, params: prm,
                        falta24: [fue, paqs, com, par, prov, cargas].some(x => x === null),
                        fotos: {}, costoCache: {}, spoFechas: null, error: "", listo: 1});
@@ -3803,7 +3811,7 @@ function ctCiclos() {                 // order-to-cash por OC pagada: días de l
 }
 function ctFill() {                   // renglones entregados entre renglones con acuse (snapshot, sin tendencia)
   const term = new Set(CT.ocs.filter(o => ctOcEstado(o).cerrada).map(o => o.numero));   // sustituida/cancelada no cuenta
-  const rs = CT.ren.filter(r => !term.has(r.oc));
+  const rs = CT.renUlt.filter(r => !term.has(r.oc));   // el estado vigente, no los acuses viejos
   const ent = rs.filter(r => r.estado === "entregado").length, tot = rs.length;
   return {ent, tot, pct: tot ? ent / tot * 100 : null};
 }
@@ -4090,8 +4098,9 @@ function ctPintarCartera() {
 /* ---- pestaña 3: OC abiertas (cte_oc.estado viene vacío: el estado se deriva) ---- */
 function ctOcEstado(o) {
   const facs = ctVivas().filter(f => f.oc === o.numero);
-  const rens = CT.ren.filter(r => r.oc === o.numero);
-  const ent = rens.filter(r => r.estado === "entregado"), pend = rens.filter(r => r.estado === "pendiente");
+  const rens = CT.ren.filter(r => r.oc === o.numero);          // todos: el cajón los lista acuse por acuse
+  const vig = CT.renUlt.filter(r => r.oc === o.numero);        // el estado de hoy: último acuse de cada código
+  const ent = vig.filter(r => r.estado === "entregado"), pend = vig.filter(r => r.estado === "pendiente");
   const pagada = facs.length > 0 && facs.every(f => f.estado_cobro === "pagada");
   const cerrada = /^(sustituida|cancelada)/.test(o.estado || "");      // el cliente la reemitió o canceló: nada que perseguir
   // pagada sin renglones pendientes ⇒ entregada aunque el acuse no esté en el archivo (crédito corre desde la entrega)
