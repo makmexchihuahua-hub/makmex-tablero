@@ -853,30 +853,87 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 #rcRapido{display:none}#rcRapido.abierto{display:block}
 .rcTit{font-family:var(--display);font-size:15px;font-weight:600;margin:12px 2px 6px;color:var(--ink-2)}
 
-/* clientes top: B1B (solo Emilio, solo lectura) */
+/* clientes top (solo Emilio, solo lectura) · estándar: .claude/skills/diseno-portal-clientes */
 #p-b1b{display:none}
+/* encabezado: cliente · condición de pago · buscador global (/ o ⌘K) */
+.ctCab{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 10px}
+.ctCab select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px}
+.ctCred{font-size:12px;color:var(--ink-3)}
+.ctBuscaG{position:relative;flex:1;min-width:190px}
+.ctBuscaG input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:6px 30px 6px 10px;background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px}
+.ctBuscaG kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:inherit;font-size:10.5px;color:var(--ink-3);border:1px solid var(--line);border-radius:5px;padding:0 5px;pointer-events:none;background:var(--surface)}
+#ctBuscaRes{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:12;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;max-height:300px;overflow:auto}
+#ctBuscaRes .op{display:block;width:100%;text-align:left;padding:7px 10px;font-size:13px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line)}
+#ctBuscaRes .op:last-child{border-bottom:0}
+#ctBuscaRes .op small{display:block;font-size:11px;color:var(--ink-3)}
+#ctBuscaRes .op.sel{background:var(--surface-2)}
+/* tarjetas y secciones */
 .ctTarjs{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:2px 0 12px}
-.ctCard{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--surface)}
+.ctCard{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--surface);text-align:left;color:var(--ink);font:inherit;display:block;width:100%}
 .ctCard b{display:block;font-family:var(--display);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
 .ctCard small{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
 .ctCard.mal b{color:var(--bad)}
 .ctSec{margin:14px 0 6px;font-weight:700;font-size:13px;color:var(--ink-2)}
 .ctSec.mal{color:var(--bad)}
-.ctRueda{overflow-x:auto}
-.ctT{width:100%;border-collapse:collapse;font-size:13px}
-.ctT th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--ink-3);border-bottom:1px solid var(--line);padding:4px 6px;font-weight:600;white-space:nowrap}
+.ctSec.falta{color:var(--warn)}
+/* tablas: densas pero respirables, encabezado pegajoso, importes tabulares a la derecha */
+.ctRueda{overflow:auto;max-height:min(62vh,540px)}
+.ctT{width:100%;border-collapse:collapse;font-size:13.5px}
+.ctT th{position:sticky;top:0;z-index:1;background:var(--surface);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--ink-3);border-bottom:1px solid var(--line);padding:4px 6px;font-weight:600;white-space:nowrap}
 .ctT td{border-bottom:1px solid var(--line);padding:5px 6px;vertical-align:top}
 .ctT td.num,.ctT th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ctT td small{display:block;font-size:11px;color:var(--ink-3)}
-.ctT tfoot td{font-weight:700;border-top:1px solid var(--line-2);border-bottom:0}
+.ctT tfoot td{font-weight:700;border-top:1px solid var(--line-2);border-bottom:0;position:sticky;bottom:0;background:var(--surface)}
 .ctT tr.mal td{color:var(--bad)}
+.ctFlash{background:var(--warn-soft)}
 .ctChip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:11.5px;margin-left:6px;color:var(--ink-2);white-space:nowrap}
-.ctChip.ok{color:var(--ok);border-color:var(--ok)}
-.ctChip.falta{color:var(--warn);border-color:var(--warn)}
-.ctChip.mal{color:var(--bad);border-color:var(--bad)}
-.ctOc{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;background:var(--surface);color:var(--ink)}
-.ctOc b{font-family:var(--display);font-size:18px;font-weight:600}
-.ctOc small{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.ctOc b{font-family:var(--display);font-size:15px;font-weight:600}
+/* barra de progreso de la OC (4 etapas, 12 px): llena = hecha · contorno ● = en curso · ! = atrasada · punteada = sin dato */
+.ctEt{display:inline-flex;gap:3px;width:104px;height:13px;vertical-align:middle}
+.ctEt i{flex:1;display:flex;align-items:center;justify-content:center;border-radius:3px;background:var(--line-2);border:1px solid var(--line-2);font-style:normal;font-size:8.5px;font-weight:700;line-height:1;color:transparent;box-sizing:border-box}
+.ctEt i.ok{background:var(--ok);border-color:var(--ok)}
+.ctEt i.act{background:none;border-color:var(--ink);color:var(--ink)}
+.ctEt i.mal{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.ctEt i.nada{background:none;border-style:dashed}
+#ctOcs tr.ctOc{cursor:pointer}
+#ctOcs tr.ctOc:hover td{background:var(--surface-2)}
+#ctOcs td .mal{color:var(--bad);font-weight:600}
+/* versión extendida del cajón: documentos ligados bajo cada etapa */
+.ctEtX{margin:2px 0 8px}
+.ctEtX .et>i{position:absolute;left:-8px;top:0;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--surface);border:2px solid var(--line-2);color:var(--surface);font-style:normal;font-size:9px;line-height:1;box-sizing:border-box}
+.ctEtX .et.ok>i{background:var(--ok);border-color:var(--ok)}
+.ctEtX .et.act>i{border-color:var(--ink);color:var(--ink)}
+.ctEtX .et.mal>i{background:var(--bad);border-color:var(--bad)}
+.ctEtX .et.nada>i{border-style:dashed}
+.ctEtX .et{position:relative;margin-left:6px;border-left:2px solid var(--line-2);padding:0 0 14px 18px}
+.ctEtX .et.lok{border-left-color:var(--ok)}
+.ctEtX .et:last-child{border-left-color:transparent;padding-bottom:4px}
+.ctEtX .et>b{font-size:13px;color:var(--ink)}
+.ctEtX .et>b small{font-weight:400;color:var(--ink-3);margin-left:6px;font-size:11.5px}
+.ctEtX .et.mal>b{color:var(--bad)}
+.ctEtX .et h4{margin:6px 0 2px}
+.ctEtX .docs{margin-top:4px}
+#p-b1b .docBtn,#cajon .docBtn{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:1px 8px;font-size:12px;color:var(--ink-2);background:var(--surface)}
+/* productos: orden por columna y sparkline de precio */
+.ctTh{background:none;border:0;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
+.ctSpk{width:64px;height:18px;vertical-align:middle;margin-left:6px}
+/* fase producto: miniaturas, ficha con serie multi-fuente y cascada de margen (skill ficha-producto-sourcing) */
+.ctThumb{display:block;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);object-fit:contain}
+span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 47%,var(--line) 53%,var(--surface-2) 53%)}
+#ctProd tbody tr[data-pid]{cursor:pointer}
+#ctProd tbody tr[data-pid]:hover td{background:var(--surface-2)}
+.ctFichaCab{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin:2px 0 8px}
+.ctFichaCab img.ctThumb{background:#fff}
+.ctSerie{display:block;width:100%;max-width:560px;height:150px}
+.ctSerie text{fill:var(--ink-3);font-size:10px}
+.ctSerieLey{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin:4px 0 0}
+.ctSerieLey b{font-weight:400;font-size:14px;line-height:1}
+.ctCasc{display:grid;gap:4px;max-width:560px}
+.ctCasc .tramo{display:grid;grid-template-columns:minmax(118px,150px) 1fr minmax(118px,140px);gap:8px;align-items:center;font-size:12.5px}
+.ctCasc .tramo i{display:block;height:14px}
+.ctCasc .tramo i b{display:block;height:14px;border-radius:4px;background:var(--accent);min-width:2px}
+.ctCasc .tramo .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctCasc .tramo small{color:var(--ink-3)}
 .ctBarra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 10px}
 .ctBarra input,.ctBarra select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px}
 .ctBarra input{flex:1;min-width:120px}
@@ -885,6 +942,62 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 #p-b1b details{border:1px solid var(--line);border-radius:12px;padding:7px 11px;margin-top:6px;background:var(--surface)}
 #p-b1b details>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-2)}
 #p-b1b .clave{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+/* resumen = torre de control: línea de estado, cola de excepciones priorizada, KPIs y gráficas al servicio */
+.ctLinea{margin:2px 0 10px;font-size:14.5px;color:var(--ink-2)}
+.ctLinea .mal{color:var(--bad);font-weight:600}
+.ctCols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 24px;align-items:start}
+@media (max-width:900px){.ctCols{grid-template-columns:1fr}}
+.ctExcQ{display:grid;gap:6px;margin:2px 0 14px}
+.ctExcQ .exc{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-left:3px solid var(--line-2);border-radius:10px;padding:7px 11px;background:var(--surface);text-align:left;font:inherit;color:var(--ink);font-size:13.5px;cursor:pointer}
+.ctExcQ .exc.mal{border-left-color:var(--bad)}
+.ctExcQ .exc.falta{border-left-color:var(--warn)}
+.ctExcQ .exc b{font-variant-numeric:tabular-nums}
+.ctExcQ .exc small{color:var(--ink-3);font-size:11.5px}
+.ctExcQ .exc .ir{margin-left:auto;color:var(--ink-3);font-size:11.5px;white-space:nowrap}
+.ctExcQ .alcorriente{border:1px solid var(--ok);border-radius:12px;padding:7px 12px;color:var(--ok);background:var(--ok-soft);font-size:13px}
+.ctOps{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:2px 0 14px}
+.ctCard .ctDelta{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:4px}
+.ctDelta.ok{color:var(--ok);background:var(--ok-soft)}
+.ctDelta.mal{color:var(--bad);background:var(--bad-soft)}
+.ctCard .ctSpk{display:block;margin:3px 0 0}
+.ctPts{display:inline-flex;gap:2px;margin:4px 0 0}
+.ctPts i{width:11px;height:11px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:8px;font-weight:700;line-height:1}
+.ctPts i.ok{background:var(--ok-soft);color:var(--ok)}
+.ctPts i.mal{background:var(--bad-soft);color:var(--bad)}
+.ctTarjs.fin .ctCard b{font-size:19px}
+.ctTarjs.fin{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+.ctPer{display:flex;gap:6px;margin:0 0 6px}
+.ctPer .chip{cursor:pointer}
+.ctPer .chip.on{border-color:var(--ink-2);color:var(--ink);font-weight:600}
+.ctEdadLey button{background:none;border:0;padding:0;font:inherit;font-size:12px;color:var(--ink-2);cursor:pointer}
+.ctSvg [data-cubeta]{cursor:pointer}
+.ctSvg{display:block;width:100%}
+.ctSvg.ctMes{width:auto;max-width:100%;height:168px}   /* la gráfica sirve, no domina (≈160 px) */
+.ctMes text{fill:var(--ink-3);font-size:10.5px}
+.ctMes text.v{fill:var(--ink-2);font-size:11px;font-variant-numeric:tabular-nums}
+.ctMes line.prom{stroke:var(--ink-3);stroke-dasharray:4 3}
+.ctEdadLey{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin:6px 0 0}
+.ctEdadLey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#p-b1b details.ctDet{margin-top:8px}
+/* esqueleto de carga con la forma de la vista (sin latido si el sistema pide menos movimiento) */
+.ctEsq{display:grid;gap:8px;margin:4px 0}
+.ctEsq i{display:block;border-radius:10px;background:var(--surface-2);min-height:14px;animation:ctLat 1.1s ease-in-out infinite alternate}
+.ctEsq i.a{min-height:64px}.ctEsq i.b{max-width:70%}.ctEsq i.c{max-width:85%}.ctEsq i.d{min-height:120px}
+@keyframes ctLat{from{opacity:.55}to{opacity:1}}
+.ctT tr,.ctOc,#p-b1b details,.ctFlash{transition:background .18s ease}
+/* el foco visible y prefers-reduced-motion ya los da la base (:focus-visible global y su kill switch) */
+/* en pantallas chicas las tablas marcadas .tj se vuelven tarjetas por renglón */
+@media (max-width:640px){
+  .ctOps{grid-template-columns:1fr 1fr}
+  .ctOps .ctCard:last-child:nth-child(odd){grid-column:1/-1}
+  .ctT.tj thead{display:none}
+  .ctT.tj,.ctT.tj tbody,.ctT.tj tfoot,.ctT.tj tr,.ctT.tj td{display:block}
+  .ctT.tj tr{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:7px 10px;background:var(--surface)}
+  .ctT.tj td{border:0;padding:2px 0;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .ctT.tj td::before{content:attr(data-t);color:var(--ink-3);font-size:11px;text-transform:uppercase;letter-spacing:.3px;flex:none}
+  .ctT.tj td:empty{display:none}
+  .ctT.tj tfoot td{border-top:1px solid var(--line-2);position:static}
+}
 
 /* costos: margen y pedidos eBay */
 #lcMargen .mgFila{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--ink-2);margin-top:3px;font-variant-numeric:tabular-nums}
@@ -1194,17 +1307,28 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
     <div id="rcLotes"></div>
   </section>
   <section class="panel" id="p-b1b">
-    <h2>Clientes top: B1B</h2>
-    <div class="przTabs">
-      <button type="button" id="ctTabR" class="on">Resumen</button>
-      <button type="button" id="ctTabC">Cartera <span id="ctNc"></span></button>
-      <button type="button" id="ctTabO">OC <span id="ctNo"></span></button>
-      <button type="button" id="ctTabP">Productos <span id="ctNp"></span></button>
+    <h2>Clientes top</h2>
+    <div class="ctCab">
+      <select id="ctCliente" aria-label="Cliente top"></select>
+      <span class="ctCred" id="ctCred"></span>
+      <span class="ctCred" id="ctFresco"></span>
+      <div class="ctBuscaG">
+        <input id="ctBuscaG" type="search" placeholder="Buscar OC, factura, parte, marca o código" autocomplete="off"
+               role="combobox" aria-expanded="false" aria-controls="ctBuscaRes" aria-label="Buscar en todo el panel (atajo: / o ⌘K)">
+        <kbd aria-hidden="true">/</kbd>
+        <div id="ctBuscaRes" role="listbox" aria-label="Resultados del buscador" class="hidden"></div>
+      </div>
     </div>
-    <div class="przAviso" id="ctAviso"></div>
-    <div id="ctPanR"></div>
-    <div id="ctPanC" class="hidden"></div>
-    <div id="ctPanO" class="hidden">
+    <div class="przTabs" role="tablist" aria-label="Vistas del cliente" id="ctTabs">
+      <button type="button" role="tab" id="ctTabR" aria-controls="ctPanR" class="on">Resumen</button>
+      <button type="button" role="tab" id="ctTabC" aria-controls="ctPanC">Cartera <span id="ctNc"></span></button>
+      <button type="button" role="tab" id="ctTabO" aria-controls="ctPanO">Órdenes <span id="ctNo"></span></button>
+      <button type="button" role="tab" id="ctTabP" aria-controls="ctPanP">Productos <span id="ctNp"></span></button>
+    </div>
+    <div class="przAviso" id="ctAviso" role="status"></div>
+    <div id="ctPanR" role="tabpanel" aria-labelledby="ctTabR" tabindex="0"></div>
+    <div id="ctPanC" role="tabpanel" aria-labelledby="ctTabC" tabindex="0" class="hidden"></div>
+    <div id="ctPanO" role="tabpanel" aria-labelledby="ctTabO" tabindex="0" class="hidden">
       <div class="ctBarra">
         <select id="ctFiltroOc" aria-label="Filtro de órdenes de compra">
           <option value="pend">Solo con algo pendiente</option>
@@ -1213,7 +1337,7 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
       </div>
       <div id="ctOcs"></div>
     </div>
-    <div id="ctPanP" class="hidden">
+    <div id="ctPanP" role="tabpanel" aria-labelledby="ctTabP" tabindex="0" class="hidden">
       <div class="ctBarra">
         <input id="ctBusca" placeholder="Buscar por marca, parte, título o código del cliente" aria-label="Buscar en el catálogo del cliente">
         <select id="ctEstadoProd" aria-label="Estado del producto">
@@ -3446,42 +3570,165 @@ async function rcFichaGuardar(fi) {
   $("#rcUpc").addEventListener("blur", () => setTimeout(() => { const a = document.activeElement; if (!a || a === document.body || a === $("#rcCapa")) rcFoco(); }, 250));
   window.addEventListener("online", () => { if (RC.cola.length) rcSubir(); });
 })();
-/* ---------------- clientes top: B1B (solo Emilio, solo lectura) ---------------- */
-const CT = {cid: 0, cliente: null, fac: [], pagos: [], apl: [], acu: [], ren: [], ocs: [], prod: [], cods: [],
+/* ---------------- clientes top (solo Emilio, solo lectura) ---------------- */
+/* SOLO INTERNO (regla §9 de la skill de diseño): el emisor y su RFC (DCV/NERETS), cte_cliente.notas, el precio al
+   cliente final y cualquier margen llevan la clase .ctInt en el DOM; la vista EXTERNA del portal (futura) los omite. */
+const CT = {cid: 0, cliente: null, clientes: [], fac: [], pagos: [], apl: [], acu: [], ren: [], ocs: [], prod: [], cods: [],
             acuDe: {}, acuOc: {}, codProd: {}, codsDe: {}, tab: "resumen", busca: "", estadoProd: "", filtroOc: "pend",
-            tope: 100, error: "", cargando: 0, listo: 0};
-const CT_CRED = 45;                 // días de crédito pactados con B1B (respaldo cuando la factura no trae OC)
+            tope: 100, error: "", cargando: 0, listo: 0, resBusca: [], selBusca: -1,
+            cotProd: {}, ordenProd: {col: "ultima_actividad", asc: false},
+            conc: [], fuentesDe: {}, comprasDe: {}, parNorm: {}, parCod: {}, provDe: {}, cargas: [], paq: {},
+            params: {}, falta24: false, fotos: {}, costoCache: {}, costoFiltro: null, spoFechas: null,
+            perVentas: "12m", cubetaFiltro: null, ordenOc: {col: "fecha", asc: false},
+            cred: {dias: 45, base: "entrega", finMes: false}};
+try { const t = localStorage.getItem("ctTab"); if (["resumen", "cartera", "ocs", "prod"].includes(t)) CT.tab = t; } catch (e) {}
+/* botón · pestaña · panel · caja donde vive el contenido (esqueleto y error) */
+const CT_TABS = [["#ctTabR", "resumen", "#ctPanR", "#ctPanR"], ["#ctTabC", "cartera", "#ctPanC", "#ctPanC"],
+                 ["#ctTabO", "ocs", "#ctPanO", "#ctOcs"], ["#ctTabP", "prod", "#ctPanP", "#ctProd"]];
 const CT_MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const ctN = v => Number(v || 0);
 const ctD = s => String(s == null ? "" : s).slice(0, 10);
 const ctMasDias = (iso, n) => { const d = new Date(ctD(iso) + "T12:00:00"); if (isNaN(d)) return ""; d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const ctDifDias = (a, b) => { const x = new Date(ctD(a) + "T12:00:00"), y = new Date(ctD(b) + "T12:00:00"); return isNaN(x) || isNaN(y) ? 0 : Math.round((x - y) / 86400000); };
 const ctMesTx = ym => CT_MESES[Number(ym.slice(5, 7)) - 1] + " " + ym.slice(0, 4);
+const ctFinMes = iso => { const d = new Date(ctD(iso) + "T12:00:00"); return isNaN(d) ? "" : new Date(d.getFullYear(), d.getMonth() + 1, 0, 12).toISOString().slice(0, 10); };
+const ctSlug = () => String((CT.cliente || {}).nombre || "").toLowerCase().split(/\s+/)[0];
+function ctIr(t) {                    // cambia de pestaña y recuerda la última
+  CT.tab = t; if (t === "prod") CT.tope = 100;
+  try { localStorage.setItem("ctTab", t); } catch (e) {}
+  ctPintar(); $("#opScroll").scrollTop = 0;
+}
+function ctFlash(el) {                // lleva la vista al renglón encontrado y lo ilumina un momento
+  if (!el) return;
+  el.scrollIntoView({block: "center"}); el.classList.add("ctFlash");
+  setTimeout(() => el.classList.remove("ctFlash"), 1600);
+}
+const ctAplDe = fecha => CT.apl.filter(a => ctD(a.fecha_pago) === ctD(fecha));   // facturas aplicadas a un pago, por su fecha
+const ctPagoDe = (fecha, oc) => {     // la relación pago↔factura solo trae la fecha: con dos pagos ese día desempata por la OC, y si no puede, no adivina
+  const ps = CT.pagos.filter(p => ctD(p.fecha) === ctD(fecha));
+  return ps.length < 2 ? ps[0] : ps.find(p => oc && String(p.ocs || "").includes(oc));
+};
+function ctAbreDet(txt) {             // abre en Cartera el pago que menciona un folio o una clave (celda exacta primero, luego subcadena)
+  const ds = [...document.querySelectorAll("#ctPanC details")];
+  const d = ds.find(x => [...x.querySelectorAll("td")].some(n => n.textContent.trim() === txt)) ||
+            ds.find(x => x.textContent.includes(txt));
+  if (d) { d.open = true; ctFlash(d); }
+}
 
-async function ctCargar() {
+/* ---- buscador global (/ o ⌘K): salta a una OC, una factura o un producto ---- */
+function ctBuscaG(txt) {
+  const b = txt.trim().toLowerCase();
+  if (b.length < 2 || !CT.listo) return [];
+  const rs = [];
+  for (const o of CT.ocs) if (String(o.numero).toLowerCase().includes(b))
+    rs.push({tipo: "oc", id: o.numero, t: "OC " + o.numero, s: thF(o.fecha) + " · " + pesosC(o.total)});
+  for (const f of CT.fac) if (String(f.folio || "").toLowerCase().includes(b))
+    rs.push({tipo: "fac", id: f.folio, t: "Factura " + f.folio,
+             s: thF(f.fecha) + " · " + pesosC(f.total) + " · " + String(f.estado_cobro || "").replace("_", " ")});
+  for (const p of CT.prod) {
+    if (!ctProdTexto(p).includes(b)) continue;
+    rs.push({tipo: "prod", id: p.producto_id, t: p.titulo || p.parte || "producto " + p.producto_id,
+             s: [p.marca, p.parte, (CT.codsDe[p.producto_id] || []).join(" ")].filter(Boolean).join(" · "),
+             q: p.parte || p.marca || p.titulo || ""});
+  }
+  return rs.slice(0, 8);
+}
+function ctBuscaPinta() {
+  const caja = $("#ctBuscaRes"), rs = CT.resBusca;
+  caja.innerHTML = rs.map((r, i) => '<button type="button" class="op' + (i === CT.selBusca ? " sel" : "") +
+    '" role="option" aria-selected="' + (i === CT.selBusca) + '" data-i="' + i + '">' +
+    esc(r.t) + '<small>' + esc(r.s) + '</small></button>').join("");
+  caja.classList.toggle("hidden", !rs.length);
+  $("#ctBuscaG").setAttribute("aria-expanded", String(!!rs.length));
+}
+function ctSaltar(r) {
+  $("#ctBuscaG").value = ""; CT.resBusca = []; CT.selBusca = -1; ctBuscaPinta();
+  if (r.tipo === "oc") {
+    const o = CT.ocs.find(x => x.numero === r.id);
+    if (CT.filtroOc === "pend" && o && !ctOcEstado(o).falta) { CT.filtroOc = "todas"; $("#ctFiltroOc").value = "todas"; }
+    ctIr("ocs");
+    const fila = $('.ctOc[data-oc="' + r.id + '"]'), det = fila && fila.closest("details");
+    if (det) det.open = true;                            // una OC cerrada vive en el grupo colapsado: se abre para verla
+    ctFlash(fila); ctPartidas(r.id);
+  } else if (r.tipo === "fac") {
+    CT.cubetaFiltro = null;                              // que el filtro de antigüedad no esconda el renglón buscado
+    ctIr("cartera");
+    const fila = $('#ctPanC [data-f="' + r.id + '"]');
+    if (fila) ctFlash(fila);
+    else ctAbreDet(r.id);                                // pagada: vive dentro de su pago
+  } else {
+    CT.busca = r.q; CT.estadoProd = ""; $("#ctEstadoProd").value = ""; $("#ctBusca").value = r.q;
+    ctIr("prod"); ctFlash($('#ctProd tbody tr[data-pid="' + r.id + '"]') || $("#ctProd tbody tr"));
+  }
+}
+
+/* condición de pago del cliente, como la deja clientes/cte_subir.py en cte_cliente.notas */
+function ctCredito(cl) {
+  const n = String((cl && cl.notas) || "");
+  const dato = (k, d) => { const m = n.match(new RegExp(k + "=([A-Za-z0-9_]+)")); return m ? m[1] : d; };
+  const base = dato("credito_base", "entrega");
+  return {dias: Number(dato("credito_dias", "45")) || 45,
+          base: ["entrega", "factura", "oc"].includes(base) ? base : "entrega",
+          finMes: dato("credito_fin_mes", "0") === "1"};
+}
+function ctCreditoTx() {
+  const c = CT.cred, de = c.base === "entrega" ? "la entrega" : c.base === "oc" ? "la orden de compra" : "la factura";
+  return "Crédito: " + c.dias + " días desde " + de + (c.finMes ? ", con pago a fin de mes" : "");
+}
+
+async function ctCargar(cid) {
   if (!esDueno() || CT.cargando) return;
-  CT.cargando = 1;
+  CT.cargando = 1; CT.listo = 0; CT.tope = 100;
   try {
-    const clientes = await q("cte_cliente", "select=cliente_id,nombre,rfc,emisores&order=cliente_id");
-    const cl = clientes.find(c => c.nombre === "B1B") || clientes[0];
-    if (!cl) throw new Error("la base está vacía: corre clientes/b1b_subir.py para cargar al cliente");
-    CT.cid = cl.cliente_id; CT.cliente = cl;
+    if (!CT.clientes.length)
+      CT.clientes = await q("cte_cliente", "select=cliente_id,nombre,rfc,emisores,notas&order=nombre");
+    const cl = CT.clientes.find(c => c.cliente_id === Number(cid || CT.cid)) ||
+               CT.clientes.find(c => c.nombre === "B1B") || CT.clientes[0];
+    if (!cl) throw new Error("la base está vacía: corre clientes/cte_subir.py para cargar al cliente");
+    CT.cid = cl.cliente_id; CT.cliente = cl; CT.cred = ctCredito(cl);
     const f = "&cliente_id=eq." + CT.cid;
-    const [fac, pagos, apl, acu, ren, ocs, prod, cods] = await Promise.all([
+    const [fac, pagos, apl, acu, ren, ocs, prod, cods, cot, conc, fue, paqs, com, par, prov, cargas, params] = await Promise.all([
       q("cte_factura", "select=uuid,folio,emisor_rfc,emisor,fecha,subtotal,total,oc,estado_cobro,fecha_pago" + f + "&order=uuid"),
       q("cte_pago", "select=clave_rastreo,fecha,monto,ordenante,referencia,ocs" + f + "&order=clave_rastreo"),
       q("cte_pago_factura", "select=fecha_pago,folio,oc,monto,uuid" + f + "&order=uuid,folio,monto"),
       q("cte_acuse", "select=folio,fecha,total,saldo_pendiente,vencimiento" + f + "&order=folio"),
       q("cte_acuse_renglon", "select=folio,oc,codigo,estado,cantidad,importe" + f + "&order=folio,oc,codigo"),
       q("cte_oc", "select=numero,fecha,fecha_entrega_esperada,subtotal,total,estado" + f + "&order=numero"),
-      q("cte_producto", "select=producto_id,marca,parte,titulo,estado,veces_cotizado,veces_comprado,ultimo_precio_cotizado,ultimo_precio_venta,precio_cliente_final,ultima_actividad" +
+      q("cte_producto", "select=producto_id,marca,parte,parte_norm,titulo,estado,veces_cotizado,veces_comprado,ultimo_precio_cotizado,ultimo_precio_venta,precio_cliente_final,ultima_actividad" +
         f + "&estado=neq.descartado&order=producto_id"),
-      q("cte_producto_codigo", "select=codigo,producto_id" + f + "&order=codigo")]);
-    const acuDe = {}, acuOc = {}, codProd = {}, codsDe = {};
+      q("cte_producto_codigo", "select=codigo,producto_id" + f + "&order=codigo"),
+      q("cte_cotizacion", "select=fecha,codigo,precio" + f + "&order=fecha,codigo").catch(() => []),   // sparkline: si falla, el panel sigue sin él
+      q("cte_factura_concepto", "select=uuid,codigo,importe" + f).catch(() => []),                     // concentración por producto
+      // fase producto (24_sobre_pedido_producto.sql): si el SQL no está corrido quedan en null → «—», nada truena
+      q("cte_producto_fuente", "select=producto_id,proveedor,url,ultimo_precio,moneda,fecha,posicion" + f + "&order=producto_id,posicion").catch(() => null),
+      q("cte_producto", "select=producto_id,paquete" + f).catch(() => null),   // aparte: sin el 24 la columna no existe
+      q("cte_compra", "select=compra_id,proveedor,orden,fecha,moneda,tipo_cambio,envio,total&order=compra_id").catch(() => null),
+      q("cte_compra_partida", "select=compra_id,marca,parte,parte_norm,codigo,cantidad,precio_unitario&order=compra_id").catch(() => null),
+      q("cte_proveedor", "select=proveedor,tipo,url,confiable,notas&order=proveedor").catch(() => null),
+      q("cte_carga", "select=origen,cliente_id,ts,renglones&order=origen,cliente_id").catch(() => null),
+      q("precio_parametro", "select=clave,valor").catch(() => null)]);   // dólar e importacion_* (12_precio_mercado.sql)
+    const acuDe = {}, acuOc = {}, codProd = {}, codsDe = {}, cotProd = {};
     for (const a of acu) acuDe[a.folio] = a;
-    for (const r of ren) if (r.oc && !acuOc[r.oc] && acuDe[r.folio]) acuOc[r.oc] = acuDe[r.folio];
+    for (const r of ren) { const a = acuDe[r.folio];   // con varios acuses por OC gana el ÚLTIMO, como en la línea de etapas
+      if (r.oc && a && (!acuOc[r.oc] || ctD(a.fecha) > ctD(acuOc[r.oc].fecha))) acuOc[r.oc] = a; }
     for (const c of cods) { codProd[c.codigo] = c.producto_id; (codsDe[c.producto_id] = codsDe[c.producto_id] || []).push(c.codigo); }
-    Object.assign(CT, {fac, pagos, apl, acu, ren, ocs, prod, cods, acuDe, acuOc, codProd, codsDe, error: "", listo: 1});
+    for (const c of cot) { const pid = codProd[c.codigo];                // historial de precio para el sparkline
+      if (pid && c.precio != null) (cotProd[pid] = cotProd[pid] || []).push([ctD(c.fecha), ctN(c.precio)]); }
+    const fuentesDe = {}, comprasDe = {}, parNorm = {}, parCod = {}, provDe = {}, paq = {}, prm = {};
+    for (const x of fue || []) (fuentesDe[x.producto_id] = fuentesDe[x.producto_id] || []).push(x);
+    for (const pid in fuentesDe) fuentesDe[pid].sort((a, b) => ctN(a.posicion) - ctN(b.posicion));
+    for (const c of com || []) comprasDe[c.compra_id] = c;
+    for (const x of par || []) {       // partidas de compra indexadas por sus dos llaves de cruce (ctCompraDe)
+      if (x.parte_norm) (parNorm[x.parte_norm] = parNorm[x.parte_norm] || []).push(x);
+      if (x.codigo) (parCod[x.codigo] = parCod[x.codigo] || []).push(x);
+    }
+    for (const p of prov || []) provDe[p.proveedor] = p;
+    for (const x of paqs || []) paq[x.producto_id] = x.paquete || "";
+    for (const x of params || []) prm[x.clave] = x.valor;
+    Object.assign(CT, {fac, pagos, apl, acu, ren, ocs, prod, cods, acuDe, acuOc, codProd, codsDe, cotProd, conc,
+                       fuentesDe, comprasDe, parNorm, parCod, provDe, cargas: cargas || [], paq, params: prm,
+                       falta24: [fue, paqs, com, par, prov, cargas].some(x => x === null),
+                       fotos: {}, costoCache: {}, spoFechas: null, error: "", listo: 1});
   } catch (e) {
     const m = e.message || "";
     CT.error = /PGRST205|42P01|does not exist/.test(m) ? "falta correr 23_sobre_pedido.sql en Supabase"
@@ -3495,10 +3742,19 @@ async function ctCargar() {
 /* ---- cartera: qué se debe y cuándo vence ---- */
 const ctVivas = () => CT.fac.filter(x => x.estado_cobro !== "cancelada");
 const ctPorCobrar = () => ctVivas().filter(x => x.estado_cobro === "por_cobrar");
-function ctVence(f) {                 // por la OC → acuse (entrega + 45); si la factura no trae OC, fecha + 45
-  const a = f.oc ? CT.acuOc[f.oc] : null;
-  if (a && a.vencimiento) return {dia: ctD(a.vencimiento), acuse: a.folio, via: "acuse " + a.folio};
-  return {dia: ctMasDias(f.fecha, CT_CRED), acuse: "", via: "factura + " + CT_CRED + " días"};
+function ctVence(f) {                 // según la condición de pago del cliente (cte_cliente.notas)
+  const c = CT.cred;
+  let dia = "", via = "";
+  if (c.base === "entrega") {
+    const a = f.oc ? CT.acuOc[f.oc] : null;            // el acuse ya trae entrega + los días pactados
+    if (a && a.vencimiento) { dia = ctD(a.vencimiento); via = "acuse " + a.folio; }
+  } else if (c.base === "oc" && f.oc) {
+    const o = CT.ocs.find(x => x.numero === f.oc);
+    if (o && o.fecha) { dia = ctMasDias(o.fecha, c.dias); via = "OC " + f.oc + " + " + c.dias + " días"; }
+  }
+  if (!dia) { dia = ctMasDias(f.fecha, c.dias); via = "factura + " + c.dias + " días"; }
+  if (c.finMes && dia) { dia = ctFinMes(dia); via += " · fin de mes"; }
+  return {dia: dia, via: via};
 }
 const ctVencida = f => { const d = ctVence(f).dia; return !!d && d < hoyStr(); };
 function ctSumas() {
@@ -3516,69 +3772,319 @@ function ctResumen() {
   if (CT.error) return CT.error;
   if (!CT.listo) return "cartera, órdenes de compra y catálogo del cliente";
   const s = ctSumas();
-  return pesos(s.cartera) + " por cobrar · " + (s.vencido ? pesos(s.vencido) + " vencido" : "nada vencido");
+  return (CT.cliente ? CT.cliente.nombre + " · " : "") +
+    pesos(s.cartera) + " por cobrar · " + (s.vencido ? pesos(s.vencido) + " vencido" : "nada vencido");
 }
 
-/* ---- pestaña 1: resumen ---- */
-function ctPintarResumen() {
+/* ---- KPIs operativos (skill elevar-dashboard-supply-chain §3): si el dato no alcanza, no se inventa ---- */
+const CT_DEF_DSO = "cartera por cobrar ÷ facturado de los últimos 90 días × 90";   // una sola definición para el KPI y Cartera
+const ctMediana = vs => { if (!vs.length) return null; const s = vs.slice().sort((a, b) => a - b), m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const ctP90 = vs => vs.length ? vs.slice().sort((a, b) => a - b)[Math.min(vs.length - 1, Math.ceil(vs.length * .9) - 1)] : null;
+function ctEntregas() {               // OC entregadas COMPLETAS con acuse: fecha del acuse, lead y si llegó a tiempo
+  const rs = [];
+  for (const o of CT.ocs) { const e = ctOcEstado(o);
+    if (e.cerrada || !e.entregada || !e.ent.length) continue;
+    const a = CT.acuOc[o.numero];
+    if (!a || !ctMasDias(a.fecha, 0) || !ctMasDias(o.fecha, 0)) continue;   // fecha ausente o malformada: fuera, no lead 0
+    rs.push({oc: o.numero, fecha: ctD(a.fecha), lead: ctDifDias(a.fecha, o.fecha),
+             aTiempo: o.fecha_entrega_esperada ? ctD(a.fecha) <= ctD(o.fecha_entrega_esperada) : null});
+  }
+  return rs.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.oc.localeCompare(b.oc));
+}
+function ctCiclos() {                 // order-to-cash por OC pagada: días de la OC a su último pago
+  const rs = [];
+  for (const o of CT.ocs) { const e = ctOcEstado(o);
+    if (e.cerrada || !e.pagada || !o.fecha) continue;
+    const fp = e.facs.map(f => ctD(f.fecha_pago || "")).filter(Boolean).sort().slice(-1)[0];
+    if (fp) rs.push({oc: o.numero, fecha: fp, dias: ctDifDias(fp, o.fecha)});
+  }
+  return rs.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.oc.localeCompare(b.oc));
+}
+function ctFill() {                   // renglones entregados entre renglones con acuse (snapshot, sin tendencia)
+  const term = new Set(CT.ocs.filter(o => ctOcEstado(o).cerrada).map(o => o.numero));   // sustituida/cancelada no cuenta
+  const rs = CT.ren.filter(r => !term.has(r.oc));
+  const ent = rs.filter(r => r.estado === "entregado").length, tot = rs.length;
+  return {ent, tot, pct: tot ? ent / tot * 100 : null};
+}
+function ctBacklog() {                // OC vivas sin entrega completa: cuántas y cuánto valen
+  let n = 0, t = 0;
+  for (const o of CT.ocs) { const e = ctOcEstado(o); if (!e.cerrada && !e.entregada) { n++; t += ctN(o.total); } }
+  return {n, t};
+}
+function ctDso() {                    // cartera ÷ facturado de los últimos 90 días × 90
+  const corte = ctMasDias(hoyStr(), -90);
+  let f90 = 0;
+  for (const f of ctVivas()) if (ctD(f.fecha) >= corte) f90 += ctN(f.total);
+  return {dias: f90 ? ctSumas().cartera / f90 * 90 : null, f90};
+}
+function ctPuntualidad() {            // facturas pagadas dentro de su vencimiento (regla de crédito del cliente)
+  let bien = 0, tot = 0;
+  for (const f of CT.fac) {
+    if (f.estado_cobro !== "pagada" || !f.fecha_pago) continue;
+    const v = ctVence(f);
+    if (!v.dia) continue;
+    tot++;
+    if (ctD(f.fecha_pago) <= v.dia) bien++;
+  }
+  return {bien, tot, pct: tot ? bien / tot * 100 : null};
+}
+function ctDelta(evs, resumen) {      // resumen(ventana) de los últimos 180 días vs. los 180 previos; null si una trae n<3
+  const c1 = ctMasDias(hoyStr(), -180), c0 = ctMasDias(hoyStr(), -360);
+  const rec = evs.filter(e => e.fecha >= c1), ant = evs.filter(e => e.fecha >= c0 && e.fecha < c1);
+  if (rec.length < 3 || ant.length < 3) return null;
+  return {d: resumen(rec) - resumen(ant), nRec: rec.length, nAnt: ant.length};
+}
+function ctDeltaHtml(d, fmt, buenoBaja) {
+  if (!d) return "";
+  const v = Math.round(d.d);          // el color sigue a lo que se enseña: un delta que redondea a 0 es neutro, no verde ni rojo
+  const cl = !v ? "" : (buenoBaja ? v < 0 : v > 0) ? " ok" : " mal";
+  return '<span class="ctDelta' + cl + '" title="últimos 180 días (n=' + d.nRec +
+    ') contra los 180 previos (n=' + d.nAnt + ')">' + (v > 0 ? "▲" : v < 0 ? "▼" : "=") + " " + fmt(Math.abs(v)) + '</span>';
+}
+const ctPuntosHtml = (evs, de) => { const us = evs.slice(-12);   // con historial largo, solo las últimas 12: la tarjeta no crece
+  return '<span class="ctPts" role="img" aria-label="' +
+    esc(de + (us.length < evs.length ? " (últimas " + us.length + ")" : "") + ": " +
+        us.map(e => "OC " + e.oc + " " + (e.aTiempo ? "a tiempo" : "tarde")).join(", ")) + '">' +
+    us.map(e => '<i class="' + (e.aTiempo ? "ok" : "mal") + '" title="' + esc("OC " + e.oc + ": " +
+      (e.aTiempo ? "a tiempo" : "tarde") + " (" + thF(e.fecha) + ")") + '">' + (e.aTiempo ? "✓" : "✗") + '</i>').join("") + '</span>'; };
+const ctKpiOp = k =>
+  '<button type="button" class="ctCard' + (k.mal ? " mal" : "") + '" data-k="' + k.k + '" data-ir="' + k.ir +
+  '" title="' + esc(k.title) + '"><b>' + k.v + (k.delta || "") + '</b>' + (k.extra || "") + '<small>' + k.dato + '</small></button>';
+function ctKpisOps() {
+  const ent = ctEntregas(), cic = ctCiclos(), fill = ctFill(), bl = ctBacklog(), dso = ctDso();
+  const d = v => Math.round(v) + " d";
+  const ks = [{k: "backlog", ir: "ocs", v: pesos(bl.t), mal: !!bl.n,
+    dato: "backlog · " + bl.n + " OC sin entrega completa",
+    title: "suma del total de las OC vivas sin entrega completa; incluye lo ya entregado de una entrega parcial · foto de hoy, sin tendencia"}];
+  ks.push(ent.length >= 3 ? {k: "lead", ir: "ocs", v: d(ctMediana(ent.map(e => e.lead))),
+      delta: ctDeltaHtml(ctDelta(ent, xs => ctMediana(xs.map(e => e.lead))), x => x + " d", true),
+      extra: ctSparkV(ent.map(e => [e.fecha, e.lead]), x => x + " d", "lead time por entrega"),
+      dato: "lead time OC → entrega · p90 " + d(ctP90(ent.map(e => e.lead))) + " · n=" + ent.length,
+      title: "mediana de días de la fecha de la OC al acuse de entrega, solo OC entregadas completas"}
+    : {k: "lead", ir: "ocs", v: "—", dato: "lead time · n=" + ent.length + ", muestra chica",
+       title: "mediana de días de la OC al acuse; con menos de 3 entregas completas no se pinta un número"});
+  const esp = ent.filter(e => e.aTiempo !== null);
+  ks.push(esp.length >= 3 ? {k: "otif", ir: "ocs", v: Math.round(esp.filter(e => e.aTiempo).length / esp.length * 100) + " %",
+      delta: ctDeltaHtml(ctDelta(esp, xs => xs.filter(e => e.aTiempo).length / xs.length * 100), x => x + " pts", false),
+      extra: ctPuntosHtml(esp, "entregas a tiempo"),
+      dato: "entrega a tiempo · " + esp.filter(e => e.aTiempo).length + " de " + esp.length,
+      title: "acuse en o antes de la fecha esperada de la OC; la fecha esperada la pone el cliente y no siempre es confiable; cuenta solo OC ya entregadas: las vencidas sin entregar están en la cola de excepciones"}
+    : {k: "otif", ir: "ocs", v: "—", dato: "entrega a tiempo · n=" + esp.length + ", muestra chica",
+       title: "entregas con acuse dentro de la fecha esperada; con menos de 3 no se pinta un número"});
+  ks.push(fill.tot >= 3 ? {k: "fill", ir: "ocs", v: Math.round(fill.pct) + " %", mal: fill.ent < fill.tot,
+      dato: "renglones entregados · " + fill.ent + " de " + fill.tot,
+      title: "renglones entregados entre renglones de acuse de OC no sustituidas ni canceladas; es foto de hoy, sin tendencia"}
+    : {k: "fill", ir: "ocs", v: "—", dato: "renglones entregados · n=" + fill.tot + ", muestra chica",
+       title: "renglones entregados entre renglones de acuse; con menos de 3 renglones no se pinta un porcentaje"});
+  ks.push(cic.length >= 3 ? {k: "o2c", ir: "cartera", v: d(ctMediana(cic.map(c => c.dias))),
+      delta: ctDeltaHtml(ctDelta(cic, xs => ctMediana(xs.map(c => c.dias))), x => x + " d", true),
+      extra: ctSparkV(cic.map(c => [c.fecha, c.dias]), x => x + " d", "order-to-cash por OC"),
+      dato: "order-to-cash · mediana · n=" + cic.length,
+      title: "días de la fecha de la OC al último pago, solo OC pagadas por completo"}
+    : {k: "o2c", ir: "cartera", v: "—", dato: "order-to-cash · n=" + cic.length + ", muestra chica",
+       title: "días de la OC al último pago; con menos de 3 OC pagadas no se pinta un número"});
+  ks.push({k: "dso", ir: "cartera", v: dso.dias == null ? "—" : d(dso.dias),
+    dato: dso.dias == null ? "DSO · sin facturado en 90 días" : "DSO · sobre " + pesos(dso.f90) + " facturados en 90 d",
+    title: CT_DEF_DSO + "; sin delta porque la base no guarda la cartera de fechas pasadas"});
+  return '<div class="ctSec">Operación</div><div class="ctOps">' + ks.map(ctKpiOp).join("") + '</div>';
+}
+
+/* ---- pestaña 1: resumen (torre de control: primero lo que requiere acción) ---- */
+function ctExcepciones(s) {           // cola priorizada: severidad, luego días, luego monto; cada renglón lleva a su documento
+  const exc = [];                     // devuelve también los conteos de la línea de estado: una sola clasificación, sin divergencia
+  let nAtr = 0, nSin = 0;
+  if (s.vencido) {
+    const dmax = Math.max(...ctPorCobrar().filter(ctVencida).map(f => ctDifDias(hoyStr(), ctVence(f).dia)));
+    exc.push({sev: 3, m: s.vencido, d: dmax, ir: "cartera", a: "Cartera",
+      t: s.nVencidas + (s.nVencidas === 1 ? " factura vencida" : " facturas vencidas") + " · " + pesos(s.vencido),
+      c: "la más vieja lleva " + dmax + " días"});
+  }
+  for (const o of CT.ocs) { const e = ctOcEstado(o);
+    if (e.cerrada) continue;
+    if (e.atrasoDias) {
+      nAtr++;
+      exc.push({sev: 2, m: ctN(o.total), d: e.atrasoDias, oc: o.numero, a: "Abrir OC",
+        t: "OC " + o.numero + " atrasada " + e.atrasoDias + " d · " + pesos(o.total),
+        c: e.pend.length ? e.pend.length + (e.pend.length === 1 ? " renglón pendiente de entrega" : " renglones pendientes de entrega") : "sin acuse de entrega"});
+    } else if (e.sinEntrega) {
+      nSin++;
+      exc.push({sev: 2, m: ctN(o.total), d: 0, oc: o.numero, a: "Abrir OC",
+        t: "1 OC sin entrega · " + pesos(o.total), c: "OC " + o.numero + (e.fact ? "" : " · sin factura todavía")});
+    }
+    else if (e.pend.length)
+      exc.push({sev: 1, m: ctN(o.total), d: 0, oc: o.numero, a: "Abrir OC",
+        t: e.pend.length + (e.pend.length === 1 ? " renglón pendiente de entrega" : " renglones pendientes de entrega") + " · OC " + o.numero, c: ""});
+  }
+  // promesas vencidas y recordatorios del cliente: sin dato cargado todavía (cte_promesa/cte_evento, fase posterior)
+  exc.sort((a, b) => b.sev - a.sev || b.d - a.d || b.m - a.m);
+  return {nAtr, nSin, html: '<div class="ctExcQ">' + (exc.length ?
+    exc.map(e => '<button type="button" class="exc ' + (e.sev >= 3 || e.d ? "mal" : "falta") + '"' +
+      (e.oc ? ' data-excoc="' + esc(e.oc) + '"' : ' data-ir="' + e.ir + '"') + '><b>' + esc(e.t) + '</b>' +
+      (e.c ? '<small>' + esc(e.c) + '</small>' : "") + '<span class="ir">' + esc(e.a) + ' →</span></button>').join("") :
+    '<span class="alcorriente">Todo al corriente: nada vencido y ninguna orden con pendientes.</span>') + '</div>'};
+}
+function ctEstadoLinea(s, nAtr, nSin) {   // la pregunta de los 5 segundos, en una línea
+  const ps = [];
+  ps.push(s.vencido ? '<span class="mal">' + s.nVencidas + (s.nVencidas === 1 ? " vencida" : " vencidas") + " · " + pesos(s.vencido) + '</span>' : "nada vencido");
+  if (nAtr) ps.push('<span class="mal">' + nAtr + (nAtr === 1 ? " OC atrasada" : " OC atrasadas") + '</span>');
+  if (nSin) ps.push(nSin + " OC sin entrega");
+  ps.push(s.cartera ? pesos(s.cartera) + " por cobrar" : "cartera en ceros");
+  return '<p class="ctLinea" role="status">' + ps.join(" · ") + (s.vencido || nAtr || nSin ? "" : " · todo al corriente") + '</p>';
+}
+/* cubetas de antigüedad del saldo por cobrar; barra apilada SVG, intensidad CRECIENTE con la gravedad y clicable */
+/* etiqueta · color (de --ok a --bad pleno, la más grave la más intensa) · tope de días de atraso */
+const CT_CUBETAS = [["Al corriente", "var(--ok)", 0], ["1–30", "var(--warn-soft)", 30], ["31–60", "var(--warn)", 60],
+                    ["61–90", "var(--bad-soft)", 90], ["90+", "var(--bad)", Infinity]];
+const ctCubetaDe = f => CT_CUBETAS.findIndex(x => ctDifDias(hoyStr(), ctVence(f).dia) <= x[2]);
+function ctCubetas() {
+  const cs = CT_CUBETAS.map(() => ({t: 0, n: 0}));
+  for (const f of ctPorCobrar()) { const c = cs[ctCubetaDe(f)]; c.t += ctN(f.total); c.n++; }
+  return cs;
+}
+function ctEdadHtml(cs) {
+  const tot = cs.reduce((a, c) => a + c.t, 0);
+  if (!tot) return '<div class="przAviso">Nada por cobrar: la cartera está en ceros.</div>';
+  let x = 0;
+  const partes = cs.map((c, i) => {
+    if (!c.t) return "";
+    const w = c.t / tot * 100;
+    const r = '<rect data-cubeta="' + i + '" x="' + x.toFixed(2) + '" y="0" width="' + Math.max(w - .4, .4).toFixed(2) +
+      '" height="22" rx="2" fill="' + CT_CUBETAS[i][1] + '"><title>' + CT_CUBETAS[i][0] + ": " + pesosC(c.t) + " en " + c.n +
+      (c.n === 1 ? " factura" : " facturas") + " · ver en Cartera" + '</title></rect>';
+    x += w; return r;
+  }).join("");
+  return '<svg class="ctSvg" viewBox="0 0 100 22" preserveAspectRatio="none" style="height:22px" role="img" aria-label="Antigüedad de la cartera en días de atraso; cada cubeta abre Cartera filtrada">' + partes + '</svg>' +
+    '<div class="ctEdadLey">' + cs.map((c, i) => c.t ?
+      '<button type="button" data-cubeta="' + i + '" title="Ver estas facturas en Cartera"><i style="background:' + CT_CUBETAS[i][1] + '"></i>' +
+      CT_CUBETAS[i][0] + " · " + pesosC(c.t) + " (" + c.n + ")</button>" : "").join("") + '</div>';
+}
+const CT_PERS = [["90d", "90 días"], ["12m", "12 meses"], ["año", "este año"]];
+function ctMesesRango() {             // meses CONTINUOS del periodo elegido: un mes sin facturas vale 0, nunca se salta
+  const hoyM = hoyStr().slice(0, 7), per = CT.perVentas;
+  const d = new Date(hoyM + "-15T12:00:00");
+  d.setMonth(d.getMonth() - (per === "90d" ? 3 : per === "año" ? d.getMonth() : 11));
+  if (per === "año") d.setMonth(0);
+  const rs = [], fin = new Date(hoyM + "-15T12:00:00");
+  while (d <= fin && rs.length < 25) { rs.push(d.toISOString().slice(0, 7)); d.setMonth(d.getMonth() + 1); }
+  return rs;
+}
+function ctMesesSvg(ymAsc, meses) {
+  const W = 560, H = 150, base = H - 26, hoyM = hoyStr().slice(0, 7);
+  const val = m => (meses[m] || {n: 0, t: 0});
+  const maxT = Math.max(...ymAsc.map(m => val(m).t)) || 1;
+  const conDato = ymAsc.filter(m => val(m).t);
+  const prom = conDato.length ? conDato.reduce((a, m) => a + val(m).t, 0) / conDato.length : 0;
+  const yProm = base - prom / maxT * (base - 20);
+  const bw = W / ymAsc.length;
+  const barras = ymAsc.map((m, i) => {
+    const v = val(m), h = Math.max(v.t / maxT * (base - 20), 2), x = i * bw + 3, y = base - h, cx = (x + (bw - 6) / 2).toFixed(1);
+    const etiqueta = CT_MESES[Number(m.slice(5, 7)) - 1] + (m.slice(5, 7) === "01" || i === 0 ? " " + m.slice(2, 4) : "");
+    return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (bw - 6).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="4" fill="' +
+        (m === hoyM ? "var(--accent)" : "var(--line-2)") + '"><title>' + ctMesTx(m) + ": " + pesosC(v.t) + " en " + v.n + (v.n === 1 ? " factura" : " facturas") + '</title></rect>' +
+      (v.t && (v.t === maxT || m === hoyM) ? '<text class="v" x="' + cx + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle">' + pesos(v.t) + '</text>' : "") +
+      '<text class="m" x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle">' + etiqueta + '</text>';
+  }).join("");
+  return '<svg class="ctSvg ctMes" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Ventas facturadas por mes, meses continuos; la línea punteada es el promedio de los meses con factura">' +
+    '<line x1="0" y1="' + base + '" x2="' + W + '" y2="' + base + '" stroke="var(--line)"/>' +
+    (prom ? '<line class="prom" x1="0" y1="' + yProm.toFixed(1) + '" x2="' + W + '" y2="' + yProm.toFixed(1) + '"><title>promedio mensual: ' + pesosC(prom) + '</title></line>' : "") +
+    barras + '</svg>';
+}
+const ctPerHtml = () => '<div class="ctPer" role="group" aria-label="Periodo de la gráfica">' + CT_PERS.map(p =>
+  '<button type="button" class="chip' + (CT.perVentas === p[0] ? " on" : "") + '" data-per="' + p[0] + '">' + p[1] + '</button>').join("") + '</div>';
+const ctKpi = (valor, dato, ir, mal, title, attr) =>   // attr: tarjeta INTERNA con su data-atributo propio en vez de data-ir
+  '<button type="button" class="ctCard' + (attr ? " ctInt" : "") + (mal ? " mal" : "") + '"' +
+  (attr ? " " + attr : ' data-ir="' + ir + '"') +
+  (title ? ' title="' + esc(title) + '"' : "") + '><b>' + valor + '</b><small>' + dato + '</small></button>';
+function ctPintarResumen(nPend) {     // nPend: OC con pendiente, ya contado en ctPintar
   const s = ctSumas();
+  const conc = ctConcentracion(), cc = CT.falta24 || !CT.prod.length ? null : ctCostoConocido();
   const meses = {};
   for (const f of ctVivas()) { const ym = ctD(f.fecha).slice(0, 7); if (!ym) continue; (meses[ym] = meses[ym] || {n: 0, t: 0}); meses[ym].n++; meses[ym].t += ctN(f.total); }
-  const ym = Object.keys(meses).sort().reverse();
+  const ymAsc = ctMesesRango(), ymDesc = ymAsc.filter(m => meses[m]).reverse();
+  const ex = ctExcepciones(s);        // la cola clasifica las OC una sola vez y presta sus conteos a la línea de estado
   const ult = CT.pagos.slice().sort((a, b) => ctD(b.fecha).localeCompare(ctD(a.fecha)) || String(a.clave_rastreo).localeCompare(String(b.clave_rastreo))).slice(0, 5);
   $("#ctPanR").innerHTML =
-    '<div class="ctTarjs">' +
-      '<div class="ctCard"><b>' + pesos(s.cartera) + '</b><small>por cobrar (' + ctPorCobrar().length + ')</small></div>' +
-      '<div class="ctCard' + (s.vencido ? " mal" : "") + '"><b>' + pesos(s.vencido) + '</b><small>vencido (' + s.nVencidas + ')</small></div>' +
-      '<div class="ctCard"><b>' + pesos(s.pagado) + '</b><small>pagado ' + s.año + '</small></div>' +
-      '<div class="ctCard"><b>' + pesos(s.facturado) + '</b><small>facturado ' + s.año + '</small></div>' +
-    '</div>' +
-    '<div class="ctSec">Ventas facturadas por mes</div>' +
-    (ym.length ? '<div class="ctRueda"><table class="ctT"><thead><tr><th>Mes</th><th class="num">Facturas</th><th class="num">Importe</th></tr></thead><tbody>' +
-      ym.map(m => '<tr><td>' + ctMesTx(m) + '</td><td class="num">' + meses[m].n + '</td><td class="num">' + pesosC(meses[m].t) + '</td></tr>').join("") +
-      '</tbody></table></div>' : '<div class="przAviso">Sin facturas todavía.</div>') +
-    '<div class="ctSec">Últimas transferencias</div>' +
-    (ult.length ? '<div class="ctRueda"><table class="ctT"><thead><tr><th>Fecha</th><th class="num">Monto</th><th class="num">Facturas</th><th>Ordenante</th></tr></thead><tbody>' +
-      ult.map(p => { const n = CT.apl.filter(a => ctD(a.fecha_pago) === ctD(p.fecha)).length;
-        return '<tr><td>' + thF(p.fecha) + '<small class="clave">' + esc(p.clave_rastreo) + '</small></td><td class="num">' + pesosC(p.monto) +
-          '</td><td class="num">' + n + '</td><td>' + esc(p.ordenante || "") + '</td></tr>'; }).join("") +
-      '</tbody></table></div>' : '<div class="przAviso">Sin transferencias registradas.</div>') +
-    '<p class="ctNota">' + esc(CT.cliente ? CT.cliente.nombre + (CT.cliente.rfc ? " · " + CT.cliente.rfc : "") : "") +
-      ' · ' + CT.fac.length + ' facturas, ' + CT.ocs.length + ' órdenes y ' + CT.prod.length + ' productos cargados. Solo lectura: la carga la hace clientes/b1b_subir.py.</p>';
+    ctEstadoLinea(s, ex.nAtr, ex.nSin) +
+    '<div class="ctCols"><div>' +
+      ex.html +
+      ctKpisOps() +
+    '</div><div>' +
+      '<div class="ctTarjs fin">' +
+        ctKpi(pesos(s.cartera), 'por cobrar (' + ctPorCobrar().length + ')', 'cartera') +
+        ctKpi(pesos(s.vencido), 'vencido (' + s.nVencidas + ')', 'cartera', !!s.vencido) +
+        ctKpi(String(nPend), nPend === 1 ? 'OC con pendiente' : 'OC con pendientes', 'ocs') +
+        ctKpi(pesos(s.pagado), 'pagado ' + s.año, 'cartera') +
+        ctKpi(pesos(s.facturado), 'facturado ' + s.año, 'cartera') +
+        ctKpi(conc ? Math.round(conc.pct) + ' %' : '—', 'ventas en top 5 productos', 'prod', false,
+          conc ? 'parte del importe con concepto de las facturas vivas (' + pesos(conc.tot) + ') que concentran los 5 productos más vendidos'
+               : 'sin conceptos de factura cargados') +
+        ctKpi(cc ? cc.con + ' de ' + cc.tot : '—', 'productos con costo conocido', '', false,
+          cc ? 'productos con compra real cruzada o fuente con precio; pica para verlos en Productos' : CT_SIN24,
+          'data-costofiltro') +
+      '</div>' +
+      '<div class="ctSec">Antigüedad de la cartera</div>' + ctEdadHtml(ctCubetas()) +
+      '<div class="ctSec">Ventas facturadas por mes</div>' + ctPerHtml() +
+      (Object.keys(meses).length ? ctMesesSvg(ymAsc, meses) +
+        '<details class="ctDet"><summary>Ver como tabla</summary><div class="ctRueda"><table class="ctT"><thead><tr><th>Mes</th><th class="num">Facturas</th><th class="num">Importe</th></tr></thead><tbody>' +
+        ymDesc.map(m => '<tr><td>' + ctMesTx(m) + '</td><td class="num">' + meses[m].n + '</td><td class="num">' + pesosC(meses[m].t) + '</td></tr>').join("") +
+        '</tbody></table></div></details>' : '<div class="przAviso">Sin facturas todavía.</div>') +
+      '<div class="ctSec">Últimas transferencias</div>' +
+      (ult.length ? '<div class="ctRueda"><table class="ctT"><thead><tr><th>Fecha</th><th class="num">Monto</th><th class="num">Facturas</th><th>Ordenante</th></tr></thead><tbody>' +
+        ult.map(p => { const n = ctAplDe(p.fecha).length;
+          return '<tr><td>' + thF(p.fecha) + '<small class="clave">' + esc(p.clave_rastreo) + '</small></td><td class="num">' + pesosC(p.monto) +
+            '</td><td class="num">' + n + '</td><td>' + esc(p.ordenante || "") + '</td></tr>'; }).join("") +
+        '</tbody></table></div>' : '<div class="przAviso">Sin transferencias registradas.</div>') +
+    '</div></div>' +
+    '<p class="ctNota ctInt">' + esc(CT.cliente ? CT.cliente.nombre + (CT.cliente.rfc ? " · " + CT.cliente.rfc : "") : "") +
+      ' · ' + CT.fac.length + ' facturas, ' + CT.ocs.length + ' órdenes y ' + CT.prod.length + ' productos cargados. Solo lectura: la carga la hace clientes/cte_subir.py.</p>';
 }
 
 /* ---- pestaña 2: cartera ---- */
 function ctFilaFac(f) {
   const v = ctVence(f), tarde = v.dia && v.dia < hoyStr() ? ctDifDias(hoyStr(), v.dia) : 0;
-  return '<tr' + (tarde ? ' class="mal"' : "") + '><td><b>' + esc(f.folio || "—") + '</b><small>' + esc(f.emisor_rfc || "") + '</small></td>' +
-    '<td>' + thF(f.fecha) + '</td><td>' + esc(f.oc || "—") + '</td>' +
-    '<td>' + (v.dia ? thF(v.dia) + '<small>' + esc(v.via) + (tarde ? " · " + tarde + " días" : "") + '</small>' : "—") + '</td>' +
-    '<td class="num">' + pesosC(f.total) + '</td></tr>';
+  return '<tr data-f="' + esc(f.folio || "") + '"' + (tarde ? ' class="mal"' : "") + '><td data-t="Factura"><b>' + esc(f.folio || "—") + '</b><small class="ctInt">' + esc(f.emisor_rfc || "") + '</small></td>' +
+    '<td data-t="Fecha">' + thF(f.fecha) + '</td>' +
+    '<td data-t="OC">' + (f.oc ? '<button type="button" class="docBtn" data-ocnav="' + esc(f.oc) + '" title="Abrir la OC y sus documentos">' + esc(f.oc) + '</button>' : "—") + '</td>' +
+    '<td data-t="Vence">' + (v.dia ? thF(v.dia) + '<small>' + esc(v.via) + (tarde ? " · " + tarde + " días" : "") + '</small>' : "—") + '</td>' +
+    '<td data-t="Total" class="num">' + pesosC(f.total) + '</td></tr>';
 }
-function ctTablaFac(fs, titulo, mal) {
+function ctTablaFac(fs, titulo, mal, vacio) {
   const tot = fs.reduce((a, f) => a + ctN(f.total), 0);
   return '<div class="ctSec' + (mal ? " mal" : "") + '">' + titulo + ' (' + fs.length + ')</div>' +
-    (fs.length ? '<div class="ctRueda"><table class="ctT"><thead><tr><th>Factura</th><th>Fecha</th><th>OC</th><th>Vence</th><th class="num">Total</th></tr></thead><tbody>' +
-      fs.map(ctFilaFac).join("") + '</tbody><tfoot><tr><td colspan="4">Total</td><td class="num">' + pesosC(tot) + '</td></tr></tfoot></table></div>'
-      : '<div class="przAviso">Nada aquí.</div>');
+    (fs.length ? '<div class="ctRueda"><table class="ctT tj"><thead><tr><th>Factura</th><th>Fecha</th><th>OC</th><th>Vence</th><th class="num">Total</th></tr></thead><tbody>' +
+      fs.map(ctFilaFac).join("") + '</tbody><tfoot><tr><td colspan="4" data-t="">Total</td><td class="num">' + pesosC(tot) + '</td></tr></tfoot></table></div>'
+      : '<div class="przAviso">' + (vacio || "Nada aquí.") + '</div>');
 }
 function ctPintarCartera() {
-  const pc = ctPorCobrar().slice().sort((a, b) => ctVence(a).dia.localeCompare(ctVence(b).dia) || String(a.folio).localeCompare(String(b.folio)));
+  let pc = ctPorCobrar().slice().sort((a, b) => ctVence(a).dia.localeCompare(ctVence(b).dia) || String(a.folio).localeCompare(String(b.folio)));
+  const fc = CT.cubetaFiltro;
+  if (fc != null) pc = pc.filter(f => ctCubetaDe(f) === fc);
   const venc = pc.filter(ctVencida), porv = pc.filter(f => !ctVencida(f));
   const pagos = CT.pagos.slice().sort((a, b) => ctD(b.fecha).localeCompare(ctD(a.fecha)) || String(a.clave_rastreo).localeCompare(String(b.clave_rastreo)));
+  const pu = ctPuntualidad(), dso = ctDso();
   $("#ctPanC").innerHTML =
-    ctTablaFac(venc, "Vencidas", true) + ctTablaFac(porv, "Por vencer", false) +
-    '<div class="ctSec">Pagos recibidos (' + pagos.length + ')</div>' +
+    '<p class="ctLinea"><span title="' + CT_DEF_DSO + '">DSO <b>' +
+      (dso.dias == null ? "—" : Math.round(dso.dias) + " d") + '</b></span> · <span title="facturas pagadas dentro de su vencimiento, con la regla de crédito del cliente">pagos puntuales ' +
+      (pu.tot >= 3 ? pu.bien + " de " + pu.tot + " (" + Math.round(pu.pct) + " %)" : "n=" + pu.tot + ", muestra chica") + '</span></p>' +
+    (fc != null ? '<div class="ctBarra"><span class="chip on">Antigüedad: ' + CT_CUBETAS[fc][0] +
+      '</span><button type="button" class="ctBtn" data-quitacubeta>Quitar el filtro</button></div>' : "") +
+    ctTablaFac(venc, "Vencidas", true, "Nada vencido: el cliente está al corriente.") +
+    ctTablaFac(porv, "Por vencer", false, "Nada por vencer.") +
+    '<div class="ctSec" id="ctSecPagos">Pagos recibidos (' + pagos.length + ')</div>' +
     (pagos.length ? pagos.map(p => {
-      const ap = CT.apl.filter(a => ctD(a.fecha_pago) === ctD(p.fecha));
+      const ap = ctAplDe(p.fecha);
       return '<details><summary>' + thF(p.fecha) + ' · ' + pesosC(p.monto) + ' · ' + ap.length + (ap.length === 1 ? ' factura' : ' facturas') + '</summary>' +
-        '<div class="clave">clave de rastreo ' + esc(p.clave_rastreo) + (p.ordenante ? ' · ' + esc(p.ordenante) : "") + (p.ocs ? ' · ' + esc(p.ocs) : "") + '</div>' +
+        '<div class="clave">clave de rastreo ' + esc(p.clave_rastreo) +
+          ' <button type="button" class="docBtn" data-copia="' + esc(p.clave_rastreo) + '" title="Copiar la clave de rastreo">Copiar</button>' +
+          (p.ordenante ? ' · ' + esc(p.ordenante) : "") + (p.ocs ? ' · ' + esc(p.ocs) : "") + '</div>' +
         (ap.length ? '<div class="ctRueda"><table class="ctT"><thead><tr><th>Factura</th><th>OC</th><th class="num">Aplicado</th></tr></thead><tbody>' +
           ap.map(a => '<tr><td>' + esc(a.folio || "—") + '</td><td>' + esc(a.oc || "—") + '</td><td class="num">' + pesosC(a.monto) + '</td></tr>').join("") +
           '</tbody></table></div>' : '<div class="przAviso">Sin relación de facturas.</div>') + '</details>';
     }).join("") : '<div class="przAviso">Sin pagos registrados.</div>') +
-    '<p class="ctNota">Los PDF para el cliente (estado de cuenta, histórico y anexos) se generan con las herramientas de ' +
-    '~/makmex-clientes/b1b/herramientas, no desde aquí. Las facturas canceladas (refacturaciones) no entran en estos totales.</p>';
+    '<p class="ctNota">' + esc(ctCreditoTx()) + '. Los PDF para el cliente (estado de cuenta, histórico y anexos) se generan ' +
+    'con las herramientas de ~/makmex-clientes/' + esc(ctSlug()) + '/herramientas, no desde aquí. Las facturas canceladas ' +
+    '(refacturaciones) no entran en estos totales.</p>';
 }
 
 /* ---- pestaña 3: OC abiertas (cte_oc.estado viene vacío: el estado se deriva) ---- */
@@ -3588,29 +4094,113 @@ function ctOcEstado(o) {
   const ent = rens.filter(r => r.estado === "entregado"), pend = rens.filter(r => r.estado === "pendiente");
   const pagada = facs.length > 0 && facs.every(f => f.estado_cobro === "pagada");
   const cerrada = /^(sustituida|cancelada)/.test(o.estado || "");      // el cliente la reemitió o canceló: nada que perseguir
-  return {facs, rens, ent, pend, pagada, cerrada, estado: o.estado || "", fact: facs.length > 0,
-          // pagada sin renglones pendientes ⇒ entregada aunque el acuse no esté en el archivo (crédito corre desde la entrega)
+  // pagada sin renglones pendientes ⇒ entregada aunque el acuse no esté en el archivo (crédito corre desde la entrega)
+  const entregada = (ent.length > 0 || pagada) && !pend.length;
+  return {facs, rens, ent, pend, pagada, cerrada, entregada, estado: o.estado || "", fact: facs.length > 0,
+          sinAcuse: !ent.length && pagada,
+          sinEntrega: !cerrada && !ent.length && !pagada,
+          atrasoDias: !entregada && !cerrada && o.fecha_entrega_esperada && ctD(o.fecha_entrega_esperada) < hoyStr()
+            ? ctDifDias(hoyStr(), o.fecha_entrega_esperada) : 0,
           falta: !cerrada && !(pagada && !pend.length) && (!facs.length || !ent.length || !!pend.length)};
 }
-function ctChipsOc(e) {
-  if (e.cerrada) return '<span class="ctChip">' + esc(e.estado) + '</span>';
-  return (e.fact ? '<span class="ctChip ok">facturada' + (e.pagada ? " y pagada" : "") + '</span>' : '<span class="ctChip falta">sin factura</span>') +
-    (e.ent.length ? '<span class="ctChip ok">entregada</span>' :
-     e.pagada ? '<span class="ctChip ok">entregada (sin acuse)</span>' : '<span class="ctChip mal">sin entrega</span>') +
-    (e.pend.length ? '<span class="ctChip falta">' + e.pend.length + (e.pend.length === 1 ? ' renglón pendiente' : ' renglones pendientes') + '</span>' : "");
+function ctSigPaso(e) {            // la acción que destrabaría la OC; siempre derivada de ctOcEstado, nunca recalculada
+  if (e.cerrada) return "—";
+  if (!e.fact) return "facturar";
+  if (!e.entregada) return e.pend.length ? "entregar " + e.pend.length + (e.pend.length === 1 ? " renglón" : " renglones") : "entregar";
+  if (!e.pagada) return "cobrar " + pesosC(e.facs.filter(f => f.estado_cobro === "por_cobrar").reduce((a, f) => a + ctN(f.total), 0));
+  return e.sinAcuse ? "archivar el acuse" : "completa";
 }
-function ctOcsFiltradas() {
-  return CT.ocs.filter(o => CT.filtroOc === "todas" || ctOcEstado(o).falta)
-    .sort((a, b) => ctD(b.fecha).localeCompare(ctD(a.fecha)) || String(b.numero).localeCompare(String(a.numero)));
+/* ---- línea de etapas de la OC (skill §3): OC recibida → Facturada → Entregada → Pagada; sin etapas sin dato ---- */
+function ctEtapasDe(o, e) {
+  const fFac = e.facs.map(f => ctD(f.fecha)).filter(Boolean).sort()[0] || "";
+  const folios = [...new Set(e.ent.map(r => r.folio))];
+  const fEnt = folios.map(fo => ctD((CT.acuDe[fo] || {}).fecha)).filter(Boolean).sort().slice(-1)[0] || "";
+  const fPago = e.facs.map(f => ctD(f.fecha_pago || "")).filter(Boolean).sort().slice(-1)[0] || "";
+  const et = [
+    {t: "OC recibida", f: ctD(o.fecha), hecha: !!o.fecha},
+    {t: "Facturada", f: fFac, hecha: e.fact},
+    {t: "Entregada", f: fEnt, hecha: e.entregada, tarde: e.atrasoDias,
+     nota: e.pend.length ? e.pend.length + (e.pend.length === 1 ? " renglón pendiente" : " renglones pendientes")
+       : (e.sinAcuse ? "sin acuse" : "")},
+    {t: "Pagada", f: fPago, hecha: e.pagada,
+     nota: !e.pagada && e.facs.some(f => f.estado_cobro === "pagada") ? "pago parcial" : ""}];
+  const act = et.findIndex(x => !x.hecha);
+  if (act >= 0) et[act].actual = true;
+  return et;
+}
+const ctEtClase = x => x.hecha ? "ok" : x.tarde ? "mal" : x.actual ? "act" : "nada";
+const ctEtPunto = x => x.hecha ? "✓" : x.tarde ? "!" : x.actual ? "●" : "";
+const ctEtTx = x => x.hecha ? "hecha" + (x.f ? " el " + thF(x.f) : "") : x.tarde ? "atrasada " + x.tarde + " días" : x.actual ? "en curso" : (x.nota || "sin dato");
+const ctEtSub = x => { const tx = ctEtTx(x); return tx + (x.nota && tx !== x.nota ? " · " + x.nota : ""); };
+function ctEtBarra(et) {              // barra de progreso compacta (12 px); el detalle va en title, aria y el cajón
+  const tx = et.map(x => x.t + ": " + ctEtSub(x)).join(" · ");
+  return '<span class="ctEt" role="img" aria-label="' + esc(tx) + '" title="' + esc(tx) + '">' +
+    et.map(x => '<i class="' + ctEtClase(x) + '">' + ctEtPunto(x) + '</i>').join("") + '</span>';
+}
+function ctEtapasExt(et, docs) {      // extendida, para el cajón: los documentos ligados bajo cada etapa
+  return '<div class="ctEtX">' + et.map((x, i) => '<div class="et ' + ctEtClase(x) + (x.hecha ? " lok" : "") + '"><i aria-hidden="true">' + ctEtPunto(x) +
+    '</i><b>' + x.t + '<small>' + esc(ctEtSub(x)) + '</small></b>' +
+    '<div class="docs">' + (docs[i] || "") + '</div></div>').join("") + '</div>';
+}
+
+/* tabla de control de órdenes: agrupada por urgencia, con progreso, atraso y siguiente paso */
+const CT_OCOLS = [["numero", "OC"], ["total", "Valor", 1], ["prog", "Progreso"], ["esperada", "Esperada"], ["atraso", "Atraso", 1], ["sig", "Siguiente paso"]];
+const CT_OCOLS_ORD = ["numero", "total", "esperada", "atraso"];
+function ctOcVal(x, col) {
+  const [o, e] = x;
+  if (col === "total") return ctN(o.total);
+  if (col === "esperada") return ctD(o.fecha_entrega_esperada || "");   // sin fecha: el comparador la manda al final
+  if (col === "atraso") return e.atrasoDias || 0;
+  if (col === "numero") return String(o.numero);
+  return ctD(o.fecha);                                   // por omisión: la más nueva primero
+}
+function ctFilaOc(o, e) {
+  return '<tr class="ctOc" data-oc="' + esc(o.numero) + '" tabindex="0" title="Abrir la OC y sus documentos">' +
+    '<td data-t="OC"><b>' + esc(o.numero) + '</b><small>' + thF(o.fecha) + '</small></td>' +
+    '<td data-t="Valor" class="num">' + pesosC(o.total) + '</td>' +
+    '<td data-t="Progreso">' + (e.cerrada ? '<span class="ctChip">' + esc(e.estado) + '</span>' : ctEtBarra(ctEtapasDe(o, e))) + '</td>' +
+    '<td data-t="Esperada">' + (o.fecha_entrega_esperada ? thF(o.fecha_entrega_esperada) : "—") + '</td>' +
+    '<td data-t="Atraso" class="num">' + (e.atrasoDias ? '<span class="mal">' + e.atrasoDias + ' d</span>' : "—") + '</td>' +
+    '<td data-t="Siguiente paso">' + esc(ctSigPaso(e)) + '</td></tr>';
+}
+function ctTablaOc(filas, titulo, cl) {
+  if (!filas.length) return "";
+  const or = CT.ordenOc;
+  const fs = filas.slice().sort((a, b) => {
+    if (or.col === "esperada" && !a[0].fecha_entrega_esperada !== !b[0].fecha_entrega_esperada)
+      return a[0].fecha_entrega_esperada ? -1 : 1;              // sin fecha esperada siempre al final, suba o baje el orden
+    const x = ctOcVal(a, or.col), y = ctOcVal(b, or.col);
+    const d = typeof x === "number" ? x - y : String(x).localeCompare(String(y));
+    return (or.asc ? d : -d) || String(a[0].numero).localeCompare(String(b[0].numero)); });
+  const tot = fs.reduce((a, x) => a + ctN(x[0].total), 0);
+  const tabla = '<div class="ctRueda"><table class="ctT tj"><thead><tr>' +
+    CT_OCOLS.map(c => { const orden = CT_OCOLS_ORD.includes(c[0]);
+      return '<th' + (c[2] ? ' class="num"' : "") +
+        (orden ? ' aria-sort="' + (or.col === c[0] ? (or.asc ? "ascending" : "descending") : "none") + '"' : "") + '>' +
+        (orden ? '<button type="button" class="ctTh" data-ocol="' + c[0] + '" title="Ordenar por ' + c[1].toLowerCase() + '">' + c[1] +
+          (or.col === c[0] ? (or.asc ? " ▲" : " ▼") : "") + '</button>' : c[1]) + '</th>'; }).join("") +
+    '</tr></thead><tbody>' + fs.map(x => ctFilaOc(x[0], x[1])).join("") + '</tbody></table></div>';
+  return titulo == null ? tabla :
+    '<div class="ctSec' + (cl ? " " + cl : "") + '">' + titulo + ' (' + fs.length + ') · ' + pesosC(tot) + '</div>' + tabla;
 }
 function ctPintarOcs() {
-  const ocs = ctOcsFiltradas();
-  $("#ctOcs").innerHTML = ocs.length ? ocs.map(o => { const e = ctOcEstado(o);
-    return '<button type="button" class="ctOc" data-oc="' + esc(o.numero) + '"><b>OC ' + esc(o.numero) + '</b>' + ctChipsOc(e) +
-      '<small>' + thF(o.fecha) + ' · ' + pesosC(o.total) + (o.fecha_entrega_esperada ? ' · entrega esperada ' + thF(o.fecha_entrega_esperada) : "") + '</small>' +
-      '<small>' + (e.facs.length ? 'factura ' + e.facs.map(f => esc(f.folio || "—")).join(", ") : 'sin factura') +
-      (e.ent.length ? ' · ' + e.ent.length + (e.ent.length === 1 ? ' renglón entregado' : ' renglones entregados') : "") + '</small></button>';
-  }).join("") : '<div class="przAviso">' + (CT.filtroOc === "todas" ? "Todavía no hay órdenes de compra." : "Ninguna orden tiene algo pendiente 🎉") + '</div>';
+  const gs = {atr: [], riesgo: [], curso: [], cerr: []};  // Atrasadas → En riesgo → En tiempo → Cerradas (colapsadas)
+  for (const o of CT.ocs) { const e = ctOcEstado(o);
+    if (e.cerrada || (e.entregada && e.pagada)) gs.cerr.push([o, e]);
+    else if (e.atrasoDias) gs.atr.push([o, e]);
+    else if (!e.entregada && o.fecha_entrega_esperada && ctDifDias(o.fecha_entrega_esperada, hoyStr()) <= 7) gs.riesgo.push([o, e]);
+    else gs.curso.push([o, e]);
+  }
+  const deja = x => CT.filtroOc !== "pend" || x[1].falta;
+  const atr = gs.atr.filter(deja), rie = gs.riesgo.filter(deja), cur = gs.curso.filter(deja);
+  let html = ctTablaOc(atr, "Atrasadas", "mal") + ctTablaOc(rie, "En riesgo: la entrega vence en 7 días o menos", "falta") +
+    ctTablaOc(cur, "En tiempo", "");
+  if (CT.filtroOc === "todas" && gs.cerr.length)
+    html += '<details class="ctDet"><summary>Cerradas (' + gs.cerr.length + ') · ' +
+      pesosC(gs.cerr.reduce((a, x) => a + ctN(x[0].total), 0)) + '</summary>' + ctTablaOc(gs.cerr, null) + '</details>';
+  $("#ctOcs").innerHTML = (atr.length + rie.length + cur.length || (CT.filtroOc === "todas" && gs.cerr.length)) ? html :
+    '<div class="przAviso">' + (!CT.ocs.length ? "Este cliente no tiene órdenes de compra cargadas."
+      : "Ninguna orden tiene algo pendiente 🎉 Cambia el filtro a «todas» para ver el histórico.") + '</div>';
 }
 function ctTitulo(codigo) {           // título del producto por el código del cliente ([B1Bnnnnn])
   const p = CT.prod.find(x => x.producto_id === CT.codProd[codigo]);
@@ -3618,75 +4208,482 @@ function ctTitulo(codigo) {           // título del producto por el código del
 }
 async function ctPartidas(num) {
   const o = CT.ocs.find(x => x.numero === num) || {numero: num}, e = ctOcEstado(o), tit = "OC " + num;
-  abrirCajon(tit, "B1B · " + thF(o.fecha) + " · " + pesosC(o.total), '<div class="vacio">Cargando partidas…</div>');
+  const sig = ctSigPaso(e);
+  abrirCajon(tit, ((CT.cliente || {}).nombre || "") + " · " + thF(o.fecha) + " · " + pesosC(o.total) +
+    (sig === "—" || sig === "completa" ? "" : " · siguiente paso: " + sig), '<div class="vacio">Cargando partidas…</div>');
+  let ps = [];
   try {
-    const ps = await q("cte_oc_partida", "select=codigo,cantidad,precio_unitario,importe&cliente_id=eq." + CT.cid +
+    ps = await q("cte_oc_partida", "select=codigo,cantidad,precio_unitario,importe&cliente_id=eq." + CT.cid +
       "&numero=eq." + encodeURIComponent(num) + "&order=codigo,importe");
-    if ($("#cajonTitulo").textContent !== tit) return;
-    $("#cajonCuerpo").innerHTML = '<h4>Partidas</h4>' +
-      (ps.length ? '<div class="ctRueda"><table class="ctT"><thead><tr><th>Código</th><th>Producto</th><th class="num">Cant.</th><th class="num">Unitario</th><th class="num">Importe</th></tr></thead><tbody>' +
-        ps.map(p => '<tr><td>' + esc(p.codigo || "—") + '</td><td>' + esc(ctTitulo(p.codigo)) + '</td><td class="num">' + ctN(p.cantidad) +
-          '</td><td class="num">' + pesosC(p.precio_unitario) + '</td><td class="num">' + pesosC(p.importe) + '</td></tr>').join("") +
-        '</tbody></table></div>' : '<div class="vacio">Sin partidas registradas.</div>') +
-      '<h4>Entregas y facturas</h4>' +
-      (e.rens.length ? '<div class="ctRueda"><table class="ctT"><thead><tr><th>Acuse</th><th>Código</th><th>Estado</th><th class="num">Cant.</th></tr></thead><tbody>' +
-        e.rens.map(r => '<tr><td>' + esc(r.folio) + '<small>' + thF((CT.acuDe[r.folio] || {}).fecha) + '</small></td><td>' + esc(r.codigo || "—") + '</td><td>' +
-          esc(r.estado || "—") + '</td><td class="num">' + ctN(r.cantidad) + '</td></tr>').join("") + '</tbody></table></div>'
-        : '<div class="vacio">Sin acuses de entrega.</div>') +
-      (e.facs.length ? '<div class="ctRueda"><table class="ctT"><thead><tr><th>Factura</th><th>Fecha</th><th>Cobro</th><th class="num">Total</th></tr></thead><tbody>' +
-        e.facs.map(f => '<tr><td>' + esc(f.folio || "—") + '</td><td>' + thF(f.fecha) + '</td><td>' + esc(f.estado_cobro) + '</td><td class="num">' +
-          pesosC(f.total) + '</td></tr>').join("") + '</tbody></table></div>' : "");
-  } catch (err) { $("#cajonCuerpo").innerHTML = '<div class="aviso bad">No se pudieron leer las partidas: ' + esc(err.message) + '</div>'; }
+  } catch (err) { $("#cajonCuerpo").innerHTML = '<div class="aviso bad">No se pudieron leer las partidas: ' + esc(err.message) + '</div>'; return; }
+  if ($("#cajonTitulo").textContent !== tit) return;
+  // cadena documental: cada documento vive bajo su etapa y navega al otro extremo (factura → Cartera, pago → su transferencia)
+  const partidas = '<h4>Partidas</h4>' +
+    (ps.length ? '<div class="ctRueda"><table class="ctT"><thead><tr><th>Código</th><th>Producto</th><th class="num">Cant.</th><th class="num">Unitario</th><th class="num">Importe</th></tr></thead><tbody>' +
+      ps.map(p => '<tr><td>' + esc(p.codigo || "—") + '</td><td>' + esc(ctTitulo(p.codigo)) + '</td><td class="num">' + ctN(p.cantidad) +
+        '</td><td class="num">' + pesosC(p.precio_unitario) + '</td><td class="num">' + pesosC(p.importe) + '</td></tr>').join("") +
+      '</tbody></table></div>' : '<div class="vacio">Sin partidas registradas.</div>');
+  const facturas = e.facs.length ?
+    '<div class="ctRueda"><table class="ctT"><thead><tr><th>Factura</th><th>Fecha</th><th>Cobro</th><th class="num">Total</th></tr></thead><tbody>' +
+    e.facs.map(f => '<tr><td><button type="button" class="docBtn" data-fnav="' + esc(f.folio || "") + '" title="Ver en Cartera">' + esc(f.folio || "—") +
+      '</button></td><td>' + thF(f.fecha) + '</td><td>' + esc(String(f.estado_cobro || "").replace("_", " ")) + '</td><td class="num">' +
+      pesosC(f.total) + '</td></tr>').join("") + '</tbody></table></div>' : '<div class="vacio">Sin factura todavía.</div>';
+  const porAcuse = {};
+  for (const r of e.rens) (porAcuse[r.folio] = porAcuse[r.folio] || []).push(r);
+  const acuses = e.rens.length ? Object.keys(porAcuse).sort().map(fo =>
+      '<div class="clave">acuse ' + esc(fo) + ' · ' + thF((CT.acuDe[fo] || {}).fecha) + '</div>' +
+      '<div class="ctRueda"><table class="ctT"><thead><tr><th>Código</th><th>Estado</th><th class="num">Cant.</th></tr></thead><tbody>' +
+      porAcuse[fo].map(r => '<tr' + (r.estado === "pendiente" ? ' class="mal"' : "") + '><td>' + esc(r.codigo || "—") + '</td><td>' +
+        esc(r.estado || "—") + '</td><td class="num">' + ctN(r.cantidad) + '</td></tr>').join("") + '</tbody></table></div>').join("")
+    : (e.pagada ? '<div class="vacio">Sin acuse en el archivo; el pago prueba la entrega.</div>' : '<div class="vacio">Sin acuses de entrega.</div>');
+  const folios = e.facs.map(f => f.folio).filter(Boolean);
+  const aps = CT.apl.filter(a => a.oc === o.numero || folios.includes(a.folio));
+  const pagos = aps.length ?
+    '<div class="ctRueda"><table class="ctT"><thead><tr><th>Fecha</th><th>Factura</th><th>Clave de rastreo</th><th class="num">Aplicado</th></tr></thead><tbody>' +
+    aps.map(a => { const p = ctPagoDe(a.fecha_pago, a.oc || o.numero);
+      return '<tr><td>' + thF(a.fecha_pago) + '</td><td>' + esc(a.folio || "—") + '</td><td>' +
+        (p ? '<button type="button" class="docBtn clave" data-pnav="' + esc(p.clave_rastreo) + '" title="Ver la transferencia en Cartera">' +
+          esc(p.clave_rastreo) + '</button>' : "—") + '</td><td class="num">' + pesosC(a.monto) + '</td></tr>'; }).join("") +
+    '</tbody></table></div>' : '<div class="vacio">Sin pagos aplicados.</div>';
+  const docs = ['<div class="clave">' + (o.fecha_entrega_esperada ? 'entrega esperada ' + thF(o.fecha_entrega_esperada) + ' · ' : "") +
+    pesosC(o.total) + '</div>' + partidas, facturas, acuses, pagos];
+  $("#cajonCuerpo").innerHTML = (e.cerrada ? '<p class="ctNota">El cliente la dejó como «' + esc(e.estado) + '»: nada que perseguir aquí.</p>' : "") +
+    ctEtapasExt(ctEtapasDe(o, e), docs);
 }
 
 /* ---- pestaña 4: productos (catálogo del cliente, sin los descartados) ---- */
+const CT_PCOLS = [["foto", ""], ["titulo", "Producto"], ["marca", "Marca"], ["parte", "Parte"], ["cods", "Códigos"],
+  ["veces_comprado", "Comprado", 1], ["veces_cotizado", "Cotizado", 1], ["precio", "Último precio", 1],
+  ["costo", "Costo vigente", 1], ["margen", "Margen %", 1],
+  ["precio_cliente_final", "Cliente final", 1], ["ultima_actividad", "Actividad"]];
+const CT_PCOLS_INT = ["costo", "margen", "precio_cliente_final"];   // columnas SOLO INTERNAS (.ctInt, regla §9)
+function ctProdVal(p, col) {          // el valor por el que ordena cada columna (null = «—», siempre al final)
+  if (col === "cods") return (CT.codsDe[p.producto_id] || []).join(" ");
+  if (col === "precio") return p.ultimo_precio_venta != null ? ctN(p.ultimo_precio_venta) : p.ultimo_precio_cotizado != null ? ctN(p.ultimo_precio_cotizado) : null;
+  if (col === "costo") { const c = ctCostoVig(p); return c ? c.v : null; }
+  if (col === "margen") { const m = ctMargen(p); return m ? m.pct : null; }
+  if (col === "precio_cliente_final") return p.precio_cliente_final != null ? ctN(p.precio_cliente_final) : null;
+  if (col === "ultima_actividad") return ctD(p.ultima_actividad);
+  return ctColNum(col) ? ctN(p[col]) : String(p[col] || "");
+}
+const ctColNum = col => (CT_PCOLS.find(c => c[0] === col) || [])[2];   // ¿la columna es numérica?
+const ctProdTexto = p => [p.titulo, p.marca, p.parte, (CT.codsDe[p.producto_id] || []).join(" ")].join(" ").toLowerCase();
+function ctSparkV(ps, fmt, de) {      // mini tendencia genérica: ps=[[fecha, valor]…], 3 puntos o más
+  if (!ps || ps.length < 3) return "";
+  const vs = ps.map(p => p[1]), min = Math.min(...vs), max = Math.max(...vs), W = 64, H = 18, P = 2;
+  const y = v => max === min ? H / 2 : H - P - (v - min) / (max - min) * (H - 2 * P);
+  const pts = ps.map((p, i) => (P + i * (W - 2 * P) / (ps.length - 1)).toFixed(1) + "," + y(p[1]).toFixed(1));
+  const ult = pts[pts.length - 1].split(",");
+  return '<svg class="ctSpk" viewBox="0 0 64 18" role="img" aria-label="' + esc(de + ": de " + fmt(ps[0][1]) + " a " +
+      fmt(ps[ps.length - 1][1]) + " en " + ps.length + " puntos") + '">' +
+    '<title>' + esc("de " + fmt(ps[0][1]) + " (" + thF(ps[0][0]) + ") a " + fmt(ps[ps.length - 1][1]) + " (" + thF(ps[ps.length - 1][0]) + ")") + '</title>' +
+    '<polyline points="' + pts.join(" ") + '" fill="none" stroke="var(--accent)" stroke-width="1.5"/>' +
+    '<circle cx="' + ult[0] + '" cy="' + ult[1] + '" r="2" fill="var(--accent)"/></svg>';
+}
+const ctSpark = ps => ctSparkV(ps, pesosC, "precio cotizado");   // historial de precio del catálogo
+
+/* ---- fase producto: costo real, envío estimado y margen (skill ficha-producto-sourcing §3: nada inventado) ---- */
+const CT_SIN24 = "falta correr 24_sobre_pedido_producto.sql";
+function ctCompraDe(p) {              // las partidas de compra que cruzan con el producto (parte_norm o código), viejas → nuevas
+  const candidatas = (p.parte_norm ? CT.parNorm[p.parte_norm] || [] : [])
+    .concat(...(CT.codsDe[p.producto_id] || []).map(c => CT.parCod[c] || []));
+  const vistos = new Set(), xs = [];
+  for (const x of candidatas) {
+    if (vistos.has(x)) continue;      // la misma partida puede cruzar por parte Y por código: una sola vez
+    vistos.add(x);
+    const c = CT.comprasDe[x.compra_id];
+    if (c) xs.push([ctD(c.fecha), x, c]);
+  }
+  return xs.sort((a, b) => a[0].localeCompare(b[0]));
+}
+function ctEnvioEst(p) {              // envío estimado El Paso→Chihuahua: paquete del producto × importacion_* (12_precio_mercado)
+  const paq = CT.paq[p.producto_id] || "";
+  const v = paq ? ctN(CT.params["importacion_" + paq]) : 0;
+  return v > 0 ? {v, paq} : null;     // parámetro ausente, vacío o 0 = sin estimado (no un $0 que parezca dato)
+}
+function ctMxn(unit, c) {             // precio de una compra en MXN con el TC de ESA compra; lo que no se pueda, null
+  const u = unit == null ? null : ctN(unit);
+  if (!u || u <= 0) return null;                         // precio nulo o 0: no hay costo real que mostrar
+  if (c.moneda === "MXN") return u;
+  if (c.moneda === "USD" && ctN(c.tipo_cambio) > 0) return u * ctN(c.tipo_cambio);
+  return null;                                           // moneda desconocida o TC ausente/0: no se inventa
+}
+const ctEnvioTx = (env, p) => env ? " + envío estimado " + pesosC(env.v) + " (paquete " + env.paq + ")"
+  : CT.paq[p.producto_id] ? " · sin parámetro de importación para su paquete" : " · sin envío estimado (sin tamaño de paquete)";
+function ctCostoVig(p) {              // costo vigente en MXN: la compra real más nueva o, si no hay, la fuente marcada «est.»
+  const ya = CT.costoCache[p.producto_id];
+  if (ya !== undefined) return ya;
+  let r = null;
+  const env = ctEnvioEst(p), xs = ctCompraDe(p);
+  for (let i = xs.length - 1; i >= 0 && !r; i--) {       // la más nueva cuyo precio se puede pasar a MXN
+    const unit = ctMxn(xs[i][1].precio_unitario, xs[i][2]);
+    if (unit != null) r = {v: unit + (env ? env.v : 0), unit, env, est: false, partida: xs[i][1], compra: xs[i][2],
+      tx: "compra real " + (xs[i][2].orden || xs[i][2].compra_id) + " del " + thF(xs[i][2].fecha) +
+          (xs[i][2].moneda === "USD" ? " (US$" + xs[i][1].precio_unitario + " × TC " + xs[i][2].tipo_cambio + " de ese día)" : " (MXN)") +
+          ctEnvioTx(env, p)};
+  }
+  if (!r) {                           // sin compra utilizable: la fuente, solo MXN o USD con el parámetro «dolar», marcada est.
+    const fu = (CT.fuentesDe[p.producto_id] || []).find(x => ctN(x.ultimo_precio) > 0 &&
+      (x.moneda === "MXN" || (x.moneda === "USD" && ctN(CT.params.dolar) > 0)));
+    if (fu) {
+      const unit = fu.moneda === "MXN" ? ctN(fu.ultimo_precio) : ctN(fu.ultimo_precio) * ctN(CT.params.dolar);
+      r = {v: unit + (env ? env.v : 0), unit, env, est: true, fuente: fu,
+        tx: "ESTIMADO con el precio anunciado por " + fu.proveedor +
+            (fu.moneda === "USD" ? " (US$" + fu.ultimo_precio + " × dólar " + CT.params.dolar + ")" : " (MXN)") + ctEnvioTx(env, p)};
+    }
+  }
+  return (CT.costoCache[p.producto_id] = r);
+}
+function ctPorqueSinCosto(p) {        // el porqué del «—», con la causa de verdad
+  if (CT.falta24) return CT_SIN24;
+  if (ctCompraDe(p).length) return "hay compras pero sin precio o tipo de cambio utilizables";
+  if ((CT.fuentesDe[p.producto_id] || []).some(x => ctN(x.ultimo_precio) > 0))
+    return "hay fuente pero sin forma de pasarla a MXN (falta el parámetro «dolar»)";
+  return "sin compra ni fuente con precio";
+}
+function ctMargen(p) {                // margen % solo con precio de venta REAL; un costo estimado lo marca «est.»
+  const c = ctCostoVig(p), venta = p.ultimo_precio_venta != null ? ctN(p.ultimo_precio_venta) : null;
+  return c && venta ? {pct: (venta - c.v) / venta * 100, venta, c} : null;
+}
+function ctConcentracion() {          // % del importe con concepto (facturas vivas) que concentra el top 5 de productos
+  const vivas = new Set(ctVivas().map(f => f.uuid));
+  const por = {};
+  let tot = 0;
+  for (const x of CT.conc) {
+    if (!vivas.has(x.uuid)) continue;
+    const v = ctN(x.importe);
+    tot += v;
+    const pid = CT.codProd[x.codigo];
+    if (pid != null) por[pid] = (por[pid] || 0) + v;
+  }
+  if (!tot) return null;
+  const top = Object.values(por).sort((a, b) => b - a).slice(0, 5).reduce((a, v) => a + v, 0);
+  return {pct: top / tot * 100, tot};
+}
+const ctCostoConocido = () => ({con: CT.prod.filter(p => ctCostoVig(p)).length, tot: CT.prod.length});
+function ctFrescura() {               // «datos al …» desde cte_carga; sin carga registrada no se inventa nada
+  const st = CT.cargas.find(c => c.origen === "staging" && c.cliente_id === CT.cid);
+  const co = CT.cargas.find(c => c.origen === "compras");
+  if (!st && !co) return "";
+  const f = c => thF(ctD(c.ts));
+  const tit = [st ? "catálogo y cartera: carga del " + f(st) + " (" + ctN(st.renglones) + " renglones)" : "sin carga registrada del cliente",
+               co ? "compras: carga del " + f(co) : "sin carga de compras"].join(" · ");
+  return '<span title="' + esc(tit) + '">' + esc(st ? "datos al " + f(st) : "compras al " + f(co)) + '</span>';
+}
+const ctFotoHtml = (pid, lado) => CT.fotos[pid]
+  ? '<img class="ctThumb" width="' + lado + '" height="' + lado + '" loading="lazy" alt="" src="' + esc(CT.fotos[pid]) + '">'
+  : '<span class="ctThumb" style="width:' + lado + 'px;height:' + lado + 'px" aria-hidden="true"></span>';
+async function ctFotosCarga(ps) {     // miniaturas de la página visible, 60 productos por consulta (patrón piFotosPortada)
+  const pids = ps.map(p => p.producto_id).filter(pid => !(pid in CT.fotos));
+  if (!pids.length) return;
+  for (const pid of pids) CT.fotos[pid] = "";             // no volver a pedir las que no tienen foto
+  const cid = CT.cid;
+  for (let i = 0; i < pids.length; i += 60) {
+    let fs = [];
+    try {
+      fs = await q("cte_producto_foto", "select=producto_id,datos&cliente_id=eq." + cid +
+        "&n=eq.1&producto_id=in." + enLista(pids.slice(i, i + 60)));
+    } catch (e) { return; }                               // sin el 24 corrido: sin fotos, sin ruido
+    if (cid !== CT.cid) return;
+    for (const x of fs) {
+      CT.fotos[x.producto_id] = x.datos || "";
+      const td = $('#ctProd [data-fid="' + x.producto_id + '"]');
+      if (td && x.datos) td.innerHTML = ctFotoHtml(x.producto_id, 36);
+    }
+  }
+}
+
+/* serie de precios multi-fuente (skill dataviz: un solo eje, tiempo continuo, forma + color, leyenda si hay ≥ 2 series) */
+const CT_FORMAS = {circ: "○", disco: "●", rombo: "◆", tri: "▲"};
+function ctSerieSvg(series) {         // series = [{t, color, forma, int, ps: [[fecha, valor MXN]…]}]
+  const con = series                  // un punto sin fecha válida o sin valor no entra: jamás un NaN en el SVG
+    .map(s => Object.assign({}, s, {ps: s.ps.filter(p => p[1] != null && p[0] && !isNaN(new Date(ctD(p[0]) + "T12:00:00")))}))
+    .filter(s => s.ps.length);
+  const pts = [].concat(...con.map(s => s.ps));
+  if (pts.length < 2) return "";
+  const fs = pts.map(p => p[0]).sort();
+  const f0s = fs[0], f1s = fs[fs.length - 1];
+  const f0 = new Date(f0s + "T12:00:00") - 0, f1 = new Date(f1s + "T12:00:00") - 0;
+  const vs = pts.map(p => ctN(p[1])), vMin = Math.min(...vs), vMax = Math.max(...vs);
+  const W = 560, H = 150, M = {t: 10, r: 10, b: 20, l: 56};
+  const X = d => f1 === f0 ? (W - M.l - M.r) / 2 + M.l : M.l + (new Date(d + "T12:00:00") - f0) / (f1 - f0) * (W - M.l - M.r);
+  const Y = v => vMax === vMin ? H / 2 : H - M.b - (v - vMin) / (vMax - vMin) * (H - M.t - M.b);
+  const marca = (s, x, y, tit) => {
+    if (s.forma === "rombo") return '<path d="M' + x + ' ' + (y - 3.6).toFixed(1) + 'l3.6 3.6-3.6 3.6-3.6-3.6z" fill="' + s.color + '">' + tit + '</path>';
+    if (s.forma === "tri") return '<path d="M' + x + ' ' + (y - 3.8).toFixed(1) + 'l3.8 6.6h-7.6z" fill="' + s.color + '">' + tit + '</path>';
+    if (s.forma === "circ") return '<circle cx="' + x + '" cy="' + y + '" r="3" fill="var(--surface)" stroke="' + s.color + '" stroke-width="1.6">' + tit + '</circle>';
+    return '<circle cx="' + x + '" cy="' + y + '" r="3.2" fill="' + s.color + '">' + tit + '</circle>';
+  };
+  const cuerpo = con.map(s => {
+    const ord = s.ps.slice().sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+    return '<g' + (s.int ? ' class="ctInt"' : "") + '>' +
+      (ord.length > 1 ? '<polyline points="' + ord.map(p => X(p[0]).toFixed(1) + "," + Y(ctN(p[1])).toFixed(1)).join(" ") +
+        '" fill="none" stroke="' + s.color + '" stroke-width="1.4" opacity=".55"/>' : "") +
+      ord.map(p => marca(s, X(p[0]).toFixed(1), Y(ctN(p[1])).toFixed(1),
+        '<title>' + esc(s.t + " · " + thF(p[0]) + ": " + pesosC(ctN(p[1]))) + '</title>')).join("") + '</g>';
+  }).join("");
+  return '<svg class="ctSvg ctSerie" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' +
+      esc("Serie de precios en pesos, " + thF(f0s) + " a " + thF(f1s) + ": " + con.map(s => s.t + " (" + s.ps.length + ")").join(", ")) + '">' +
+    '<line x1="' + M.l + '" y1="' + (H - M.b) + '" x2="' + (W - M.r) + '" y2="' + (H - M.b) + '" stroke="var(--line)"/>' +
+    '<text x="' + (M.l - 6) + '" y="' + (Y(vMax) + 4).toFixed(1) + '" text-anchor="end">' + pesos(vMax) + '</text>' +
+    (vMax !== vMin ? '<text x="' + (M.l - 6) + '" y="' + (Y(vMin) + 4).toFixed(1) + '" text-anchor="end">' + pesos(vMin) + '</text>' : "") +
+    '<text x="' + M.l + '" y="' + (H - 6) + '">' + thF(f0s) + '</text>' +
+    (f1s !== f0s ? '<text x="' + (W - M.r) + '" y="' + (H - 6) + '" text-anchor="end">' + thF(f1s) + '</text>' : "") +
+    cuerpo + '</svg>' +
+    '<div class="ctSerieLey">' + con.map(s => '<span' + (s.int ? ' class="ctInt"' : "") + '><b style="color:' + s.color +
+      '" aria-hidden="true">' + CT_FORMAS[s.forma] + '</b> ' + esc(s.t) + ' (' + s.ps.length + ')</span>').join("") + '</div>';
+}
+function ctCascadaHtml(p) {           // cascada de margen: cada peldaño con su monto y su salto vs el anterior
+  const c = ctCostoVig(p);
+  const filas = [];
+  if (c) {
+    filas.push({t: c.est ? "Costo estimado" : "Costo de compra", v: c.unit, tit: c.tx});
+    if (c.env) filas.push({t: "+ envío estimado", v: c.v, tit: "paquete " + c.env.paq + ": " + pesosC(c.env.v) + " El Paso → Chihuahua"});
+  }
+  if (ctN(p.ultimo_precio_venta) > 0) filas.push({t: "Precio a " + ((CT.cliente || {}).nombre || "cliente"), v: ctN(p.ultimo_precio_venta)});
+  if (ctN(p.precio_cliente_final) > 0) filas.push({t: "Precio al cliente final", v: ctN(p.precio_cliente_final)});
+  if (filas.length < 2) return "";
+  const max = Math.max(...filas.map(x => x.v)) || 1;
+  return '<div class="ctSec ctInt">Cascada de margen</div><div class="ctCasc ctInt">' + filas.map((x, i) => {
+    const d = i && filas[i - 1].v ? (x.v - filas[i - 1].v) / filas[i - 1].v * 100 : null;
+    return '<div class="tramo"' + (x.tit ? ' title="' + esc(x.tit) + '"' : "") + '><span>' + esc(x.t) + '</span>' +
+      '<i><b style="width:' + (x.v / max * 100).toFixed(1) + '%"></b></i>' +
+      '<span class="num">' + pesosC(x.v) + (d != null ? ' <small>' + (d < 0 ? "−" : "+") + Math.abs(d).toFixed(0) + ' %</small>' : "") + '</span></div>';
+  }).join("") + '</div>';
+}
+function ctDecisionTx(p) {            // la línea de decisión de la ficha, en una frase y sin inventar
+  const c = ctCostoVig(p), venta = ctN(p.ultimo_precio_venta);
+  if (!c) return "Sin costo conocido (" + ctPorqueSinCosto(p) + ")" + (venta > 0 ? "; se vende a " + pesosC(venta) + "." : ".");
+  const m = ctMargen(p);
+  return "Conseguirlo hoy cuesta ~" + pesosC(c.v) + (c.est ? " (estimado con el precio del proveedor)" : " (compra real del " + thF(c.compra.fecha) + ")") +
+    (m ? "; vendido a " + pesosC(m.venta) + " deja " + Math.round(m.pct) + " % de margen." :
+     venta > 0 ? "; se vende a " + pesosC(venta) + "." : "; sin precio de venta todavía.");
+}
+async function ctFichaProd(pid) {     // la ficha de decisión compra/venta del producto, en el cajón (solo lectura)
+  const p = CT.prod.find(x => x.producto_id === pid);
+  if (!p) return;
+  const cods = CT.codsDe[pid] || [];
+  const tit = p.titulo || [p.marca, p.parte].filter(Boolean).join(" ") || "producto " + pid;
+  abrirCajon(tit, [p.marca, p.parte, cods.join(" ")].filter(Boolean).join(" · "), '<div class="vacio">Cargando la ficha…</div>');
+  const [ventas, spoPar, spo, fotos] = await Promise.all([
+    cods.length ? q("cte_oc_partida", "select=numero,codigo,precio_unitario&cliente_id=eq." + CT.cid + "&codigo=in." + enLista(cods)).catch(() => []) : [],
+    cods.length ? q("cte_safran_po_partida", "select=folio,precio_unitario&cliente_id=eq." + CT.cid + "&codigo=in." + enLista(cods)).catch(() => []) : [],
+    CT.spoFechas ? [] : q("cte_safran_po", "select=folio,fecha&cliente_id=eq." + CT.cid).catch(() => null),
+    pid in CT.fotos ? [] : q("cte_producto_foto", "select=producto_id,datos&cliente_id=eq." + CT.cid + "&n=eq.1&producto_id=eq." + pid).catch(() => [])]);
+  if ($("#cajonTitulo").textContent !== tit) return;
+  if (!(pid in CT.fotos)) CT.fotos[pid] = ((fotos[0] || {}).datos || "");
+  if (!CT.spoFechas && spo) {          // los folios Safran no cambian en la sesión: una sola consulta para todas
+    CT.spoFechas = {};                 // las fichas; una falla (spo null) NO se cachea y se reintenta al siguiente clic
+    for (const s of spo) CT.spoFechas[s.folio] = ctD(s.fecha);
+  }
+  const c = ctCostoVig(p), env = ctEnvioEst(p);
+  const ocFecha = {}, spoFecha = CT.spoFechas || {};
+  for (const o of CT.ocs) ocFecha[o.numero] = ctD(o.fecha);
+  const compras = ctCompraDe(p);
+  const serie = ctSerieSvg([
+    {t: "Cotizado", color: "var(--ink-3)", forma: "circ", ps: CT.cotProd[pid] || []},
+    {t: "Vendido", color: "var(--accent)", forma: "disco",
+     ps: ventas.filter(v => v.precio_unitario != null && ocFecha[v.numero]).map(v => [ocFecha[v.numero], ctN(v.precio_unitario)])},
+    {t: "Safran (cliente final)", color: "var(--warn)", forma: "rombo", int: 1,
+     ps: spoPar.filter(x => x.precio_unitario != null && spoFecha[x.folio]).map(x => [spoFecha[x.folio], ctN(x.precio_unitario)])},
+    {t: "Compra (MXN con su TC)", color: "var(--ok)", forma: "tri",
+     ps: compras.map(x => [x[0], ctMxn(x[1].precio_unitario, x[2])]).filter(x => x[1] != null)}]);
+  const fus = CT.fuentesDe[pid] || [];
+  const provs = fus.length ?
+    '<div class="ctRueda"><table class="ctT"><thead><tr><th>Proveedor</th><th class="num">Último precio</th><th>Visto</th><th>Anuncio</th></tr></thead><tbody>' +
+    fus.map(x => { const pr = CT.provDe[x.proveedor] || {};
+      return '<tr><td>' + esc(x.proveedor) + (pr.tipo ? '<span class="ctChip">' + esc(pr.tipo) + '</span>' : "") +
+        (pr.confiable === 0 ? '<span class="ctChip">a prueba</span>' : "") + '</td>' +
+        '<td class="num">' + (x.ultimo_precio != null ? (x.moneda === "USD" ? "US$" + x.ultimo_precio : pesosC(x.ultimo_precio)) : "—") + '</td>' +
+        '<td>' + (x.fecha ? thF(x.fecha) : "—") + '</td>' +
+        '<td>' + (x.url ? '<a class="docBtn" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer" title="Abrir el anuncio en el sitio del proveedor">Abrir ↗</a>' : "—") + '</td></tr>'; }).join("") +
+    '</tbody></table></div>'
+    : '<div class="vacio">' + (CT.falta24 ? CT_SIN24 : "Sin proveedores de confianza registrados (clientes/prov_cargar.py).") + '</div>';
+  const hist = compras.length ?
+    '<div class="ctRueda"><table class="ctT"><thead><tr><th>Fecha</th><th>Proveedor</th><th class="num">Cant.</th><th class="num">Unitario</th><th class="num">En MXN</th><th class="num">Envío del pedido</th></tr></thead><tbody>' +
+    compras.slice().reverse().map(x => { const mx = ctMxn(x[1].precio_unitario, x[2]);
+      return '<tr><td>' + thF(x[2].fecha) + '</td><td>' + esc(x[2].proveedor) + '<small>' + esc(x[2].orden || "") + '</small></td>' +
+        '<td class="num">' + ctN(x[1].cantidad) + '</td>' +
+        '<td class="num">' + (x[2].moneda === "USD" ? "US$" + ctN(x[1].precio_unitario) + '<small>TC ' + (x[2].tipo_cambio == null ? "—" : x[2].tipo_cambio) + '</small>' : pesosC(x[1].precio_unitario)) + '</td>' +
+        '<td class="num">' + (mx != null ? pesosC(mx) : '<span title="compra en dólares sin tipo de cambio registrado">—</span>') + '</td>' +
+        '<td class="num">' + (x[2].envio != null ? (x[2].moneda === "USD" ? "US$" + ctN(x[2].envio) : pesosC(x[2].envio)) : "—") + '</td></tr>'; }).join("") +
+    '</tbody></table></div>'
+    : '<div class="vacio">' + (CT.falta24 ? CT_SIN24 : "Sin compras cruzadas con este producto (clientes/ops_compras.py).") + '</div>';
+  $("#cajonCuerpo").innerHTML =
+    '<div class="ctFichaCab">' + (CT.fotos[pid] ? ctFotoHtml(pid, 150) : "") +
+      '<div><div class="clave">' + esc([p.marca, p.parte].filter(Boolean).join(" · ") || "—") + ' · ' + esc(cods.join(" ")) + ' · ' + esc(p.estado) + '</div>' +
+      '<div class="clave">' + (env ? 'paquete ' + esc(env.paq) + ' · envío estimado ' + pesosC(env.v) +
+          ' <span title="importacion_' + esc(env.paq) + ' de precio_parametro, El Paso → Chihuahua">ⓘ</span>'
+        : CT.paq[pid] ? 'paquete ' + esc(CT.paq[pid]) + ' · sin parámetro de importación'
+        : '<span title="' + esc(CT.falta24 ? CT_SIN24 : "el producto no trae tamaño de paquete en fuentes.csv") + '">sin envío estimado</span>') + '</div>' +
+      '<div class="clave">cotizado ' + ctN(p.veces_cotizado) + ' veces · comprado ' + ctN(p.veces_comprado) + ' veces · última actividad ' + thF(p.ultima_actividad) + '</div></div></div>' +
+    '<p class="ctLinea ctInt"' + (c ? ' title="' + esc(c.tx) + '"' : "") + '>' + esc(ctDecisionTx(p)) + '</p>' +
+    (serie ? '<div class="ctSec">Serie de precios (MXN)</div>' + serie : "") +
+    ctCascadaHtml(p) +
+    '<div class="ctSec">Proveedores de confianza' + (fus.length ? " (" + fus.length + ")" : "") + '</div>' + provs +
+    '<div class="ctSec">Historial de compras' + (compras.length ? " (" + compras.length + ")" : "") + '</div>' + hist;
+}
+
 function ctProdFiltrados() {
-  const b = CT.busca.trim().toLowerCase();
-  return CT.prod.filter(p => (!CT.estadoProd || p.estado === CT.estadoProd) &&
-      (!b || [p.titulo, p.marca, p.parte, (CT.codsDe[p.producto_id] || []).join(" ")].join(" ").toLowerCase().includes(b)))
-    .sort((a, c) => ctD(c.ultima_actividad).localeCompare(ctD(a.ultima_actividad)) || a.producto_id - c.producto_id);
+  const b = CT.busca.trim().toLowerCase(), o = CT.ordenProd;
+  const dec = CT.prod.filter(p => (!CT.estadoProd || p.estado === CT.estadoProd) && (!b || ctProdTexto(p).includes(b)) &&
+                                  (!CT.costoFiltro || ctCostoVig(p)))
+    .map(p => [ctProdVal(p, o.col), p]);                 // la llave de orden se calcula una sola vez por producto
+  dec.sort((a, c) => {
+    if ((a[0] == null) !== (c[0] == null)) return a[0] == null ? 1 : -1;   // «—» al final, suba o baje el orden
+    const d = a[0] == null ? 0 : typeof a[0] === "number" ? a[0] - c[0] : String(a[0]).localeCompare(String(c[0]));
+    return (o.asc ? d : -d) || a[1].producto_id - c[1].producto_id; });
+  return dec.map(x => x[1]);
 }
 function ctPintarProd() {
-  const ps = ctProdFiltrados(), ver = ps.slice(0, CT.tope);
+  const ps = ctProdFiltrados(), ver = ps.slice(0, CT.tope), o = CT.ordenProd;
+  const chip = CT.costoFiltro ? '<div class="ctBarra"><span class="chip on">Solo con costo conocido</span>' +
+    '<button type="button" class="ctBtn" data-quitacosto>Quitar el filtro</button></div>' : "";
   $("#ctProd").innerHTML = ps.length ?
-    '<div class="ctRueda"><table class="ctT"><thead><tr><th>Producto</th><th>Marca</th><th>Parte</th><th>Códigos</th><th class="num">Comprado</th>' +
-    '<th class="num">Cotizado</th><th class="num">Último precio</th><th class="num">Cliente final</th><th>Actividad</th></tr></thead><tbody>' +
-    ver.map(p => '<tr><td>' + esc(p.titulo || "—") + '<small>' + esc(p.estado) + '</small></td><td>' + esc(p.marca || "—") + '</td><td>' + esc(p.parte || "—") + '</td>' +
-      '<td>' + esc((CT.codsDe[p.producto_id] || []).join(" ")) + '</td><td class="num">' + ctN(p.veces_comprado) + '</td><td class="num">' + ctN(p.veces_cotizado) + '</td>' +
-      '<td class="num">' + (p.ultimo_precio_venta != null ? pesosC(p.ultimo_precio_venta) : p.ultimo_precio_cotizado != null ? pesosC(p.ultimo_precio_cotizado) + " cot." : "—") + '</td>' +
-      '<td class="num">' + (p.precio_cliente_final != null ? pesosC(p.precio_cliente_final) : "—") + '</td><td>' + thF(p.ultima_actividad) + '</td></tr>').join("") +
+    chip + '<div class="ctRueda"><table class="ctT tj"><thead><tr>' +
+    CT_PCOLS.map(c => c[0] === "foto" ? '<th aria-label="Foto"></th>' :
+      '<th' + (c[2] ? ' class="num' + (CT_PCOLS_INT.includes(c[0]) ? " ctInt" : "") + '"' : (CT_PCOLS_INT.includes(c[0]) ? ' class="ctInt"' : "")) +
+      ' aria-sort="' + (o.col === c[0] ? (o.asc ? "ascending" : "descending") : "none") + '">' +
+      '<button type="button" class="ctTh" data-col="' + c[0] + '" title="Ordenar por ' + c[1].toLowerCase() + '">' + c[1] +
+      (o.col === c[0] ? (o.asc ? " ▲" : " ▼") : "") + '</button></th>').join("") + '</tr></thead><tbody>' +
+    ver.map(p => { const c = ctCostoVig(p), m = ctMargen(p);
+      return '<tr data-pid="' + p.producto_id + '" tabindex="0" title="Abrir la ficha del producto">' +
+      '<td data-t="" data-fid="' + p.producto_id + '">' + ctFotoHtml(p.producto_id, 36) + '</td>' +
+      '<td data-t="Producto">' + esc(p.titulo || "—") + '<small>' + esc(p.estado) + '</small></td><td data-t="Marca">' + esc(p.marca || "—") +
+      '</td><td data-t="Parte">' + esc(p.parte || "—") + '</td>' +
+      '<td data-t="Códigos">' + esc((CT.codsDe[p.producto_id] || []).join(" ")) + '</td><td data-t="Comprado" class="num">' + ctN(p.veces_comprado) +
+      '</td><td data-t="Cotizado" class="num">' + ctN(p.veces_cotizado) + '</td>' +
+      '<td data-t="Último precio" class="num">' + (p.ultimo_precio_venta != null ? pesosC(p.ultimo_precio_venta) : p.ultimo_precio_cotizado != null ? pesosC(p.ultimo_precio_cotizado) + " cot." : "—") +
+        ctSpark(CT.cotProd[p.producto_id]) + '</td>' +
+      '<td data-t="Costo vigente" class="num ctInt" title="' + esc(c ? c.tx : ctPorqueSinCosto(p)) + '">' +
+        (c ? pesosC(c.v) + (c.est ? ' <small>est.</small>' : "") : "—") + '</td>' +
+      '<td data-t="Margen %" class="num ctInt" title="' + esc(m ? "(venta − costo vigente) ÷ venta · " + m.c.tx :
+        c ? "sin precio de venta al cliente" : ctPorqueSinCosto(p)) + '">' +
+        (m ? Math.round(m.pct) + " %" + (m.c.est ? ' <small>est.</small>' : "") : "—") + '</td>' +
+      '<td data-t="Cliente final" class="num ctInt">' + (p.precio_cliente_final != null ? pesosC(p.precio_cliente_final) : "—") +
+      '</td><td data-t="Actividad">' + thF(p.ultima_actividad) + '</td></tr>'; }).join("") +
     '</tbody></table></div>' +
     (ps.length > ver.length ? '<div class="ctBarra"><button type="button" class="ctBtn" id="ctMas">Ver más (' + (ps.length - ver.length) + ')</button></div>' : "") +
     '<p class="ctNota">' + ver.length + ' de ' + ps.length + ' productos. Los descartados en la revisión del catálogo no se muestran.</p>'
-    : '<div class="przAviso">Ningún producto con ese filtro.</div>';
+    : chip + '<div class="przAviso">' + (CT.prod.length ? "Ningún producto con ese filtro. Borra la búsqueda o cambia el estado."
+      : "Este cliente no tiene catálogo de productos cargado.") + '</div>';
+  ctFotosCarga(ver);                                     // miniaturas de la página visible, sin esperar
 }
 
+function ctPintarClientes() {
+  $("#ctCliente").innerHTML = CT.clientes.map(c => '<option value="' + c.cliente_id + '"' +
+    (c.cliente_id === CT.cid ? " selected" : "") + '>' + esc(c.nombre) + '</option>').join("");
+  $("#ctCred").textContent = CT.listo ? ctCreditoTx() : "";
+  $("#ctFresco").innerHTML = CT.listo ? ctFrescura() : "";
+}
+const ctEsqueleto = () => '<div class="ctEsq" aria-hidden="true"><i class="a"></i><i class="b"></i><i></i><i class="c"></i><i class="d"></i></div>';
 function ctPintar() {
   $("#ctAviso").textContent = CT.error ? "⚠ " + CT.error : "";
+  ctPintarClientes();
   const pc = CT.listo ? ctPorCobrar().length : 0, nf = CT.listo ? CT.ocs.filter(o => ctOcEstado(o).falta).length : 0;
   $("#ctNc").textContent = pc ? "· " + pc : ""; $("#ctNo").textContent = nf ? "· " + nf : ""; $("#ctNp").textContent = CT.prod.length ? "· " + CT.prod.length : "";
-  for (const [id, t] of [["#ctTabR", "resumen"], ["#ctTabC", "cartera"], ["#ctTabO", "ocs"], ["#ctTabP", "prod"]]) $(id).classList.toggle("on", CT.tab === t);
-  for (const [id, t] of [["#ctPanR", "resumen"], ["#ctPanC", "cartera"], ["#ctPanO", "ocs"], ["#ctPanP", "prod"]]) $(id).classList.toggle("hidden", CT.tab !== t);
+  for (const [tabId, t, panId] of CT_TABS) {
+    const on = CT.tab === t;
+    $(tabId).classList.toggle("on", on); $(tabId).setAttribute("aria-selected", String(on)); $(tabId).tabIndex = on ? 0 : -1;
+    $(panId).classList.toggle("hidden", !on);
+  }
   if (CT.listo) {
-    if (CT.tab === "resumen") ctPintarResumen();
+    if (CT.tab === "resumen") ctPintarResumen(nf);
     else if (CT.tab === "cartera") ctPintarCartera();
     else if (CT.tab === "ocs") ctPintarOcs();
     else ctPintarProd();
-  } else if (!CT.error) $("#ctPanR").innerHTML = '<div class="vacio">Cargando…</div>';
-  else $("#ctPanR").innerHTML = "";
+  } else {
+    const caja = $(CT_TABS.find(x => x[1] === CT.tab)[3]);
+    caja.innerHTML = CT.error ? '<div class="przAviso">No se pudo leer la información del cliente: ' + esc(CT.error) +
+      ' <button type="button" class="ctBtn" id="ctReint">Reintentar</button></div>' : ctEsqueleto();
+  }
   if (typeof opPintarMenu === "function") opPintarMenu();
 }
 (function ctArmar() {
-  const ir = t => { CT.tab = t; if (t === "prod") CT.tope = 100; ctPintar(); $("#opScroll").scrollTop = 0; };
-  $("#ctTabR").onclick = () => ir("resumen"); $("#ctTabC").onclick = () => ir("cartera");
-  $("#ctTabO").onclick = () => ir("ocs"); $("#ctTabP").onclick = () => ir("prod");
+  for (const [tabId, t] of CT_TABS) $(tabId).onclick = () => ctIr(t);
+  $("#ctTabs").addEventListener("keydown", ev => {       // flechas entre pestañas (tablist)
+    const paso = {ArrowLeft: -1, ArrowRight: 1, Home: 0, End: 0};
+    if (!(ev.key in paso)) return;
+    const bs = CT_TABS.map(x => $(x[0]));
+    let i = bs.indexOf(document.activeElement); if (i < 0) i = bs.findIndex(b => b.classList.contains("on"));
+    const j = ev.key === "Home" ? 0 : ev.key === "End" ? bs.length - 1 : (i + paso[ev.key] + bs.length) % bs.length;
+    ev.preventDefault(); bs[j].focus(); bs[j].click();
+  });
+  $("#ctCliente").onchange = () => { CT.busca = ""; $("#ctBusca").value = ""; CT.cubetaFiltro = null; CT.costoFiltro = null; ctCargar($("#ctCliente").value); };
   $("#ctFiltroOc").onchange = () => { CT.filtroOc = $("#ctFiltroOc").value; ctPintarOcs(); };
+  $("#ctOcs").addEventListener("keydown", ev => {        // Enter o espacio en un renglón de OC abre su cajón
+    const tr = ev.target.closest("tr.ctOc[data-oc]");
+    if (tr && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); ctPartidas(tr.dataset.oc); }
+  });
   $("#ctEstadoProd").onchange = () => { CT.estadoProd = $("#ctEstadoProd").value; CT.tope = 100; ctPintarProd(); };
+  $("#ctProd").addEventListener("keydown", ev => {       // Enter o espacio en un renglón del catálogo abre su ficha
+    const tr = ev.target.closest("tbody tr[data-pid]");
+    if (tr && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); ctFichaProd(Number(tr.dataset.pid)); }
+  });
   $("#ctBusca").oninput = () => { CT.busca = $("#ctBusca").value; CT.tope = 100; ctPintarProd(); };
+  const bg = $("#ctBuscaG");
+  bg.oninput = () => { CT.resBusca = ctBuscaG(bg.value); CT.selBusca = CT.resBusca.length ? 0 : -1; ctBuscaPinta(); };
+  bg.onkeydown = ev => {
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+      if (!CT.resBusca.length) return;
+      ev.preventDefault();
+      CT.selBusca = (CT.selBusca + (ev.key === "ArrowDown" ? 1 : -1) + CT.resBusca.length) % CT.resBusca.length;
+      ctBuscaPinta();
+    } else if (ev.key === "Enter") { if (CT.selBusca >= 0) ctSaltar(CT.resBusca[CT.selBusca]); }
+    else if (ev.key === "Escape" && bg.value) { bg.value = ""; CT.resBusca = []; CT.selBusca = -1; ctBuscaPinta(); ev.stopPropagation(); }
+  };
+  bg.onblur = () => setTimeout(() => { CT.resBusca = []; CT.selBusca = -1; ctBuscaPinta(); }, 150);
+  $("#ctBuscaRes").addEventListener("mousedown", ev => {
+    const b = ev.target.closest(".op[data-i]");
+    if (b) { ev.preventDefault(); ctSaltar(CT.resBusca[Number(b.dataset.i)]); }
+  });
+  $("#cajonCuerpo").addEventListener("click", ev => {    // cadena documental: del cajón al otro documento
+    const d = ev.target.closest("[data-fnav],[data-pnav]");
+    if (!d) return;
+    if (typeof cerrarCajon === "function") cerrarCajon();
+    if (d.dataset.fnav) ctSaltar({tipo: "fac", id: d.dataset.fnav});
+    else { ctIr("cartera"); ctAbreDet(d.dataset.pnav); }
+  });
+  document.addEventListener("keydown", ev => {           // «/» o ⌘K enfocan el buscador global
+    const t = ev.target, tag = (t.tagName || "").toLowerCase();
+    if (!$("#p-b1b").offsetParent || /input|textarea|select/.test(tag) || t.isContentEditable) return;
+    if (ev.key === "/" || ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k")) { ev.preventDefault(); $("#ctBuscaG").focus(); }
+  });
   $("#p-b1b").addEventListener("click", ev => {
-    const t = ev.target, oc = t.closest(".ctOc[data-oc]");
+    const t = ev.target, oc = t.closest(".ctOc[data-oc]"), ir = t.closest("[data-ir]"),
+          th = t.closest(".ctTh[data-col]"), tho = t.closest(".ctTh[data-ocol]"), ocnav = t.closest("[data-ocnav]"),
+          cp = t.closest("[data-copia]"), per = t.closest("[data-per]"), cub = t.closest("[data-cubeta]"),
+          exoc = t.closest("[data-excoc]"), fila = t.closest("#ctProd tbody tr[data-pid]");
     if (t.id === "ctMas") { CT.tope += 100; ctPintarProd(); return; }
-    if (oc) ctPartidas(oc.dataset.oc);
+    if (t.closest("[data-costofiltro]")) { CT.costoFiltro = 1; CT.tope = 100; ctIr("prod"); return; }   // KPI → Productos filtrado
+    if (t.closest("[data-quitacosto]")) { CT.costoFiltro = null; CT.tope = 100; ctPintarProd(); return; }
+    if (t.id === "ctReint") { ctCargar(CT.cid); return; }
+    if (per) { CT.perVentas = per.dataset.per;                             // periodo de la gráfica: solo se repinta el resumen
+      ctPintarResumen(CT.ocs.filter(o => ctOcEstado(o).falta).length); return; }
+    if (cub) { CT.cubetaFiltro = Number(cub.dataset.cubeta); ctIr("cartera"); return; }   // cubeta → Cartera filtrada
+    if (t.closest("[data-quitacubeta]")) { CT.cubetaFiltro = null; ctPintarCartera(); return; }
+    if (exoc) { ctSaltar({tipo: "oc", id: exoc.dataset.excoc}); return; }  // excepción → su OC con cajón
+    if (tho) {                                           // ordenar las tablas de órdenes por columna
+      const o = CT.ordenOc, col = tho.dataset.ocol;
+      o.asc = o.col === col ? !o.asc : col === "numero";
+      o.col = col; ctPintarOcs(); return;
+    }
+    if (th) {                                            // ordenar la tabla de productos por columna
+      const o = CT.ordenProd, col = th.dataset.col;
+      o.asc = o.col === col ? !o.asc : !ctColNum(col) && col !== "ultima_actividad";
+      o.col = col; CT.tope = 100; ctPintarProd(); return;
+    }
+    if (cp) {                                            // copiar la clave de rastreo (avisar solo lo que de verdad pasó)
+      const di = m => { if (typeof toast === "function") toast(m); };
+      if (navigator.clipboard && navigator.clipboard.writeText)
+        navigator.clipboard.writeText(cp.dataset.copia).then(() => di("Clave copiada"), () => di("No se pudo copiar; selecciónala a mano"));
+      else di("No se pudo copiar; selecciónala a mano");
+      return;
+    }
+    if (ocnav) { ctPartidas(ocnav.dataset.ocnav); return; }   // de la factura a su OC (cajón encima de Cartera)
+    if (oc) { ctPartidas(oc.dataset.oc); return; }
+    if (fila && !t.closest("a")) { ctFichaProd(Number(fila.dataset.pid)); return; }   // el renglón del catálogo abre su ficha
+    if (ir) ctIr(ir.dataset.ir);                         // KPI o excepción: lleva a su vista
   });
 })();
 /* ---------------- costos: margen y pedidos eBay (solo Emilio) ---------------- */
@@ -3913,7 +4910,7 @@ const OP = {abierto: false, actual: "", mods: [
   {id: "proyectos", t: "Proyectos e ideas", nodos: ["#p-proyectos"], ocultar: ["#p-proyectos > h2"], sub: () => przResumen(), mal: () => przRezagados() > 0, ver: () => esDueno()},
   {id: "costos", t: "Costos: lotes y eBay", nodos: ["#p-costos"], ocultar: ["#p-costos > h2"], sub: () => lcResumen(), mal: () => !!LC.error, ver: () => esDueno()},
   {id: "recepcion", t: "Recepción de mercancía", nodos: ["#p-recepcion"], ocultar: ["#p-recepcion > h2"], sub: () => rcResumen(), mal: () => !!RC.error, ver: () => esDueno()},
-  {id: "b1b", t: "Clientes top: B1B", nodos: ["#p-b1b"], ocultar: ["#p-b1b > h2"], sub: () => ctResumen(), mal: () => !!CT.error || ctSumas().vencido > 0, ver: () => esDueno()},
+  {id: "b1b", t: "Clientes top", nodos: ["#p-b1b"], ocultar: ["#p-b1b > h2"], sub: () => ctResumen(), mal: () => !!CT.error || ctSumas().vencido > 0, ver: () => esDueno()},
   {id: "personas", t: "Personas y PIN", nodos: ["#secPersonas"], sub: () => "solo el dueño", ver: () => !$("#secPersonas").classList.contains("hidden")}
 ]};
 (function opMover() {
