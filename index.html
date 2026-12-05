@@ -3586,12 +3586,17 @@ function ctOcEstado(o) {
   const facs = ctVivas().filter(f => f.oc === o.numero);
   const rens = CT.ren.filter(r => r.oc === o.numero);
   const ent = rens.filter(r => r.estado === "entregado"), pend = rens.filter(r => r.estado === "pendiente");
-  return {facs, rens, ent, pend, fact: facs.length > 0, pagada: facs.length > 0 && facs.every(f => f.estado_cobro === "pagada"),
-          falta: !facs.length || !ent.length || !!pend.length};
+  const pagada = facs.length > 0 && facs.every(f => f.estado_cobro === "pagada");
+  const cerrada = /^(sustituida|cancelada)/.test(o.estado || "");      // el cliente la reemitió o canceló: nada que perseguir
+  return {facs, rens, ent, pend, pagada, cerrada, estado: o.estado || "", fact: facs.length > 0,
+          // pagada sin renglones pendientes ⇒ entregada aunque el acuse no esté en el archivo (crédito corre desde la entrega)
+          falta: !cerrada && !(pagada && !pend.length) && (!facs.length || !ent.length || !!pend.length)};
 }
 function ctChipsOc(e) {
+  if (e.cerrada) return '<span class="ctChip">' + esc(e.estado) + '</span>';
   return (e.fact ? '<span class="ctChip ok">facturada' + (e.pagada ? " y pagada" : "") + '</span>' : '<span class="ctChip falta">sin factura</span>') +
-    (e.ent.length ? '<span class="ctChip ok">entregada</span>' : '<span class="ctChip mal">sin entrega</span>') +
+    (e.ent.length ? '<span class="ctChip ok">entregada</span>' :
+     e.pagada ? '<span class="ctChip ok">entregada (sin acuse)</span>' : '<span class="ctChip mal">sin entrega</span>') +
     (e.pend.length ? '<span class="ctChip falta">' + e.pend.length + (e.pend.length === 1 ? ' renglón pendiente' : ' renglones pendientes') + '</span>' : "");
 }
 function ctOcsFiltradas() {
