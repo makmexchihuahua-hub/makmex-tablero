@@ -1032,6 +1032,31 @@ span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 
 .cgIt .ops button.abrir{border-color:var(--accent);color:var(--accent);font-weight:600}
 .cgIt .ops button.borrar{border-color:var(--bad);color:var(--bad)}
 .cgIt.esta{background:var(--accent-soft)}
+
+/* lo más visto (visitas por producto) */
+.lmvBloque{margin:-6px 0 14px}
+.lmvBloque .tile{width:100%;text-align:left;cursor:pointer;padding:10px 12px}
+.lmvBloque .tile:hover{border-color:var(--line-2)}
+.lmvTop{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.lmvTop div{display:flex;gap:8px;align-items:baseline;font-size:13px;min-width:0}
+.lmvTop b{flex:none;min-width:18px;color:var(--ink-3);font-weight:600}
+.lmvTop span.nom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lmvTop span.num{flex:none;color:var(--ink-2)}
+.lmvNota{font-size:12.5px;color:var(--ink-3);padding:4px 2px 8px}
+.lmvChips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
+.lmvRes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 4px}
+.lmvRes div{border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:11.5px;color:var(--ink-3)}
+.lmvRes div b{display:block;font-size:17px;color:var(--ink)}
+.lmvFila{display:grid;grid-template-columns:22px 40px minmax(0,1fr);gap:8px;align-items:start;padding:9px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.lmvFila .pos{font-size:12px;color:var(--ink-3);padding-top:2px;text-align:right}
+.lmvFila .mod{font-weight:600;font-size:13.5px}
+.lmvFila .nom{font-size:12.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lmvFila .bar{height:6px;border-radius:3px;background:var(--accent);min-width:2px;margin:5px 0 4px}
+.lmvFila .nums{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--ink-2)}
+.lmvFila .nums b{color:var(--ink)}
+.lmvTipo{display:inline-block;font-size:10.5px;font-weight:600;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.lmvTipo.encargo{background:var(--warn-soft);color:var(--warn)}
+.lmvTipo.stock{background:var(--ok-soft);color:var(--ok)}
 </style>
 </head>
 <body>
@@ -1071,6 +1096,7 @@ span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 
     <h2><span id="ventasTit">Ventas de hoy</span> <small id="fechaHoy"></small></h2>
     <div class="marcador" id="marcador"></div>
     <div class="visBloque" id="visBloque"></div>
+    <div class="lmvBloque" id="lmvBloque"></div>
     <div class="barra rango" id="rangoBar">
       <button type="button" class="rgChip sel" data-r="hoy">Hoy</button>
       <button type="button" class="rgChip" data-r="ayer">Ayer</button>
@@ -1609,7 +1635,7 @@ function mostrarPanel(p) {
 }
 
 /* ---------------- pintado ---------------- */
-function pintarTodo() { visCargar(); if (CUENTA && !IC.lista && !IC.cargando) icCargar(true); hmpCargar(); actCargar(); piCargar(); przCargar(); ofCargar(); lcCargar(); rcCargar(); ctCargar(); pintarEstado(); pintarVentas(); pintarReparto(); pintarCriticos().then(opPintarMenu).catch(() => {}); pintarTraspasos(); pintarEntradas(); pintarDinero(); opPintarMenu(); }
+function pintarTodo() { visCargar(); lmvCargar(); if (CUENTA && !IC.lista && !IC.cargando) icCargar(true); hmpCargar(); actCargar(); piCargar(); przCargar(); ofCargar(); lcCargar(); rcCargar(); ctCargar(); pintarEstado(); pintarVentas(); pintarReparto(); pintarCriticos().then(opPintarMenu).catch(() => {}); pintarTraspasos(); pintarEntradas(); pintarDinero(); opPintarMenu(); }
 
 function pintarEstado() {
   const ahora = Date.now(); const avisos = []; const html = [];
@@ -2102,6 +2128,81 @@ function actPinta() {
     (ext.length ? ext.map(fila).join("") : '<div class="cpVacio">Las cuentas de fuera (tablero HandyMan) no han consultado en 14 días.</div>') +
     prop.map(fila).join("") + '</div>';
 }
+
+/* ---------------- lo más visto en makmex.com (28_visitas_producto.sql) ---------------- */
+const LMV = {datos: {}, dias: 30, filtro: "todos", error: "", cuando: 0, cargando: false};
+const lmvNum = n => Number(n || 0).toLocaleString("es-MX");
+const lmvModelo = c => String(c || "").replace(/-(AA|A|B|C|D|E|F)$/i, "").toUpperCase();
+async function lmvCargar(forzar, dias) {
+  dias = dias || LMV.dias;
+  // cada 5 min; si el SQL todavía no está en Supabase, reintenta cada 30 min (para no llenar la consola de 404)
+  const viejo = Date.now() - LMV.cuando > (LMV.error === "falta" ? 1800000 : 300000);
+  // sin volver a pedir, se repinta (pintarTodo llega cuando ya cargó SICAR: nombres y existencias del tablero)
+  if (LMV.cargando || document.hidden || (!forzar && !viejo && (LMV.datos[dias] || LMV.error))) { if (!LMV.cargando) lmvPintar(); return; }
+  LMV.cargando = true;
+  try { LMV.datos[dias] = await rpc("productos_vistos_resumen", {p_sitio: "makmex", p_dias: dias}); LMV.error = ""; LMV.cuando = Date.now(); }
+  catch (e) {
+    const m = String(e && e.message || e);
+    LMV.error = /Could not find|PGRST202|schema cache|404/i.test(m) ? "falta" : /Sin permiso/i.test(m) ? "permiso" : m === "sesion" ? "" : m;
+    LMV.cuando = Date.now();
+  }
+  LMV.cargando = false; lmvPintar();
+}
+// existencia actual por modelo: la de SICAR que ya cargó el tablero (todas las sucursales); si no, la que dijo la página
+function lmvExist(p) {
+  const ex = (typeof D !== "undefined" && D.existencias) || [];
+  if (ex.length) { const m = lmvModelo(p.modelo); return ex.reduce((a, e) => a + (lmvModelo(e.clave) === m ? Number(e.existencia) || 0 : 0), 0); }
+  return p.existencia == null ? null : Number(p.existencia);
+}
+function lmvNombre(p) {
+  if (p.nombre) return p.nombre;
+  const ex = (typeof D !== "undefined" && D.existencias) || [], m = lmvModelo(p.modelo);
+  const e = ex.find(x => lmvModelo(x.clave) === m); return e ? e.descripcion : "";
+}
+function lmvPintar() {
+  const el = $("#lmvBloque"); if (!el) return;
+  if (LMV.error === "permiso") { el.innerHTML = ""; return; }
+  if (LMV.error === "falta") { el.innerHTML = '<div class="lmvNota">Lo más visto en makmex.com: falta correr <b>28_visitas_producto.sql</b> en Supabase y publicar <b>mkpx.js</b>.</div>'; return; }
+  if (LMV.error) { el.innerHTML = '<div class="lmvNota">Lo más visto en makmex.com: no se pudo leer (' + esc(LMV.error) + ').</div>'; return; }
+  const v = LMV.datos[30] || LMV.datos[LMV.dias]; if (!v) { el.innerHTML = ""; return; }
+  const ps = (v.productos || []).slice(0, 3);
+  el.innerHTML = '<button type="button" class="tile" id="lmvAbrir"><div class="n"><span>Lo más visto en makmex.com · ' + v.dias + ' días</span></div>' +
+    (ps.length ? '<div class="lmvTop">' + ps.map((p, i) => '<div><b>' + (i + 1) + '</b><span class="nom">' + esc(p.modelo) + ' · ' + esc(lmvNombre(p)) + '</span><span class="num">' + lmvNum(p.vistas) + ' vistas</span></div>').join("") + '</div>'
+      : '<div class="s">Todavía no hay productos vistos. Empieza a contar cuando se publica mkpx.js.</div>') + '</button>';
+  $("#lmvAbrir").addEventListener("click", () => lmvDetalle());
+}
+async function lmvDetalle(dias) {
+  if (dias && dias !== LMV.dias) { LMV.dias = dias; if (!LMV.datos[dias]) { await lmvCargar(true, dias); } }
+  const v = LMV.datos[LMV.dias]; if (!v) { toast("No se pudo leer lo más visto" + (LMV.error ? ": " + LMV.error : ""), true); return; }
+  const t = v.total || {};
+  let ps = v.productos || [];
+  if (LMV.filtro !== "todos") ps = ps.filter(p => p.tipo === LMV.filtro);
+  const max = Math.max(1, ...ps.map(p => Number(p.vistas) || 0));
+  const chip = (k, txt, sel) => '<button type="button" class="rgChip' + (sel ? " sel" : "") + '" ' + k + '>' + txt + '</button>';
+  const fila = (p, i) => {
+    const ex = lmvExist(p), enc = p.tipo === "encargo", cot = Number(p.cotizaciones) || 0, vis = Number(p.vistas) || 0;
+    return '<a class="lmvFila" href="https://makmex.com/?interno=1#p-' + encodeURIComponent(p.modelo) + '" target="_blank" rel="noopener" title="Abrir la ficha en makmex.com (marcada como visita interna: no se cuenta)">' +
+      '<span class="pos">' + (i + 1) + '</span>' + fotoHtml(p.modelo) +
+      '<div style="min-width:0"><div class="mod">' + esc(p.modelo) + (p.tipo ? '<span class="lmvTipo ' + esc(p.tipo) + '">' + (enc ? "por encargo" : "stock") + '</span>' : "") + '</div>' +
+      '<div class="nom">' + esc(lmvNombre(p)) + (p.marca ? ' · ' + esc(p.marca) : "") + '</div>' +
+      '<div class="bar" style="width:' + Math.round(100 * vis / max) + '%"></div>' +
+      '<div class="nums"><span><b>' + lmvNum(vis) + '</b> vistas</span><span><b>' + lmvNum(p.personas) + '</b> personas</span>' +
+        (cot ? '<span><b>' + lmvNum(cot) + '</b> cotiz.' + (vis ? ' (' + Math.round(100 * cot / vis) + '%)' : "") + '</span>' : "") +
+        (Number(p.whatsapp) ? '<span><b>' + lmvNum(p.whatsapp) + '</b> WhatsApp</span>' : "") +
+        (Number(p.carrito) ? '<span><b>' + lmvNum(p.carrito) + '</b> carrito</span>' : "") +
+        (ex != null ? '<span>' + (ex > 0 ? "hay " + lmvNum(ex) + (ex === 1 ? " pz" : " pzs") : "sin existencia") + '</span>' : "") +
+        (p.precio ? '<span>' + pesos(p.precio) + (enc ? " ref." : "") + '</span>' : "") + '</div></div></a>';
+  };
+  abrirCajon("Lo más visto en makmex.com", "últimos " + v.dias + " días · " + lmvNum(t.vistas) + " vistas de " + lmvNum(t.productos) + " productos · " + lmvNum(t.personas) + " personas",
+    '<div class="lmvChips">' + [7, 30, 90].map(d => chip('data-lmvd="' + d + '"', d + " días", LMV.dias === d)).join("") +
+      chip('data-lmvf="todos"', "Todos", LMV.filtro === "todos") + chip('data-lmvf="encargo"', "Por encargo", LMV.filtro === "encargo") + chip('data-lmvf="stock"', "Stock", LMV.filtro === "stock") + '</div>' +
+    '<div class="lmvRes"><div><b>' + lmvNum(t.cotizaciones) + '</b>cotizaciones</div><div><b>' + lmvNum(t.whatsapp) + '</b>preguntas WhatsApp</div><div><b>' + lmvNum(t.carrito) + '</b>al carrito</div></div>' +
+    (ps.length ? ps.slice(0, 100).map(fila).join("") : '<div class="vacio">' + ((v.productos || []).length ? "Nada con ese filtro." : "Todavía no hay productos vistos en estos días.") + '</div>') +
+    '<p class="lmvNota">«Vistas» = veces que se abrió la ficha (sin contar recargas seguidas). «Personas» = navegadores distintos. «Cotiz.» = solicitudes de cotización por encargo (y su % sobre las vistas). No cuenta robots ni las visitas internas (?interno=1). Contando desde el ' + (v.desde ? esc(typeof visFecha === "function" ? visFecha(v.desde) : v.desde) : "día que se publique mkpx.js") + '.</p>');
+  document.querySelectorAll("#cajonCuerpo [data-lmvd]").forEach(b => b.addEventListener("click", () => lmvDetalle(Number(b.dataset.lmvd))));
+  document.querySelectorAll("#cajonCuerpo [data-lmvf]").forEach(b => b.addEventListener("click", () => { LMV.filtro = b.dataset.lmvf; lmvDetalle(); }));
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) lmvCargar(); });
 
 /* ---------------- traspasos en curso ---------------- */
 function pintarTraspasos() {
