@@ -6822,7 +6822,7 @@ function invPantallaResultados(cuerpo) {
     (R.sobrantes.length ? '<h3 style="margin:14px 2px 2px">Sobrantes (se contó más de lo que dice el sistema)</h3>' + invTabla(R.sobrantes, true) : '') +
     (R.fuera.length ? '<h3 style="margin:14px 2px 2px;color:var(--warn)">Contado fuera del alcance elegido</h3>' + invTabla(R.fuera.map(f => ({c: f.c, d: (f.d || "") + " · " + (f.donde || ""), n: f.n})), false) : '') +
     (contadoSolo ? '<h3 style="margin:14px 2px 2px">Lo contado</h3>' + invTabla(Object.keys(V.items).sort().map(c => ({c, d: V.items[c].desc, n: V.items[c].n})), false) : '') +
-    (!contadoSolo && !R.faltantes.length && !R.sobrantes.length ? '<div class="aviso" style="margin-top:12px">Todo cuadró: lo contado es exactamente lo que dice el sistema. 🎯</div>' : '') +
+    (!contadoSolo && !R.faltantes.length && !R.sobrantes.length ? '<div class="aviso" style="margin-top:12px">Todo cuadró: lo contado es exactamente lo que dice el sistema.</div>' : '') +
     '<div style="font-size:12.5px;color:var(--ink-3);margin-top:8px">' + (contadoSolo ? '' : 'Comparado contra el sistema el ' + new Date(R.cuando).toLocaleString("es-MX") + '. Si hubo ventas o traspasos mientras se contaba, revísalos antes de ajustar.') + '</div>';
   $("#invPdf").addEventListener("click", pdfInventario);
   const vo = $("#invVolver"); if (vo) vo.addEventListener("click", () => { INV_VISTA = null; INV_LISTA = null; pintarInventario(); });
@@ -6884,8 +6884,8 @@ function pdfInventario() {
     '<div class="enc"><h1>Inventario físico · ' + SUCS[M.suc] + ' · ' + esc(invAlcanceTxt(M)) + (V.id ? ' · #' + V.id : '') + '<small>' + (contadoSolo ? 'Conteo pieza por pieza con escáner (tablero HandyMan, sin comparación)' : 'Conteo ciego pieza por pieza con escáner') + ' · empezado el ' + ffi + ' · ' + (contadoSolo ? 'terminado' : 'comparado contra el sistema') + ' el ' + ff + (M.usuario ? ' · ' + esc(M.usuario) : '') + (V.guardado ? '' : ' · VISTA PREVIA (no guardado)') + '</small></h1><span class="logo">MAKMEX</span></div>' +
     (contadoSolo ? '<div class="res"><div><b>' + t.piezas + '</b>piezas contadas (' + t.claves + ' claves)</div></div>'
       : '<div class="res"><div><b>' + t.piezas + '</b>piezas contadas (' + t.claves + ' claves)</div><div><b>' + R.cuadradas + '</b>claves cuadradas</div><div><b class="mal">' + R.faltanPz + '</b>piezas faltantes (' + R.faltantes.length + ' claves)</div><div><b>' + R.sobranPz + '</b>piezas sobrantes (' + R.sobrantes.length + ' claves)</div></div>' +
-        (R.faltantes.length ? '<h2 class="mal">FALTANTES — el sistema dice que hay más de lo contado</h2>' + tabla(R.faltantes, true, true) : '') +
-        (R.sobrantes.length ? '<h2>SOBRANTES — se contó más de lo que dice el sistema</h2>' + tabla(R.sobrantes, true, true) : '') +
+        (R.faltantes.length ? '<h2 class="mal">FALTANTES: el sistema dice que hay más de lo contado</h2>' + tabla(R.faltantes, true, true) : '') +
+        (R.sobrantes.length ? '<h2>SOBRANTES: se contó más de lo que dice el sistema</h2>' + tabla(R.sobrantes, true, true) : '') +
         (R.fuera.length ? '<h2 class="warn">CONTADO FUERA DEL ALCANCE ELEGIDO</h2>' + tabla(R.fuera.map(x => ({c: x.c, d: (x.d || "") + ' · ' + (x.donde || ""), n: x.n})), false, false) : '')) +
     '<h2>TODO LO CONTADO</h2>' + tabla(contadas, false, false) +
     '<div class="pie"><div>Contó (nombre y firma)</div><div>Revisó</div><div>Fecha</div></div>' +
@@ -7021,7 +7021,7 @@ function icHtmlReconteo() {
         '<div class="d">sistema ' + (x.mov ? x.lo + '–' + x.hi + ' (se movió)' : x.e) + ' · contado ' + x.n + (x.z && x.z.length ? ' · zonas: ' + esc(x.z.join(", ")) : ' · no se escaneó') + '</div>' +
         (x.rcv !== null ? '<div class="est ' + (x.cuadra ? 'ok">ya cuadra' : 'mal">sigue con diferencia') + '</div>' : '') + '</div>' +
       '<div style="display:flex;gap:6px;align-items:center"><input type="number" min="0" max="99999" inputmode="numeric" data-icrc="' + esc(x.c) + '" value="' + (x.rcv !== null ? x.rcv : '') + '" placeholder="—"><button data-iccero="' + esc(x.c) + '">0</button></div></div>').join("") + '</div>'
-      : '<div class="vacio">¡No hay diferencias! Ya puedes guardar el inventario.</div>') +
+      : '<div class="vacio">No hay diferencias. Ya puedes guardar el inventario.</div>') +
     '<div class="icFila" style="margin-top:12px"><button class="invbtn lleno" id="icGuardar">Guardar inventario</button><button class="invbtn" id="icReabrir">Volver a contar por zonas</button><button class="invbtn rojo" id="icDescartar">Descartar</button></div>';
 }
 function icHtmlResultado() {
@@ -7114,7 +7114,7 @@ async function icSubir() {
     else if (r && r.error === "otro_dispositivo") { IC.sub = "Esta zona la sigue ahora " + (r.usuario || "otro dispositivo") + ". Empieza otra zona."; icBorrarLocal(IC.comp.id); IC.parte = null; icPintar(); }
     else IC.sub = "No se guardó: " + ((r && r.error) || "error");
   } catch (e) {
-    if (!invErrorPin(e, () => icProgramar(true))) { IC.sub = "Sin conexión: se guarda en este dispositivo y se sube solo al volver."; clearTimeout(IC.timer); IC.timer = setTimeout(icSubir, 5000); }
+    if (!invErrorPin(e, () => icProgramar(true))) { IC.sub = "Sin conexión: se guarda en este dispositivo y se sube solo al volver la conexión."; clearTimeout(IC.timer); IC.timer = setTimeout(icSubir, 5000); }
   } finally {
     IC.subiendo = false; const s = $("#icSub"); if (s) s.textContent = IC.sub;
     if (IC.otra) { IC.otra = false; icProgramar(true); }
@@ -7157,7 +7157,7 @@ async function icSubirRc() {
     if (r && r.error === "estado") icCargar(true);
   } catch (e) {
     IC.rcPend = Object.assign({}, pend, IC.rcPend);
-    if (!invErrorPin(e, icSubirRc)) { IC.sub = "Sin conexión: el reconteo se sube solo al volver."; clearTimeout(IC.rcTimer); IC.rcTimer = setTimeout(icSubirRc, 5000); }
+    if (!invErrorPin(e, icSubirRc)) { IC.sub = "Sin conexión: el reconteo se sube solo al volver la conexión."; clearTimeout(IC.rcTimer); IC.rcTimer = setTimeout(icSubirRc, 5000); }
   } finally { const s = $("#icSub"); if (s) s.textContent = IC.sub; }
   return false;
 }
