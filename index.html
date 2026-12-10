@@ -1002,6 +1002,75 @@ span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 
   .ctT.tj tfoot td{border-top:1px solid var(--line-2);position:static}
 }
 
+/* pedidos web (estilo QuickSell) */
+#p-pedidosweb{display:none}
+.pwTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.pwTop h3{margin:0;font-size:17px}
+.pwNuevo{background:var(--bad);color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.pwTop .esp{flex:1}
+.pwTop input{flex:0 1 340px;width:auto;border:1px solid var(--line);border-radius:999px;padding:7px 12px;min-width:200px;background:var(--surface);color:var(--ink)}
+.pwTabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:10px;overflow-x:auto}
+.pwTabs button{border:0;border-bottom:3px solid transparent;padding:8px 10px;font-weight:700;font-size:12.5px;letter-spacing:.03em;color:var(--ink-3);white-space:nowrap}
+.pwTabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.pwCols{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:14px;align-items:start}
+.pwLista{display:flex;flex-direction:column;gap:6px}
+.pwFila{text-align:left;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--surface);display:grid;grid-template-columns:1fr auto;gap:2px 8px;color:var(--ink)}
+.pwFila.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.pwFila b{font-size:14px}.pwFila .tot{font-weight:700;text-align:right}
+.pwFila small{color:var(--ink-3);font-size:12px}
+.pwEt{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.pwEt.nuevo{background:var(--ok);color:#fff}
+.pwEt.inconfirmado{background:var(--warn-soft);color:var(--warn)}.pwEt.confirmado,.pwEt.aceptado{background:var(--ok-soft);color:var(--ok)}
+.pwEt.terminado{background:var(--surface-2);color:var(--ink-2)}.pwEt.rechazado{background:var(--bad-soft);color:var(--bad)}
+.pwMas{border:1px dashed var(--line);border-radius:10px;padding:8px;color:var(--ink-2)}
+.pwDet{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px;min-height:240px}
+.pwDet .vacio{color:var(--ink-3);text-align:center;padding:60px 10px}
+.pwCab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pwCab h3{margin:0;font-size:19px}
+.pwCab .esp{flex:1}
+.pwCab select,.pwDet input,.pwDet textarea,.pwDet select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink);font:inherit}
+.pwBtn{border:1px solid var(--accent);color:var(--accent);border-radius:8px;padding:7px 12px;font-weight:700;font-size:12.5px;letter-spacing:.02em}
+.pwBtn.lleno{background:var(--accent);color:var(--accent-ink)}
+.pwBtn:disabled{opacity:.45;cursor:not-allowed}
+.pwMeta{color:var(--ink-3);font-size:12.5px;margin:6px 0 10px}
+.pwCli{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface-2);border-radius:10px;padding:9px 11px}
+.pwCli input{flex:1;min-width:160px}
+.pwTel{background:var(--ok);color:#fff;border-radius:999px;padding:4px 11px;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+.pwAcc{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;position:relative}
+.pwMenu{position:absolute;top:100%;z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;min-width:190px;padding:4px}
+.pwMenu a,.pwMenu button{text-align:left;padding:8px 10px;border-radius:7px;color:var(--ink);text-decoration:none;font-size:13.5px}
+.pwMenu a:hover,.pwMenu button:hover{background:var(--surface-2)}
+.pwArt{width:100%;border-collapse:collapse;margin-top:6px}
+.pwArt th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);text-align:left;border-bottom:1px solid var(--line);padding:6px 4px}
+.pwArt td{border-bottom:1px solid var(--line);padding:7px 4px;vertical-align:middle}
+.pwArt .n{text-align:right;white-space:nowrap}
+.pwArt input{width:84px;text-align:right}.pwArt input.cant{width:56px}
+.pwArt .sku{font-size:11.5px;color:var(--ink-3)}
+.pwArt .quita{color:var(--bad);font-weight:700;padding:2px 6px}
+.pwAgrega{position:relative;margin-top:8px}
+.pwAgrega input{width:100%}
+.pwSug{position:absolute;left:0;right:0;top:100%;z-index:4;background:var(--surface);border:1px solid var(--line);border-radius:10px;max-height:260px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.pwSug button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:7px 10px;color:var(--ink);font-size:13px}
+.pwSug button:hover{background:var(--surface-2)}
+.pwSumas{margin:12px 0 0 auto;max-width:330px}
+.pwSumas div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.pwSumas input{width:100px;text-align:right}
+.pwSumas .tt{font-size:18px;font-weight:800;border:0}
+.pwPie{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.pwPie textarea{flex:1;min-height:40px}
+.pwAviso{font-size:12.5px;color:var(--ink-3);margin:6px 0}
+.pwAviso.mal{color:var(--bad)}
+.pwLogin{max-width:360px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface)}
+.pwLogin input{width:100%;margin:5px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+.pwAtras{display:none}
+@media (max-width:760px){
+  .pwCols{grid-template-columns:1fr}
+  .pwCols.detalle .pwLista,.pwCols.detalle .pwMasBox{display:none}
+  .pwCols:not(.detalle) .pwDet{display:none}
+  .pwAtras{display:inline-block}
+  .pwTop input{min-width:0;flex:1}
+}
+
 /* costos: margen y pedidos eBay */
 #lcMargen .mgFila{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--ink-2);margin-top:3px;font-variant-numeric:tabular-nums}
 #lcMargen .mgFila b{color:var(--ink);font-weight:600}
@@ -1380,6 +1449,28 @@ span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 
       <div id="ctProd"></div>
     </div>
   </section>
+  <section class="panel" id="p-pedidosweb">
+    <h2>Pedidos web</h2>
+    <div id="pwLogin" class="pwLogin hidden">
+      <b>Entra a los pedidos web</b>
+      <div class="pwAviso">Es el usuario del proyecto «makmex-clientes» (aparte del tablero). Solo se pide una vez.</div>
+      <input id="pwCorreo" type="email" autocomplete="username" placeholder="Correo">
+      <input id="pwClave" type="password" autocomplete="current-password" placeholder="Contraseña">
+      <button type="button" class="pwBtn lleno" id="pwEntrar">Entrar</button>
+      <div class="pwAviso mal" id="pwLoginError"></div>
+    </div>
+    <div id="pwApp" class="hidden">
+      <div class="pwTop"><h3>Todos pedidos</h3><span class="pwNuevo hidden" id="pwNuevos"></span><span class="esp"></span>
+        <input id="pwBusca" type="search" placeholder="Buscar folio, nombre, teléfono o SKU" aria-label="Buscar pedidos">
+        <button type="button" class="pwBtn" id="pwSalir" title="Cerrar la sesión de pedidos web">Salir</button></div>
+      <div class="pwTabs" id="pwTabs"></div>
+      <div class="pwAviso" id="pwAviso"></div>
+      <div class="pwCols" id="pwCols">
+        <div><div class="pwLista" id="pwLista"></div><div class="pwMasBox"><button type="button" class="pwMas hidden" id="pwMas">Cargar más pedidos</button></div></div>
+        <div class="pwDet" id="pwDet"><div class="vacio">Elige un pedido de la lista.</div></div>
+      </div>
+    </div>
+  </section>
   <section class="panel" id="p-inventario">
     <h2>Hacer inventario <small id="invResumen"></small></h2>
     <div id="icBloque"></div>
@@ -1639,7 +1730,7 @@ function mostrarPanel(p) {
 }
 
 /* ---------------- pintado ---------------- */
-function pintarTodo() { visCargar(); lmvCargar(); if (CUENTA && !IC.lista && !IC.cargando) icCargar(true); hmpCargar(); actCargar(); piCargar(); przCargar(); ofCargar(); lcCargar(); rcCargar(); ctCargar(); pintarEstado(); pintarVentas(); pintarReparto(); pintarCriticos().then(opPintarMenu).catch(() => {}); pintarTraspasos(); pintarEntradas(); pintarDinero(); opPintarMenu(); }
+function pintarTodo() { visCargar(); lmvCargar(); if (CUENTA && !IC.lista && !IC.cargando) icCargar(true); hmpCargar(); actCargar(); piCargar(); przCargar(); ofCargar(); lcCargar(); rcCargar(); ctCargar(); pwCargar(); pintarEstado(); pintarVentas(); pintarReparto(); pintarCriticos().then(opPintarMenu).catch(() => {}); pintarTraspasos(); pintarEntradas(); pintarDinero(); opPintarMenu(); }
 
 function pintarEstado() {
   const ahora = Date.now(); const avisos = []; const html = [];
@@ -4916,6 +5007,250 @@ function ctPintar() {
     if (ir) ctIr(ir.dataset.ir);                         // KPI o excepción: lleva a su vista
   });
 })();
+/* ---------------- pedidos web (estilo QuickSell; proyecto makmex-clientes) ---------------- */
+const PWC = (window.TABLERO_CONFIG || {}).clientes || {url: "https://bdtpftvonfxkjbatdooq.supabase.co", llave: "sb_publishable_jf1G1nGbBrLgqr56bfHLYw_Eh014zqy"};
+const PW = {sb: null, sesion: null, lista: [], conteo: {}, nuevos: 0, estado: "todo", buscar: "", hay_mas: false, sel: null,
+            doc: null, sucio: false, error: "", cargando: 0, timer: null, tBusca: null};
+const PW_TABS = [["todo", "TODO"], ["confirmado", "CONFIRMADO"], ["aceptado", "ACEPTADO"], ["terminado", "TERMINADO"],
+                 ["inconfirmado", "INCONFIRMADO"], ["rechazado", "RECHAZADO"]];
+const PW_EST = {inconfirmado: "Inconfirmado", confirmado: "Confirmado", aceptado: "Aceptado", terminado: "Terminado", rechazado: "Rechazado"};
+const PW_SITIO = {makmex: {marca: "MAKMEX", url: "https://makmex.com/pedido/?t="},
+                  handyman: {marca: "HandyMan", url: "https://handymantoolsmty.com.mx/pedido/?t="},
+                  csi: {marca: "MAKMEX", url: "https://makmex.com/pedido/?t="}};
+const PW_ENTREGA = {"0": "Recoger en Chihuahua (Silvestre Terrazas)", "1": "Recoger en Chihuahua (Denmor)", "2": "Recoger en CDMX",
+                    "3": "Recoger en Monterrey", envio: "Envío a domicilio"};
+const PW_LOTE = 50;
+
+function pwCliente() {
+  if (PW.sb) return PW.sb;
+  if (!window.supabase || !PWC.url || !PWC.llave) return null;
+  PW.sb = window.supabase.createClient(PWC.url, PWC.llave, {auth: {persistSession: true, autoRefreshToken: true, storageKey: "mk-pedidos-web"}});
+  PW.sb.auth.onAuthStateChange((_e, s) => { PW.sesion = s; });
+  return PW.sb;
+}
+function pwResumen() {
+  if (PW.error) return PW.error;
+  if (!PW.sesion) return "carritos de makmex.com y HandyMan · entra con tu usuario de pedidos";
+  const t = Object.values(PW.conteo).reduce((a, b) => a + Number(b || 0), 0);
+  return (PW.nuevos ? PW.nuevos + " nuevo" + (PW.nuevos > 1 ? "s" : "") + " · " : "") + t + " pedido" + (t === 1 ? "" : "s") +
+         (PW.conteo.inconfirmado ? " · " + PW.conteo.inconfirmado + " por confirmar" : "");
+}
+function pwError(e) {
+  const m = (e && (e.message || e.msg)) || String(e || "error");
+  if (/PGRST202|Could not find the function/.test(m)) return "falta correr 01_pedidos_web.sql en makmex-clientes";
+  if (/Solo Emilio/.test(m)) return "esta cuenta no puede ver los pedidos (solo Emilio)";
+  return m;
+}
+async function pwRpcLista(antes) {
+  const {data, error} = await PW.sb.rpc("pedido_web_lista", {p_estado: PW.estado, p_buscar: PW.buscar, p_antes_de: antes || null, p_limite: PW_LOTE});
+  if (error) throw error;
+  return data || {};
+}
+async function pwCargar(mas) {
+  if (!esDueno() || PW.cargando) return;
+  const sb = pwCliente(); if (!sb) { PW.error = "falta la configuración del proyecto de clientes"; pwPintar(); return; }
+  if (!PW.sesion) { const {data} = await sb.auth.getSession(); PW.sesion = data.session; }
+  if (!PW.sesion) { pwPintar(); return; }
+  PW.cargando = 1;
+  try {
+    const antes = mas && PW.lista.length ? PW.lista[PW.lista.length - 1].id : null;
+    const r = await pwRpcLista(antes);
+    const nuevos = r.pedidos || [];
+    PW.lista = mas ? PW.lista.concat(nuevos) : nuevos;
+    PW.hay_mas = nuevos.length === PW_LOTE; PW.conteo = r.conteo || {}; PW.nuevos = Number(r.nuevos || 0); PW.error = "";
+    if (PW.sel && !PW.sucio) { const x = PW.lista.find(p => p.id === PW.sel.id); if (x) { PW.sel = x; PW.doc = pwDoc(x); } }
+  } catch (e) { PW.error = pwError(e); }
+  PW.cargando = 0;
+  pwPintar();
+}
+function pwHace(iso) {
+  const m = Math.max(0, (Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < 60) return "hace " + Math.round(m) + " min";
+  if (m < 1440) return "hace " + Math.round(m / 60) + " h";
+  const d = Math.round(m / 1440); return "hace " + d + " día" + (d === 1 ? "" : "s");
+}
+const pwTel = p => String(p.telefono || "").replace(/^\+/, "");              // 52XXXXXXXXXX para wa.me
+const pwTelVer = p => String(p.telefono || "").replace(/^\+52(\d{3})(\d{3})(\d{4})$/, "+52 $1 $2 $3");
+const pwEnlace = p => (PW_SITIO[p.sitio] || PW_SITIO.makmex).url + p.token;
+const pwMarca = p => (PW_SITIO[p.sitio] || PW_SITIO.makmex).marca;
+function pwDoc(p) {
+  return {items: (p.items || []).map(i => ({sku: i.sku, nombre: i.nombre || "", img: i.img || "", precio: Number(i.precio || 0), n: Number(i.n || 1),
+                                            xb: Number(i.xb || 0), nota: i.nota || ""})),
+          iva: p.iva || "inc", desc: Number(p.descuento || 0), envio: Number(p.envio || 0), nombre: p.nombre || "", nota: p.nota || ""};
+}
+function pwPintar() {
+  const dentro = !!PW.sesion;
+  $("#pwLogin").classList.toggle("hidden", dentro); $("#pwApp").classList.toggle("hidden", !dentro);
+  if (typeof opPintarMenu === "function") opPintarMenu();
+  if (!dentro) return;
+  $("#pwNuevos").textContent = PW.nuevos + " Nuevo"; $("#pwNuevos").classList.toggle("hidden", !PW.nuevos);
+  const tot = Object.values(PW.conteo).reduce((a, b) => a + Number(b || 0), 0);
+  $("#pwTabs").innerHTML = PW_TABS.map(([k, t]) => '<button type="button" data-e="' + k + '" class="' + (PW.estado === k ? "on" : "") + '">' + t +
+    ' (' + (k === "todo" ? tot : Number(PW.conteo[k] || 0)) + ')</button>').join("");
+  $("#pwAviso").textContent = PW.error ? "⚠ " + PW.error : ""; $("#pwAviso").classList.toggle("mal", !!PW.error);
+  $("#pwLista").innerHTML = PW.lista.map(p => '<button type="button" class="pwFila' + (PW.sel && PW.sel.id === p.id ? " on" : "") + '" data-id="' + p.id + '">' +
+      '<b>Pedido #' + esc(p.folio) + '</b><span class="tot">' + pesosC(p.total) + '</span>' +
+      '<small>' + esc(p.nombre || pwTelVer(p)) + '</small><span>' + (p.nuevo ? '<span class="pwEt nuevo">Nuevo</span>' : '<span class="pwEt ' + esc(p.estado) + '">' + esc(PW_EST[p.estado] || p.estado) + '</span>') + '</span>' +
+      '<small>' + Number(p.renglones || (p.items || []).length) + ' artículo' + (Number(p.renglones || (p.items || []).length) === 1 ? "" : "s") + ' · ' + esc(pwHace(p.creado)) + '</small><small>' + esc(pwMarca(p)) + '</small></button>').join("")
+    || '<div class="pwAviso">' + (PW.buscar ? "Ningún pedido coincide con «" + esc(PW.buscar) + "»." : "Todavía no hay pedidos aquí.") + '</div>';
+  $("#pwMas").classList.toggle("hidden", !PW.hay_mas);
+  pwPintarDet();
+}
+function pwPintarDet() {
+  const p = PW.sel, d = PW.doc, el = $("#pwDet");
+  $("#pwCols").classList.toggle("detalle", !!p);
+  if (!p || !d) { el.innerHTML = '<div class="vacio">Elige un pedido de la lista.</div>'; return; }
+  const c = czCuentas(d), hm = p.sitio === "handyman";
+  const filas = d.items.map((i, k) => '<tr data-k="' + k + '"><td>' + fotoHtml(i.sku) + '</td>' +
+      '<td><b>' + esc(i.nombre || i.sku) + '</b><div class="sku">SKU: ' + esc(i.sku) + '</div>' + (i.nota ? '<div class="sku">' + esc(i.nota) + '</div>' : "") + '</td>' +
+      '<td class="n"><input class="prec" type="number" min="0" step="0.01" value="' + i.precio + '" aria-label="Precio de ' + esc(i.sku) + '"></td>' +
+      '<td class="n"><input class="cant" type="number" min="1" max="99" step="1" value="' + i.n + '" aria-label="Cantidad de ' + esc(i.sku) + '"></td>' +
+      '<td class="n"><b>' + pesosC(i.precio * i.n) + '</b></td><td><button type="button" class="quita" title="Quitar">✕</button></td></tr>').join("");
+  el.innerHTML =
+    '<div class="pwCab"><button type="button" class="pwBtn pwAtras" id="pwAtras">‹ Pedidos</button><h3>Pedido #' + esc(p.folio) + '</h3>' +
+      '<span class="pwEt ' + esc(p.estado) + '">' + esc(PW_EST[p.estado] || p.estado) + '</span><span class="esp"></span>' +
+      '<select id="pwEstado" aria-label="Cambiar estado"><option value="">Cambiar estado…</option>' +
+        Object.keys(PW_EST).filter(k => k !== p.estado).map(k => '<option value="' + k + '">' + PW_EST[k] + '</option>').join("") + '</select>' +
+      (p.estado === "inconfirmado" || p.estado === "confirmado" ? '<button type="button" class="pwBtn lleno" id="pwAceptar">CONFIRMAR Y ACEPTAR</button>' : "") + '</div>' +
+    '<div class="pwMeta">' + esc(new Date(p.creado).toLocaleString("es-MX", {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"})) +
+      ' · ' + esc(pwMarca(p)) + (PW_ENTREGA[p.entrega] ? ' · ' + esc(PW_ENTREGA[p.entrega]) : "") + (p.editado ? ' · editado' : "") + '</div>' +
+    '<div class="pwCli"><input id="pwNombre" maxlength="80" placeholder="Nombre del cliente" value="' + esc(d.nombre) + '">' +
+      '<a class="pwTel" href="https://wa.me/' + esc(pwTel(p)) + '" target="_blank" rel="noopener">' + esc(pwTelVer(p)) + '</a></div>' +
+    '<div class="pwAcc">' +
+      '<button type="button" class="pwBtn" id="pwContactar">CONTACTAR COMPRADOR ▾</button>' +
+      '<button type="button" class="pwBtn lleno" id="pwEnviar"' + (PW.sucio ? ' disabled title="Guarda los cambios antes de enviar"' : "") + '>ENVIAR PEDIDO</button>' +
+      '<button type="button" class="pwBtn" id="pwMasAcc" aria-label="Más acciones">⋮</button>' +
+      '<div class="pwMenu hidden" id="pwMenuC"><a href="tel:' + esc(p.telefono) + '">Llamar</a><a target="_blank" rel="noopener" href="https://wa.me/' + esc(pwTel(p)) +
+        '?text=' + encodeURIComponent("Hola" + (d.nombre ? " " + d.nombre : "") + ", te saluda " + pwMarca(p) + ". Recibimos tu pedido #" + p.folio + ".") + '">Charlar por WhatsApp</a></div>' +
+      '<div class="pwMenu hidden" id="pwMenuM" style="left:auto;right:0"><button type="button" id="pwCopiar">Copiar enlace del pedido</button>' +
+        '<button type="button" id="pwPdf"' + (hm ? ' disabled title="La hoja lleva la marca MAKMEX: a HandyMan mándale el enlace"' : "") + '>Descargar PDF</button></div>' +
+    '</div>' +
+    '<table class="pwArt"><thead><tr><th></th><th>Artículo</th><th class="n">Precio</th><th class="n">Cant.</th><th class="n">Importe</th><th></th></tr></thead><tbody>' +
+      (filas || '<tr><td colspan="6" class="pwAviso">Sin artículos.</td></tr>') + '</tbody></table>' +
+    '<div class="pwAgrega"><input id="pwAgrega" placeholder="+ Agregar artículos (busca SKU o nombre)" aria-label="Agregar artículos"><div class="pwSug hidden" id="pwSug"></div></div>' +
+    '<div class="pwSumas">' +
+      '<div><span>Subtotal</span><span>' + pesosC(c.parcial) + '</span></div>' +
+      '<div><span>Descuento</span><input id="pwDesc" type="number" min="0" step="0.01" value="' + d.desc + '"></div>' +
+      '<div><span>Envío</span><input id="pwEnvio" type="number" min="0" step="0.01" value="' + d.envio + '"></div>' +
+      '<div><span>IVA</span><select id="pwIva"><option value="inc"' + (d.iva === "inc" ? " selected" : "") + '>Incluido en el precio</option>' +
+        '<option value="mas"' + (d.iva === "mas" ? " selected" : "") + '>Más 16 %</option><option value="sin"' + (d.iva === "sin" ? " selected" : "") + '>Sin IVA</option></select></div>' +
+      (d.iva !== "sin" ? '<div><span>IVA 16 %' + (d.iva === "inc" ? " (incluido)" : "") + '</span><span>' + pesosC(c.impuesto) + '</span></div>' : "") +
+      '<div class="tt"><span>Total</span><span id="pwTotal">' + pesosC(c.total) + '</span></div></div>' +
+    '<div class="pwPie"><textarea id="pwNota" maxlength="500" placeholder="Nota interna del pedido">' + esc(d.nota) + '</textarea>' +
+      '<button type="button" class="pwBtn lleno" id="pwGuardar"' + (PW.sucio ? "" : " disabled") + '>Guardar cambios</button></div>' +
+    '<div class="pwAviso" id="pwDetAviso">' + (PW.sucio ? "Hay cambios sin guardar." : "") + '</div>';
+}
+async function pwAbrir(id) {
+  if (PW.sucio && !confirm("Hay cambios sin guardar en el pedido " + PW.sel.folio + ". ¿Descartarlos?")) return;
+  const p = PW.lista.find(x => x.id === id); if (!p) return;
+  PW.sel = p; PW.doc = pwDoc(p); PW.sucio = false; pwPintar();
+  if (p.nuevo) {
+    const {error} = await PW.sb.rpc("pedido_web_visto", {p_id: p.id});
+    if (!error) { p.nuevo = false; PW.nuevos = Math.max(0, PW.nuevos - 1); pwPintar(); }
+  }
+}
+function pwSucio() { PW.sucio = true; const t = czCuentas(PW.doc).total; pwPintarDet(); return t; }
+async function pwGuardar() {
+  const d = PW.doc;
+  const malo = d.items.find(i => !(i.n >= 1 && i.n <= 99 && Number.isInteger(i.n)) || !(i.precio >= 0));
+  if (malo) { $("#pwDetAviso").textContent = "⚠ Revisa " + malo.sku + ": cantidad de 1 a 99 y precio de 0 o más."; return; }
+  if (!d.items.length) { $("#pwDetAviso").textContent = "⚠ El pedido necesita al menos un artículo."; return; }
+  const {data, error} = await PW.sb.rpc("pedido_web_editar", {p_id: PW.sel.id, p_items: d.items, p_descuento: d.desc, p_envio: d.envio,
+                                                             p_iva: d.iva, p_nombre: d.nombre, p_nota: d.nota});
+  if (error || !data || !data.ok) { $("#pwDetAviso").textContent = "⚠ " + (error ? pwError(error) : (data && data.error) || "no se guardó"); return; }
+  PW.sucio = false; pwReemplaza(data.pedido); toast("Pedido " + data.pedido.folio + " guardado");
+}
+async function pwEstado(e) {
+  if (!e || !PW.sel) return;
+  if (PW.sucio) { $("#pwDetAviso").textContent = "⚠ Guarda los cambios antes de cambiar el estado."; return; }
+  const {data, error} = await PW.sb.rpc("pedido_web_estado", {p_id: PW.sel.id, p_estado: e});
+  if (error || !data || !data.ok) { toast("No se cambió el estado: " + (error ? pwError(error) : (data && data.error) || "error"), true); return; }
+  pwReemplaza(data.pedido); toast("Pedido " + data.pedido.folio + ": " + PW_EST[e]);
+  pwCargar();   // conteos de las pestañas
+}
+function pwReemplaza(p) {
+  const k = PW.lista.findIndex(x => x.id === p.id); if (k >= 0) PW.lista[k] = p;
+  PW.sel = p; PW.doc = pwDoc(p); pwPintar();
+}
+function pwPdf() {
+  const p = PW.sel, d = PW.doc; if (!p || p.sitio === "handyman") return;
+  czPdf({items: d.items.map(i => ({sku: i.sku, nombre: i.nombre, precio: i.precio, n: i.n})), iva: d.iva, desc: d.desc, envio: d.envio,
+         cliente: (d.nombre ? d.nombre + " · " : "") + pwTelVer(p), vigencia: "Sujeto a existencia al confirmar"},
+        {titulo: "PEDIDO", archivo: "Pedido", folio: p.folio, saludo: "Hola, sobre mi pedido "});
+}
+function pwArmar() {
+  pwCliente();
+  $("#pwEntrar").onclick = async () => {
+    const sb = pwCliente(); $("#pwLoginError").textContent = "";
+    if (!sb) { $("#pwLoginError").textContent = "Falta la configuración del proyecto de clientes."; return; }
+    const {data, error} = await sb.auth.signInWithPassword({email: $("#pwCorreo").value.trim(), password: $("#pwClave").value});
+    if (error) { $("#pwLoginError").textContent = /invalid/i.test(error.message || "") ? "Correo o contraseña incorrectos." : error.message; return; }
+    $("#pwClave").value = ""; PW.sesion = data.session; pwCargar();
+  };
+  $("#pwClave").addEventListener("keydown", ev => { if (ev.key === "Enter") $("#pwEntrar").click(); });
+  $("#pwSalir").onclick = async () => { await PW.sb.auth.signOut(); PW.sesion = null; PW.lista = []; PW.sel = null; PW.doc = null; PW.sucio = false; pwPintar(); };
+  $("#pwTabs").addEventListener("click", ev => { const b = ev.target.closest("button[data-e]"); if (!b) return; PW.estado = b.dataset.e; pwCargar(); });
+  $("#pwBusca").addEventListener("input", () => { clearTimeout(PW.tBusca); PW.tBusca = setTimeout(() => { PW.buscar = $("#pwBusca").value.trim(); pwCargar(); }, 350); });
+  $("#pwMas").onclick = () => pwCargar(true);
+  $("#pwLista").addEventListener("click", ev => { const b = ev.target.closest(".pwFila"); if (b) pwAbrir(Number(b.dataset.id)); });
+  const det = $("#pwDet");
+  det.addEventListener("click", async ev => {
+    const t = ev.target, p = PW.sel; if (!p) return;
+    if (t.id === "pwAtras") { if (PW.sucio && !confirm("¿Descartar los cambios sin guardar?")) return; PW.sel = null; PW.doc = null; PW.sucio = false; pwPintar(); return; }
+    if (t.id === "pwContactar") { $("#pwMenuC").classList.toggle("hidden"); $("#pwMenuM").classList.add("hidden"); return; }
+    if (t.id === "pwMasAcc") { $("#pwMenuM").classList.toggle("hidden"); $("#pwMenuC").classList.add("hidden"); return; }
+    if (t.id === "pwAceptar") { pwEstado("aceptado"); return; }
+    if (t.id === "pwGuardar") { pwGuardar(); return; }
+    if (t.id === "pwPdf") { $("#pwMenuM").classList.add("hidden"); pwPdf(); return; }
+    if (t.id === "pwCopiar") {
+      $("#pwMenuM").classList.add("hidden");
+      try { await navigator.clipboard.writeText(pwEnlace(p)); toast("Enlace copiado"); } catch (e) { prompt("Copia el enlace del pedido:", pwEnlace(p)); }
+      return;
+    }
+    if (t.id === "pwEnviar") {
+      const msg = "Hola" + (PW.doc.nombre ? " " + PW.doc.nombre : "") + ", te saluda " + pwMarca(p) + ". Aquí está tu pedido #" + p.folio +
+                  " por " + pesosC(p.total) + ": " + pwEnlace(p);
+      window.open("https://wa.me/" + pwTel(p) + "?text=" + encodeURIComponent(msg), "_blank", "noopener"); return;
+    }
+    if (t.classList.contains("quita")) { const k = Number(t.closest("tr").dataset.k); PW.doc.items.splice(k, 1); pwSucio(); return; }
+    const s = t.closest(".pwSug button[data-sku]");
+    if (s) {
+      const x = (CZCAT || []).find(y => y.sku === s.dataset.sku); if (!x) return;
+      const ya = PW.doc.items.find(i => i.sku === x.sku);
+      if (ya) ya.n = Math.min(99, ya.n + 1); else PW.doc.items.push({sku: x.sku, nombre: x.name, img: "", precio: Number(x.p1 || 0), n: 1, xb: 0, nota: ""});
+      pwSucio(); setTimeout(() => { const i = $("#pwAgrega"); if (i) i.focus(); }, 0); return;
+    }
+  });
+  det.addEventListener("change", ev => {
+    const t = ev.target, d = PW.doc; if (!d) return;
+    if (t.id === "pwEstado") { pwEstado(t.value); return; }
+    if (t.classList.contains("prec") || t.classList.contains("cant")) {
+      const it = d.items[Number(t.closest("tr").dataset.k)];
+      if (t.classList.contains("prec")) it.precio = Math.max(0, Number(t.value) || 0); else it.n = Math.round(Number(t.value) || 0);
+      pwSucio(); return;
+    }
+    if (t.id === "pwDesc") { d.desc = Math.max(0, Number(t.value) || 0); pwSucio(); return; }
+    if (t.id === "pwEnvio") { d.envio = Math.max(0, Number(t.value) || 0); pwSucio(); return; }
+    if (t.id === "pwIva") { d.iva = t.value; pwSucio(); return; }
+  });
+  det.addEventListener("input", async ev => {
+    const t = ev.target, d = PW.doc; if (!d) return;
+    if (t.id === "pwNombre" || t.id === "pwNota") {
+      d[t.id === "pwNombre" ? "nombre" : "nota"] = t.value;
+      if (!PW.sucio) { PW.sucio = true; $("#pwGuardar").disabled = false; $("#pwEnviar").disabled = true; $("#pwDetAviso").textContent = "Hay cambios sin guardar."; }
+      return;
+    }
+    if (t.id === "pwAgrega") {
+      await czCatalogo();
+      const r = czBusca(t.value).slice(0, 12), sug = $("#pwSug");
+      sug.innerHTML = r.map(x => '<button type="button" data-sku="' + esc(x.sku) + '"><span><b>' + esc(x.sku) + '</b> ' + esc(x.name) + '</span><span>' + pesosC(x.p1) + '</span></button>').join("");
+      sug.classList.toggle("hidden", !r.length);
+    }
+  });
+  // mientras el panel está abierto (y sin cambios a medias) la lista se refresca cada minuto
+  PW.timer = setInterval(() => { if (OP.abierto && OP.actual === "pedidosweb" && PW.sesion && !PW.sucio && !document.hidden) pwCargar(); }, 60000);
+}
+pwArmar();
 /* ---------------- costos: margen y pedidos eBay (solo Emilio) ---------------- */
 const MG = {lista: [], det: null, sel: null, pedidos: [], arts: {}, falta: false, faltaPed: false, error: "", cargando: 0};
 const MG_ESTADO = {sin_costo: "sin costo", preliminar: "preliminar", fijo: "precios fijos", incompleto: "faltan pedidos"};
@@ -5141,6 +5476,7 @@ const OP = {abierto: false, actual: "", mods: [
   {id: "costos", t: "Costos: lotes y eBay", nodos: ["#p-costos"], ocultar: ["#p-costos > h2"], sub: () => lcResumen(), mal: () => !!LC.error, ver: () => esDueno()},
   {id: "recepcion", t: "Recepción de mercancía", nodos: ["#p-recepcion"], ocultar: ["#p-recepcion > h2"], sub: () => rcResumen(), mal: () => !!RC.error, ver: () => esDueno()},
   {id: "b1b", t: "Clientes top", nodos: ["#p-b1b"], ocultar: ["#p-b1b > h2"], sub: () => ctResumen(), mal: () => !!CT.error || ctSumas().vencido > 0, ver: () => esDueno()},
+  {id: "pedidosweb", t: "Pedidos web", nodos: ["#p-pedidosweb"], ocultar: ["#p-pedidosweb > h2"], sub: () => pwResumen(), mal: () => PW.nuevos > 0, ver: () => esDueno()},
   {id: "personas", t: "Personas y PIN", nodos: ["#secPersonas"], sub: () => "solo el dueño", ver: () => !$("#secPersonas").classList.contains("hidden")}
 ]};
 (function opMover() {
@@ -5848,11 +6184,12 @@ $("#czLista").addEventListener("input", ev => {
   const imp = $("#czImp" + inp.dataset.i); if (imp) imp.textContent = pesosC(czImporte(it));
   czTotales();
 });
-function czCuentas() {
-  const parcial = CZ.items.reduce((a, it) => a + czImporte(it), 0);
-  const base = Math.max(0, parcial - Number(CZ.desc || 0)) + Number(CZ.envio || 0);
-  if (CZ.iva === "mas") return {parcial, subtotal: base, impuesto: base * 0.16, total: base * 1.16};
-  if (CZ.iva === "inc") return {parcial, subtotal: base / 1.16, impuesto: base - base / 1.16, total: base};
+function czCuentas(d) {
+  d = d || CZ;   // el pedido web (pedidos_web_mod) pasa su propio documento
+  const parcial = d.items.reduce((a, it) => a + czImporte(it), 0);
+  const base = Math.max(0, parcial - Number(d.desc || 0)) + Number(d.envio || 0);
+  if (d.iva === "mas") return {parcial, subtotal: base, impuesto: base * 0.16, total: base * 1.16};
+  if (d.iva === "inc") return {parcial, subtotal: base / 1.16, impuesto: base - base / 1.16, total: base};
   return {parcial, subtotal: base, impuesto: 0, total: base};
 }
 function czTotales() {
@@ -5907,11 +6244,14 @@ function czLetras(n) {
   }
   return s + " PESOS " + String(cent).padStart(2, "0") + "/100 M.N.";
 }
-function czPdf() {
+/* czPdf(doc, op): la hoja de la cotización. Sin argumentos (o con el evento del botón) imprime la cotización en curso;
+   el pedido web le pasa su documento {items, iva, desc, envio, cliente, vigencia} y op {titulo, archivo, folio, saludo}. */
+function czPdf(doc, op) { return czPdfDe(doc && Array.isArray(doc.items) ? doc : CZ, op || {}); }
+function czPdfDe(CZ, op) {   // CZ local = el documento que se imprime
   if (!CZ.items.length) { alert("La cotización está vacía: agrega al menos un producto."); return; }
-  const c = czCuentas();
+  const c = czCuentas(CZ);
   const f = new Date();
-  const folio = "COT-" + f.getFullYear().toString().slice(2) + String(f.getMonth() + 1).padStart(2, "0") + String(f.getDate()).padStart(2, "0") + "-" + String(f.getHours()).padStart(2, "0") + String(f.getMinutes()).padStart(2, "0");
+  const folio = op.folio || "COT-" + f.getFullYear().toString().slice(2) + String(f.getMonth() + 1).padStart(2, "0") + String(f.getDate()).padStart(2, "0") + "-" + String(f.getHours()).padStart(2, "0") + String(f.getMinutes()).padStart(2, "0");
   const ff = f.toLocaleDateString("es-MX", {day: "numeric", month: "long", year: "numeric"});
   const foto = skuRaw => { const sku = String(skuRaw || "").replace(/(-KIT\d+A|\+BAT)$/i, "");
     const m = /^(.*)-(AA|A|B|C|D|E|F)$/i.exec(sku || "");
@@ -5935,7 +6275,7 @@ function czPdf() {
   const precioTxt = CZ.iva === "inc" ? "En pesos mexicanos; el IVA (16 %) ya está incluido y se desglosa en el total."
     : CZ.iva === "mas" ? "Unitarios en pesos mexicanos, antes de IVA. El IVA (16 %) se suma en el total."
     : "En pesos mexicanos. Cotización sin IVA.";
-  abreHoja('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cotizacion ' + folio + (CZ.cliente ? " " + esc(CZ.cliente) : "") + '</title><style>' +
+  abreHoja('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>' + (op.archivo || "Cotizacion") + ' ' + folio + (CZ.cliente ? " " + esc(CZ.cliente) : "") + '</title><style>' +
     "body{font:13.5px/1.45 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1c1917;margin:0;padding:26px 30px}" +
     ".enc{display:flex;align-items:center;gap:18px;padding-bottom:14px;border-bottom:4px solid #e8650f}" +
     ".logo{flex:none;background:#ffffff;border-radius:10px;padding:8px 14px;display:grid;place-items:center}" +
@@ -5982,7 +6322,7 @@ function czPdf() {
     '<button class="boton" onclick="print()">Imprimir / Guardar PDF</button>' +
     '<div class="enc"><span class="logo"><img src="data:image/webp;base64,UklGRroZAABXRUJQVlA4IK4ZAAAwjwCdASoIAjsBPpVAnkqlo6MhpBGc4LASiWZu4W7x1PmR5Obi7Gf538pto965/fP22/sXSH8M+MfyR+OvmV2H/ovQD80/Ov9j/YP7570P7f/0PYt5gH7Ded7+nPuL8wH7Efsz7vn9x/bH3I/0P/A+wJ/R/9T///XR9h//Heoh+53//9dr2c/7R/3/3e9tHVZfNv+K/r3tH8PfWf+y5OwA/9p/PXuR7J+ARk11vHfeYRZR6kGCbiAvsvqDfzH0kv9/zENPmZukIcOHDhw4cOHDhw4cOHDhw4cOHDhw4cOHDhw3JZuC5V11em2gP3vz1469evXr169evXr169evXr169evWliJYJh4BNK9ttjxmK/ng8L5zYYlQMCgjmwxKgXHOPjlLCezdsTfDCbaPN2xN8MJto83bE1LqEvfh9is7IoNoW2WTIGnMRCCYeOr08mx5CCe6HuBl/7R0ZWCXfj0c2SXt8TaXZLuAZeuzFrXURK/rYq5UMA2544hSrlwCgzXvRHm6DHkUL3Or13WapY+GRWFoYFvZ1ji0yFL7V49ioJrUe4KvFoQ42B67L5TiTFfRCAaU5nU9h3syRR+jcdqeVelc9j4HDgAbpPbpd3k933AbvaF/KHDMweEizg8OkTZdIH8L9wG6FdH7ddLaVkEn/iD0XDVKXbxILfkxLRnD3SLzhjqfh0g9Ec/C6kWcdflrVCNrxODqzY0jH8+5t1wNJNTr0cenHlfBo6Plu0dvLWKRyHrO8N+ujMnYlvEiwFKneVLmsnGa/ScSIkQefaSHq5IVxz4SLPZWT1I7YC02U28s/rYU8+6RecMdWHv6uUYfb+eVeIqXOkGQS+WR1g8IfxPhIvOKLzhviOMhggJuHOPjlETB4SLzBNQg+OHPgPJ7vq6/6n4yD8R1g7FA2g5GrFyplqrgNH9syj+6Q01uUY+rvURCDwkXmuF1cJFBFI5z68mnX/a6lOjA8JMWTj54VwcuFQ3zZE3So7cnPorv51eu6zCOJ5vCavSezc0nRIVWoyisVjhf+e8I96Xsvw3yZXzW0W9gx02fmDuCeiJ4jvTmcKm58ZQS2rgmwxRpA8KMfV302tOIAGEB9sRODM2gzJntBTL86HuXq8aGXoF6dIiOHDhw4cOHDhw4cOHDhw4cOHDhw2fX2CbnsSmTIr5s2bNmzZs2bNmzZs2bNmzZs2bNmzZs2bNmZwmMMdUQeBovgW4WZgwNF8C3CzMGBovgW4WZgwNF8C2foD6c5eiOz54w1TyZtRFhtLJhoHRoQweO0FykMwnxT2TFje/2W9TvWgFPqsxEPwGVz82R3IGFMsGxqbzYT0l9yrmE9efwOhKUQso+YWGKie0Ua0XiAahvZvrlkWQ8muE89V8jlT33XIOM/CLpQQuFEUVvDpyuOFexUvBYzMKWkiU3rX/mzKH5sSdSwpsX8sBbCzYCuTLfmm82E9Jfcq5hPXqzpMZQnb75JgEu5BuOhjT76bO7qZsuB9WeC3uTxy0o+SAI9rG3rTlbniadg/+wCLIygYGZM9l+AAD+7eHXZWTw1ggm2p7hwUvN/bd+xoPmvy/fwiVGEgptS9BPXRIKbUvQT10SCm1L0E9dEgptS9BPXRIKbUvQT10SCm1Jb9Upz22OH0t5gehhuZWOgHnOXo/2RW9u2LSZU4OtdXTJBfx5M4a8GvBrwa8GvBrwa8GvBrwa8GvBrwbyKz76NmJhqCwVHRDQvVXSuKyFNucieTEYPwckN8lvx6ryf1b7RFgui4nyw6zMW9oiwXRcUKd5i41tvXwkUS4UAAAAAAAF+FSJEDgWEjoU240TXFberzVMIV7f2EF6xBF1hR71tDTsIPRaZQuQU6qmPX6OBtZTtQhVDfAqsCnMXU274ufi/y5LzXV8oFGXM8iXiB+sAouE6wa3UJFEJIo8bjZvlPQ/EQ8thg9FI3Gz7RSrWxjeR0ueVMf/7Qv3G2HfbyNX0+91Pe4wuLC4gDdeVMnPGWcynDNX4xRPSWa3JqyQe1t28ycnM+MtZ5E+Xt/zwvnBEotsvATkLUtqcV+nIQ+4uDDHAvH2jMCD9xqtaa7OKVi4BXgYb1dzCW1NTSkE+wrETQXXlwrutOaj7bRH60XyZ5kZvu1v4tVh2SzxIgmH8dXbfpD3pHq2qCCOeTk7RuGDCKRsG1AQdaxkRefu0Irj7QJS53SdQjqbxkfJS2HkvYNx1t/oXPOKsvg3NstzHk5i8KeZ4BvIsodcWUhU7NbEEWHTdX4sypExBSdKyYcmZtP3E+AgEog/yGF+jfvE9uKamXfmNSI9PkBln2P0685iSs23DPv2x3PMzIBZcwJu+WXjXUrSx5+tybMM2qEtY51uldp36idxhd4Ntn7T4WU00TPuiIQa6HC4irCAy25iixW0++I+CO9vlLVJNUtcdtGpYYEm54Vo/rnYjXCCe18WWr0k2F01/2fg+lGxHTHqae6E9hjMaDueSvod2putc1rtsIE5dTXa9ECXneaK9s3jxXzzmaHVGd5b+StHGAeVE1eZ6R2nfesibki2FWJ775Bcgcpqu+KrZrOHp+mxaPVkgtN6V8jeDITfAdoCkjrnnGCl/W6tOVo42/AygOPX3J9pxcqaKeyXTQe6fhgGQuh64ZIiguXS+8OXWA4ivMT3+mIcwkhhszYAPKX3rRdxN0IYPGmG1Z0yR5zpAjAe6HJJISq7DzwcRKkgiYFl3jjOnAJMpSeMcDjYwJzZIFL/oV1yY+st/n2Qg0k0J9iWIR5Keq2hnldQjMJPCIMiUivjdQKuzi1MS7+xygGv7ibyySeYfdYmfF3LpZby89ufWoinV1R1GVE9LBybAEJotRzd9XO0cKje5LT6YwPrip8wf/bROqe502BjvwNKXtlz2g7LUhGt9VoP8XmWeSdtaFmElQAkO2t4BZp5gEQAMW7Ptf5SrMrrfhVsVUBVPgyJBsb0vG/11t+csRByOdLhOU/6KJKMSzulceRzvgApJFj6En1ChHdb1h6lhpigOs0A4M4KR8joJQ7gHbLfmeX6i6SekTK0FElpVBAUsvcC7BQqPJeHlwpG8aeDDU9i1WUx5gRBNzPzN9CCR4JOC/iVP58eaO0AmBHuTc9LsIswuVSbT8Q28aw2EETgZcBzm5o9dHHqAAqExc8eTLNs5q/FODYg5DZGjayoRG2SG2Q5+HGt3ZQmLAKqerr/vNCR7XmRFS3hDv2KJicQCayF9zzmlxZ7msAFtWW+ZrtNWsjxRy4wYt4mDLmKe6vITabeSmOOYeloaXLEUl2MN3eH5n0whhyfGyqav2EvqdGPTRsGwVS/1twvLwX5fSKOwk8BlPOmoo3NGrQGs/8y4uoqa8Apr8z9cBt1JGqt1PPkOoeP257zHFb1bfZnPl5mKsiVCYNRy9DbmyQErOXwmoguWhGkb1K2h0JGG1+uZVMmKuccx4ablAz8GQm87Rt3fKp5IaEKqrSOG4+CXUDyVWnR2eADi6p2LYGx2auOpZ/6u5M8K8VbQ4jDbfCB3Ll/6Xh6wSf7IDEMLdJTVnYbLStMCim2mPRlzCTrACFufEMhgwu6zo8YJgOntU2SDVHS/R2Jckpfwf003KGs+SeIOnMIxodN719TqfLCAa56vwwhsC3m5Fx/ZEuUNriYAbdW2nHTuMXFk97ZkfxZV0139iX0VGFlDtt/lKrhWiPe8JtKcb405vXijIPx7V+sOu+FTMTIsb14Z9Dh0esTKq4wqB+dZCD1st4IwdC1KDgGimBlHFqH9wKYlNsMgUq2oN92YVwFQ4o384ZVVtEv3ijI4Hbt3pFNgrn3HFTQqinn/FU36ZGQL9zk+BFY17gCihVr2YG2Hv+MHIKli1Fo3KKYmpe7oA10WBCF59DFizBJTO6xPjXdH3pGz6fh0QRNn9KzXNgt0MKRhIH0W34jEcK7KCmj9b9MM9DEqXOdJ+iBvTHPc8K5Cad9Yls7vEoyxIgx6miByeN+9X6iRVArpF/SxFx4hE49LefWPyEqVeigjXDQhc0yPFpRX0UDCpDjyFogHa+hniaQQiJ8S+czwz25uLoOEI7elhiHO05DmsIgRTOzqEGgmyqjcLYPOP8gaOpk6XG8MBNcpPTgUwcf8VYKQo3PMGjrfcAvjo+mP7zXxQzeTSanW9IZ1vfg2mpvk1r0PCJv5u7k9QjdnzYdLDiEUJcicwQgknh8gZghvHAyJXdKMlCNc4Im496TnIIyBTauVbB3jvF85STOnfZPWTygiMOXeNUTk92FkloipTxWTXY5x7KshSf74hnBJdVfwlxC7jpIp/ED0f3z81CrOlDN5lnz9Ev8OYR00gvY77EInHfYjoZP6MXO0sQN3vecEjrdKVUgokmevcL/5OSZGIfs7hXXCXCK516YoCfYeaQh/RAHhzcgtWtmcK1MPFujeMlkkJlh1Ze/8OAfbWBLox8JtBjEU4ZSE/RILZrTM1N+SoFe3XXBGiR7LlY2i67U1aEqzVZigQUN9W/pF2ZFixDSx9sFfRBkNXNAdbHIuq+I3bgpry6Q++/hxM3stz20zg6Uq476FBJpsHl8qxq1ksvjejgTKw8y7IDpUo5sGPOrlhSqSdp4G1ri6jQha6U9+cfi60Zxc7sBiqnHka9NvfhSenFuVy+Sae8u4iQS+oLVPnjFdF8qsDpP/TnZk2zjF/FpnAE8VYSZnMg4WtV3RD0RfQlqxbp5XtiJTCbKYCKWVxFLAqkALb3dxRq7a2kRgCrCo/QAsmUYddaQeXlP8gQTri5oEwhy8EVdiefdRRXHES4v+JINM24HPC3M3DbLSOM4Hmn6E9tB84VLAZj5Z2mz0QZY3jrh6R9Jxl9zWqvPcKlFyLnDn2mZfDA3ymlVjkH2iJe8TdyXKloSLnXyNMpQ4Po+zNqPa4pUC9XNqttourSxj7UJ+j7LE9fQPe+GTYxjyazaQbmNvc6ObQlJiYLAxD2YirsJmuwwJPNMl9T2fLPEXMhgh56NHYtfVnG+E1GeBIVEBA9WmE1ZCTL0tCC5ggsauVAXv9YSCi6SL+9+tJfSkCKzofOc3S1Ps1h3EyT4XJ4A+tSbzCoPC8syxmVa8Rwexw+p6kQbyKAYYAIVUQb2BYTdcXYPdPqc/6QOxY4Bgjc+vVtxVvcca0YBAcRee01/rBqIul+4Kcpykd1oeY5MWeCQeLO9n9RXGGXDkI33nd6NQYgiMunwG6djYShUuTsA/ls97DYZ34ryRf6j6NXOmUk/GHGt1cej+hGXwle4/1cGt5D8LECqrm08YRfYUxtnsOFwvKtOqRMxrDJwxkZ+aotDRd62M51S8WmPutV5lVFmuba7Era4KYZFC3kaA8HQ/sDKHCCW0Sy0ls4tfLI9IcBN6UfXWjuB1v0Qa2iIAViiAyJFJQiNpO4AZvi58MO31HaExOeG32dX+MAEnOAKIE6vd+sX7hBN2THPkyY0oBOzCbm5Ed0enO42EXB+3kUaoW74TrtgYJyl1U/KASxyaa7UyzYcRoIlyW+Ny/XdC4LI1yoMDcgg109wysg4BgR97oTkpgFmMBAhT3ah1j+EALkyj+LLiYS4bMUgL9o9GXTyFGXrw3lMMK+oDZMs6VSxG/giZ/Bc18Bvj546RSXbVhOFhM1/nZ16Qap1knI6r25e2W2V2otX+kKH7n8eBanwpKZWKfaUYdgMbGTDQyas4JQQxGu8w0Y1Ol8QsypvvzSD03fuGgv9PyFYemPEIaI5sz9Knzj3Nuol/J5+Br6jspOqzdSPGZU335pfjy/S50nvMFQuWgBubsEO5gK3e6QDO2sIR1Dp2glX+QfVO+uxp/ry1c2yqQDFZ5JZ6jcZGOaJl004dNBp46wcNl3YSTnuUlWjOilcid+YNr2STJHGsAxdTEKCZLOaXIfakwsKxoWPGPSCSOKhRmYldYHru3kElGqM8y5DCcdkrwRheQT6yIvZGrqoF6bTp565nNLlZ8hqe3KWy9kCUO73Vwy1xKIyKCaGVhIIzsBB5dPnY7y9IPFsICF2PgP7Yf4DA2yNcdKm8FxlP7z+vBTcyd8mOrWSvkUAWTZjlU5rxBQ6wN1xN+G7RznzxM+gMQiZ0qSVTGFFqUswLT0Z2udiRubABqKlD9lw0G5yjBV5fgms3+wnwBFCSPncLRnHd5x7h8fbQhMpFYIZQAAAAAAAABIv6LhVvrNo/CgiGyLGqqprXASbHGv9E2uqYV0U47BCUGyDR9DAAAAAAABRCvENUJPeQJ30HB4P4kaCblnvd61kyuoBmI61EbdHEgPS/2DL/LEI0YBvtTUCpQstXVSes4cLe9ZdAcLe9ZdAcLe9ZdAcLe9ZdAcLe9ZdAcLe9ZdAcLe9ZdAcLe9ZdAcLe9ZdAcLcvJaBs7AKXS2OYmw6Z7Zh1gAAAAAAAAAAAAAAAAAJxfQxx/AOmIv2B9DnBaXMbn2wvM2marj1UzuyxzN8W+jvbyqJNfNS44MaoeQwCmuI5jmht6fh12E2S0Hiaotk749KR1xk4ar2JSLxsbYY3DiiH8CpI2qlBi21lYvqu5KtsH5Dehd96GphuF75om+l777slfvgdKlyUPVRUEbrhz9J1ZtGiQdf+MP88stDvtuTydMoRL4wQMPzjv8Q12rY/9dOe1GRM8Imsf6o8hGrErYFQRuoy1vjT+mk077miMzz4awlhKuqXpEEvHLyHpgLwFjaShJcsgiWy4nYvQszC7WML+brtJHIYOy5+fnl2b2Q76TO9UV2OUoZ5smbfoH0sovzA38+7bOR8Z7MfQBcC/GD7vp0ob/zPmnNd09Eeue4LTVX1ZP3fP9Iou8scmTlFfI83TUvVhNWUX0GRhLqIIZcyPfKijXC0d7KnkUTSctGbgDS0KXno/h1+HtfIEpzfXf+dPYSpwpZqkUOGhpMsFiTf5Wa1Bp8L2L2DSAqxAAq0G7VtF0SpsJruKhmwlqJ6HXYoMe7w8FTFWxuWrhuJeuJT0XIwnlADonBn/+S2Cf1376KEw0bw4NLDGOw57stG/9aK4ExInNaXTNB+JQG+HI6JF5sjPiRVlimvPTMp/HTL0MBnR8JuzolGsLl+elm+79ZDEC23Fn8s+z0LYrwqXg93zevnnwRmlH97Qnvk0MQnlI44AAAAC/qzQJ4Q/7nuiVa3Jc1BQ3zHf9qYdGPUiNGbvnj4vFpcSZb8O3SW0Blr+gVXNSet7hF1vJoTIPmsDt5lQReT0Xnw2V2ZjOg/UatHDUhZNsCSz4sA7wJQGYCeklEM6ZxSymXOiY8tk433ZJuYZ5xNQUw6dKdVYLfJcYLZZgiew39z7ZdyjFfROuFl57n44I1NIWs1kBdn9Hi6LNu0sNmHqgMMWtz5f1c1Em+glwPZKgfOXCAO+vtlCtlGfn2W/alFmdwyxKy6EpfJ3xjInF9W7L6qKibBpfLGfFxtk92lZ89d4UYum7LXOb9Ahe9MFOvVl77iY/vu4qJbob/jCUkwXuJxK2X1EdyXtySsfe9zjeOAyXmBnlJClVw2i1dxFfVI4LIi6zleWxV+aSNHiU3ZWB3ESz5+w1jT2Za/NW86NQTvHWrfykR+/KgWXkVTBEkwdxpwkcicanA8hQsRlSJi3lDDslo3ickr7Ay2NLKgtfy2eiP0d6mTkw9RVfLjJs7gX4Bd+f/UKpZnYLt6DKFcARX9/cKQ5rBxgVaOD/hc6Tc8AvCdKlnS/U+5cxGr5VFuB9WfXXzPLJpz+WcloaEsYOf/MKIjH3kQpWC+RCw/ycjhLFjYFRZ1u7kQZKerIvNkinco5D6myFA6KjOFbOBTGWtjmq1NkXXL9Lv/58oQWNyHW2hows10QPnDiMAA2tsIITxSKM8jHMeC/8nZPbJ40ZG7OtSr1SjU25ChrC/dhLrjwLtDqrtkYHUClyvbeiqVxgdemLasFQigjeSSDPyLu4HVOU5yqs+Qd1VYSoWZrBtvSPOoiY9BeVDiiCzzHpmVC51PT2qzlj9Fsw3a3VZDWEhxMHWo26EFO1I56uukJ8iUHOdNAo7Ku7Zqg7JOUKuo4nbx7V7LFSH0bJ3iq1ZcMyQX2j1v/H2lrls+xjn0bN7c1kDwYM10Gpalw0qkcnO2+Z4sLjkePtqjzw25+iIoDBNZI0LGHzufrLuQmPHxcrU4L7wNJn1W8lsPxdG5xT1cQJnL/4rwT/AA3cwAkb1sRxbYkWddOL6ItpaZQVzJVpt6sNkZJh3UZ6SDYgtlHYAAAASjIMIqa5BhBEqeyCcB97UkSTieHHFwDKqZjw0d/rkpWDOhA4aq9zDfLQKgCKErFJRZ/XylQzxqCBtVRWNcwITmw1Ca9ucPOrYXmNaimOAuJ0roG1tKcoXBwDfiiN3QwCruDnAiq6cioD7bTjvdZkwMcT2SAgSudex91fOy+0+amOCRXN1SfW6lhwKIqET8oQ5KQwS4WucgaMQn7WYaq3eg7xG2XJ92hEguF1wxnsGHenQ3Zy0l5wAsZdsmI7uJUn5Y+kDVfvcyUCAszb2WWabq0R5VZH9HtjWcQnFI6hR3cVZ4fGJYxP9gfZ/77N8K29MO35SYnsMzMXC46gvecnmevthEXGjFUx8h7eXbk7VfeK+UVtGNb/OM2r04Gi5QP5zHD70N6EjGi8jU4joyoYE64oqqQbMgfvHF0nBN+ZKBEt6FOLAk8Rp0U2myChlZRULoNYDDQ1xXSlgaDAtmmtAE9lK7oEXmFeHOEKUb3tY2TPXwtAC79f6nL/viQYeP9oTfBJzQSJ4RuZ+QqLNZTDiVmwE087Qf5nz5EJ/KG7QVwj2TZ8fCN1ylAAAAAAA" alt="MAKMEX"></span>' +
     '<div class="emp"><b>MAKMEX · Herramienta profesional</b><div>Chihuahua · CDMX · Monterrey · makmex.com · Herramienta nueva y seminueva probada y calificada</div><div>WhatsApp Chihuahua 614 366 0847 · CDMX 56 3655 8728 · Monterrey 81 2588 7312</div></div>' +
-    '<div class="tit"><h1>COTIZACIÓN</h1><div class="no">No. ' + folio + '</div></div></div>' +
+    '<div class="tit"><h1>' + (op.titulo || "COTIZACIÓN") + '</h1><div class="no">No. ' + folio + '</div></div></div>' +
     '<div class="fila2">' +
     '<div class="cli"><b>Cliente</b><div class="nom">' + esc(CZ.cliente || "Público en general") + '</div></div>' +
     '<div class="met"><table>' +
@@ -6000,10 +6340,10 @@ function czPdf() {
     '<tr><td>Vigencia</td><td>' + esc(CZ.vigencia || CZ_VIGENCIA_BASE) + '</td></tr>' +
     '<tr><td>Forma de pago</td><td>Efectivo, transferencia o tarjeta.</td></tr>' +
     '</table></div>' +
-    '<div class="acciones"><a class="acc lleno" href="https://wa.me/526143660847?text=' + encodeURIComponent("Hola, me interesa la cotización " + folio) + '">Pedir por WhatsApp</a>' +
+    '<div class="acciones"><a class="acc lleno" href="https://wa.me/526143660847?text=' + encodeURIComponent((op.saludo || "Hola, me interesa la cotización ") + folio) + '">Pedir por WhatsApp</a>' +
     '<a class="acc" href="https://makmex.com">Ver catálogo en línea</a></div>' +
     '<div class="atte">Atentamente,<b>MAKMEX · Herramienta profesional</b></div>' +
-    '<div class="notapie"><span>Documento informativo: esta cotización no es un comprobante fiscal (CFDI).</span><span>Página 1 de 1</span></div>' +
+    '<div class="notapie"><span>Documento informativo: ' + (op.titulo ? "este documento" : "esta cotización") + ' no es un comprobante fiscal (CFDI).</span><span>Página 1 de 1</span></div>' +
     "</body></html>");
 }
 (function czInicio() {
