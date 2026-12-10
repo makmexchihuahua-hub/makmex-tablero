@@ -914,6 +914,9 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 .ctEtX .et h4{margin:6px 0 2px}
 .ctEtX .docs{margin-top:4px}
 #p-b1b .docBtn,#cajon .docBtn{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:1px 8px;font-size:12px;color:var(--ink-2);background:var(--surface)}
+#p-b1b .ctChip.ok,#cajon .ctChip.ok{border-color:var(--ok);color:var(--ok)}
+#cajon tr.ctDesc td{color:var(--ink-3)}
+#cajon .ctT .docBtn{white-space:nowrap}
 /* productos: orden por columna y sparkline de precio */
 .ctTh{background:none;border:0;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
 .ctSpk{width:64px;height:18px;vertical-align:middle;margin-left:6px}
@@ -1083,7 +1086,7 @@ span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 
       <button id="btnTema" title="Cambiar tema" aria-label="Cambiar tema">◐</button>
       <button id="quien" class="quien hidden" title="Quién está usando el tablero"></button>
       <button id="btnSalir">Salir</button>
-      <button id="btnOpc" class="opBtn" type="button" title="Críticos para kits, Sin venta, Liquidación, Compras sin venta, Bitácora, Personas y PIN" aria-haspopup="dialog" aria-controls="opPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="tx">Opciones</span><span class="cnt hidden" id="cntOpc"></span></button>
+      <button id="btnOpc" class="opBtn" type="button" title="Módulos fuera del tablero principal" aria-haspopup="dialog" aria-controls="opPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="tx">Opciones</span><span class="cnt hidden" id="cntOpc"></span></button>
     </div>
   </div>
   <div class="tiendas" id="tiendas"></div>
@@ -1371,6 +1374,7 @@ span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 
           <option value="comprado">Comprados</option>
           <option value="cotizado">Cotizados</option>
           <option value="solicitado">Solo solicitados</option>
+          <option value="sugerido">Con precio por decidir</option>
         </select>
       </div>
       <div id="ctProd"></div>
@@ -2855,13 +2859,13 @@ function przPintar() {
   const ni = PRZ.lista.filter(x => x.tipo === "idea" && przVivo(x)).length;
   $("#przNp").textContent = np ? "· " + np : ""; $("#przNi").textContent = ni ? "· " + ni : "";
   $("#przAviso").textContent = PRZ.error ? "⚠ " + PRZ.error :
-    (przRezagados() ? "⚠ " + przRezagados() + " sin movimiento desde hace " + PRZ_REZAGO_DIAS + "+ días: que no se queden en el pasado." : "");
+    (przRezagados() ? "⚠ " + przRezagados() + " sin movimiento desde hace " + PRZ_REZAGO_DIAS + " días o más." : "");
   let v = PRZ.lista.filter(x => x.tipo === PRZ.tab);
   if (PRZ.filtro === "vivos") v = v.filter(przVivo);
   else if (PRZ.filtro === "hechos") v = v.filter(x => x.estado === "hecho");
   v = v.slice().sort((a, b) => (przEsRez(b) - przEsRez(a)) || (przVivo(b) - przVivo(a)) || (a.prioridad - b.prioridad) || String(b.actualizado).localeCompare(String(a.actualizado)));
   $("#przLista").innerHTML = v.map(przPinta1).join("") ||
-    '<div class="przAviso">' + (PRZ.filtro === "hechos" ? "todavía no hay hechas aquí" : "nada pendiente por aquí 🎉") + '</div>';
+    '<div class="przAviso">' + (PRZ.filtro === "hechos" ? "todavía no hay hechas aquí" : "nada pendiente por aquí") + '</div>';
   if (typeof opPintarMenu === "function") opPintarMenu();
 }
 async function przAccion(llamada, msj) {           // llamada: () => rpc("pr_…", {…}) con el nombre LITERAL (el verificador de ecosistema lo lee)
@@ -2876,7 +2880,7 @@ function przArmar() {
   $("#przfCerrar").onclick = () => $("#przForm").classList.remove("abierto");
   $("#przfGuardar").onclick = async () => {
     const t = $("#przfTit").value.trim();
-    if (t.length < 3) { $("#przfAviso").textContent = "ponle título"; return; }
+    if (t.length < 3) { $("#przfAviso").textContent = "el título necesita 3 caracteres o más"; return; }
     try {
       const r = await rpc("pr_agregar", {p_tipo: $("#przfTipo").value, p_titulo: t, p_detalle: $("#przfDet").value.trim(),
                                          p_origen: $("#przfOri").value.trim(), p_prioridad: parseInt($("#przfPri").value, 10)});
@@ -2903,7 +2907,7 @@ function przArmar() {
     }
     if (ev.target.classList.contains("encurso")) {
       PRZ.abiertos[id] = 1;
-      przAccion(() => rpc("pr_estado", {p_id: id, p_estado: x.estado === "en_curso" ? "pendiente" : "en_curso"}), "no se pudo cambiar"); return;
+      przAccion(() => rpc("pr_estado", {p_id: id, p_estado: x.estado === "en_curso" ? "pendiente" : "en_curso"}), "no se pudo cambiar «en curso»"); return;
     }
     if (ev.target.closest(".przCom")) return;          // escribir en la caja no cierra la fila
     PRZ.abiertos[id] = PRZ.abiertos[id] ? 0 : 1; przPintar();
@@ -3681,6 +3685,7 @@ const CT = {cid: 0, cliente: null, clientes: [], fac: [], pagos: [], apl: [], ac
             conc: [], fuentesDe: {}, comprasDe: {}, parNorm: {}, parCod: {}, provDe: {}, cargas: [], paq: {},
             params: {}, falta24: false, fotos: {}, costoCache: {}, costoFiltro: null, spoFechas: null,
             perVentas: "12m", cubetaFiltro: null, ordenOc: {col: "fecha", asc: false},
+            lectDe: {}, falta27: false, lectFicha: [], lectPid: null,
             cred: {dias: 45, base: "entrega", finMes: false}};
 try { const t = localStorage.getItem("ctTab"); if (["resumen", "cartera", "ocs", "prod"].includes(t)) CT.tab = t; } catch (e) {}
 /* botón · pestaña · panel · caja donde vive el contenido (esqueleto y error) */
@@ -3788,7 +3793,7 @@ async function ctCargar(cid) {
     if (!cl) throw new Error("la base está vacía: corre clientes/cte_subir.py para cargar al cliente");
     CT.cid = cl.cliente_id; CT.cliente = cl; CT.cred = ctCredito(cl);
     const f = "&cliente_id=eq." + CT.cid;
-    const [fac, pagos, apl, acu, ren, ocs, prod, cods, cot, conc, fue, paqs, com, par, prov, cargas, aju, params] = await Promise.all([
+    const [fac, pagos, apl, acu, ren, ocs, prod, cods, cot, conc, fue, paqs, com, par, prov, cargas, aju, params, lect] = await Promise.all([
       q("cte_factura", "select=uuid,folio,emisor_rfc,emisor,fecha,subtotal,total,oc,estado_cobro,fecha_pago" + f + "&order=uuid"),
       q("cte_pago", "select=clave_rastreo,fecha,monto,ordenante,referencia,ocs" + f + "&order=clave_rastreo"),
       q("cte_pago_factura", "select=fecha_pago,folio,oc,monto,uuid" + f + "&order=uuid,folio,monto"),
@@ -3809,7 +3814,8 @@ async function ctCargar(cid) {
       q("cte_carga", "select=origen,cliente_id,ts,renglones&order=origen,cliente_id").catch(() => null),
       // ajustes manuales (25_cte_ajuste.sql): si el SQL no está corrido quedan en [] y nada cambia
       q("cte_ajuste", "select=oc,codigo,estado,fecha,motivo" + f + "&order=oc,codigo").catch(() => []),
-      q("precio_parametro", "select=clave,valor").catch(() => null)]);   // dólar e importacion_* (12_precio_mercado.sql)
+      q("precio_parametro", "select=clave,valor").catch(() => null),     // dólar e importacion_* (12_precio_mercado.sql)
+      q("cte_precio_lectura", CT_LECT_SEL).catch(() => null)]);         // precio de proveedor sugerido (27): null = sin el 27
     const acuDe = {}, acuOc = {}, codProd = {}, codsDe = {}, cotProd = {};
     for (const a of acu) acuDe[a.folio] = a;
     // Los acuses del cliente son ACUMULATIVOS: cada uno vuelve a listar los renglones con su estado
@@ -3856,6 +3862,7 @@ async function ctCargar(cid) {
                        fuentesDe, comprasDe, parNorm, parCod, provDe, cargas: cargas || [], paq, params: prm,
                        falta24: [fue, paqs, com, par, prov, cargas].some(x => x === null),
                        fotos: {}, costoCache: {}, spoFechas: null, error: "", listo: 1});
+    ctLectIndice(lect);
   } catch (e) {
     const m = e.message || "";
     CT.error = /PGRST205|42P01|does not exist/.test(m) ? "falta correr 23_sobre_pedido.sql en Supabase"
@@ -4130,6 +4137,7 @@ const ctKpi = (valor, dato, ir, mal, title, attr) =>   // attr: tarjeta INTERNA 
 function ctPintarResumen(nPend) {     // nPend: OC con pendiente, ya contado en ctPintar
   const s = ctSumas();
   const conc = ctConcentracion(), cc = CT.falta24 || !CT.prod.length ? null : ctCostoConocido();
+  const nSug = CT.prod.filter(ctLectPend).length;   // productos con precio de proveedor por decidir (27)
   const meses = {};
   for (const f of ctVivas()) { const ym = ctD(f.fecha).slice(0, 7); if (!ym) continue; (meses[ym] = meses[ym] || {n: 0, t: 0}); meses[ym].n++; meses[ym].t += ctN(f.total); }
   const ymAsc = ctMesesRango(), ymDesc = ymAsc.filter(m => meses[m]).reverse();
@@ -4153,6 +4161,8 @@ function ctPintarResumen(nPend) {     // nPend: OC con pendiente, ya contado en 
         ctKpi(cc ? cc.con + ' de ' + cc.tot : '—', 'productos con costo conocido', '', false,
           cc ? 'productos con compra real cruzada o fuente con precio; pica para verlos en Productos' : CT_SIN24,
           'data-costofiltro') +
+        (CT.falta27 ? "" : ctKpi(String(nSug), nSug === 1 ? 'precio de proveedor por decidir' : 'precios de proveedor por decidir', '', false,
+          'productos con al menos una lectura válida del robot sin aprobar ni descartar; pica para verlos en Productos', 'data-sugfiltro')) +
       '</div>' +
       '<div class="ctSec">Antigüedad de la cartera</div>' + ctEdadHtml(ctCubetas()) +
       '<div class="ctSec">Ventas facturadas por mes</div>' + ctPerHtml() +
@@ -4168,7 +4178,7 @@ function ctPintarResumen(nPend) {     // nPend: OC con pendiente, ya contado en 
         '</tbody></table></div>' : '<div class="przAviso">Sin transferencias registradas.</div>') +
     '</div></div>' +
     '<p class="ctNota ctInt">' + esc(CT.cliente ? CT.cliente.nombre + (CT.cliente.rfc ? " · " + CT.cliente.rfc : "") : "") +
-      ' · ' + CT.fac.length + ' facturas, ' + CT.ocs.length + ' órdenes y ' + CT.prod.length + ' productos cargados. Solo lectura: la carga la hace clientes/cte_subir.py.</p>';
+      ' · ' + CT.fac.length + ' facturas, ' + CT.ocs.length + ' órdenes y ' + CT.prod.length + ' productos cargados. Solo lectura salvo la decisión sobre precios sugeridos; la carga la hace clientes/cte_subir.py.</p>';
 }
 
 /* ---- pestaña 2: cartera ---- */
@@ -4456,6 +4466,68 @@ function ctMxn(unit, c) {             // precio de una compra en MXN con el TC d
 }
 const ctEnvioTx = (env, p) => env ? " + envío estimado " + pesosC(env.v) + " (paquete " + env.paq + ")"
   : CT.paq[p.producto_id] ? " · sin parámetro de importación para su paquete" : " · sin envío estimado (sin tamaño de paquete)";
+/* ---- precio de proveedor sugerido (27_precio_proveedor.sql): el robot sugiere, Emilio decide en la ficha ---- */
+const CT_LECT_SEL = "select=marca,parte_norm,proveedor,ts,precio,moneda,url,titulo,plazo,parte_vista,valida,motivo,aprobada,decidido";
+const ctParteNorm = p => String(p.parte_norm || p.parte || "").toUpperCase().replace(/[\s\/.\-]/g, "");   // = normalizar_parte de b1b_comun.py
+const ctLectK = (marca, pn) => String(marca || "").trim().toUpperCase() + "\u0000" + pn;   // el robot guarda la marca en mayúsculas
+function ctLectIndice(ls) {           // null = el 27 no está corrido
+  // shortcut: trae TODAS las lecturas (la tabla no tiene cliente_id); si llegan a miles, filtrar por ts reciente
+  CT.falta27 = ls === null; CT.lectDe = {};
+  for (const l of ls || []) { const k = ctLectK(l.marca, l.parte_norm); (CT.lectDe[k] = CT.lectDe[k] || []).push(l); }
+}
+function ctLecturas(p) {              // la más nueva de cada proveedor, más cualquier aprobada aunque sea vieja
+  const ls = (CT.lectDe[ctLectK(p.marca, ctParteNorm(p))] || []).slice().sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+  const vistos = new Set();
+  return ls.filter(l => { const nuevo = !vistos.has(l.proveedor); vistos.add(l.proveedor); return nuevo || l.aprobada === 1; });
+}
+const ctLectOk = l => l.valida === 1 && ctN(l.precio) > 0;   // lo mismo que exige cte_precio_decidir para aprobar
+const ctLectAprobada = p => ctLecturas(p).find(l => l.aprobada === 1 && ctLectOk(l));
+const ctLectPend = p => !ctLectAprobada(p) && ctLecturas(p).some(l => ctLectOk(l) && l.aprobada === 0);
+const ctLectMxn = l => l.moneda === "MXN" ? ctN(l.precio) : l.moneda === "USD" && ctN(CT.params.dolar) > 0 ? ctN(l.precio) * ctN(CT.params.dolar) : null;
+const ctUrlOk = u => /^https?:\/\//i.test(String(u || ""));   // la URL viene de una página ajena: solo http(s) se vuelve liga
+function ctLectHtml(p) {              // las lecturas del robot con su evidencia y la decisión de Emilio
+  CT.lectFicha = []; CT.lectPid = p.producto_id;
+  if (CT.falta27) return '<div class="vacio">falta correr 27_precio_proveedor.sql</div>';
+  const ls = ctLecturas(p);
+  if (!ls.length) return '<div class="vacio">El robot todavía no lee precios de esta parte (robot/monitor_proveedor.py).</div>';
+  CT.lectFicha = ls;                  // los botones apuntan a su lectura por índice
+  const orden = l => l.aprobada === 1 ? 0 : l.aprobada === 0 ? 1 : 2;
+  const buenas = ls.filter(ctLectOk).sort((a, b) => orden(a) - orden(b) || ctN(a.precio) - ctN(b.precio)), malas = ls.filter(l => !ctLectOk(l));
+  const liga = l => ctUrlOk(l.url) ? '<a class="docBtn" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer" title="Abrir el anuncio en el sitio del proveedor">Abrir ↗</a>' : "—";
+  const btn = (l, v, tx) => '<button type="button" class="docBtn" data-lect="' + ls.indexOf(l) + '" data-dec="' + v + '">' + tx + '</button>';
+  const tabla = buenas.length ?
+    '<div class="ctRueda"><table class="ctT tj"><thead><tr><th>Proveedor</th><th class="num">Precio</th><th>Plazo</th><th>Leído</th><th>Anuncio</th><th>Decisión</th></tr></thead><tbody>' +
+    buenas.map(l => { const mx = ctLectMxn(l);
+      return '<tr' + (l.aprobada === -1 ? ' class="ctDesc"' : "") + '><td data-t="Proveedor">' + esc(l.proveedor) + '<small>' + esc(l.titulo) +
+        (l.parte_vista ? " · parte " + esc(l.parte_vista) : "") + '</small></td>' +
+        '<td data-t="Precio" class="num">' + (l.moneda === "USD" ? "US$" + ctN(l.precio).toFixed(2) + (mx != null ? '<small title="US$ × dólar de precio_parametro (el de hoy, no el de una compra)">≈ ' + pesosC(mx) + '</small>' : "") : pesosC(l.precio)) + '</td>' +
+        '<td data-t="Plazo">' + esc(l.plazo || "—") + '</td><td data-t="Leído">' + thF(ctD(l.ts)) + '</td><td data-t="Anuncio">' + liga(l) + '</td><td data-t="Decisión">' +
+        (l.aprobada === 1 ? '<span class="ctChip ok">aprobada</span> ' + btn(l, 0, "Quitar")
+         : l.aprobada === -1 ? '<span class="ctChip">descartada</span> ' + btn(l, 0, "Reconsiderar")
+         : btn(l, 1, "Aprobar") + " " + btn(l, -1, "Descartar")) + '</td></tr>'; }).join("") +
+    '</tbody></table></div>' : '<div class="vacio">Ninguna lectura pasó el filtro de identificación.</div>';
+  return tabla + (malas.length ? '<details class="ctDet"><summary>' + malas.length + (malas.length === 1 ? " lectura que el filtro tiró" : " lecturas que el filtro tiró") + '</summary>' +
+    '<div class="ctRueda"><table class="ctT"><thead><tr><th>Proveedor</th><th>Motivo</th><th>Leído</th><th>Anuncio</th></tr></thead><tbody>' +
+    malas.map(l => '<tr><td>' + esc(l.proveedor) + '<small>' + esc(l.titulo) + '</small></td><td>' + esc(l.motivo || (l.precio == null ? "sin precio" : "—")) +
+      '</td><td>' + thF(ctD(l.ts)) + '</td><td>' + liga(l) + '</td></tr>').join("") + '</tbody></table></div></details>' : "");
+}
+async function ctPrecioDecidir(b) {   // la ÚNICA escritura del panel: la base valida que sea Emilio y que la lectura sea aprobable
+  const l = CT.lectFicha[Number(b.dataset.lect)], v = Number(b.dataset.dec), pid = CT.lectPid;
+  if (!l || ![-1, 0, 1].includes(v)) return;
+  for (const x of $("#cajonCuerpo").querySelectorAll("[data-dec]")) x.disabled = true;
+  try {
+    await rpc("cte_precio_decidir", {p_marca: l.marca, p_parte_norm: l.parte_norm, p_proveedor: l.proveedor,
+                                     p_ts: l.ts, p_aprobada: v, p_nota: ""});
+    toast(v === 1 ? "Precio de " + l.proveedor + " aprobado" : v === -1 ? "Lectura descartada" : "Vuelve a sugerida");
+  } catch (e) {
+    toast(e.message === "sesion" ? "La sesión caducó; vuelve a entrar" : "No se guardó: " + e.message, true);
+  }
+  // se relee de la base en vez de imitar la regla de «una sola aprobada»: se pinta lo que de verdad quedó
+  try { ctLectIndice(await q("cte_precio_lectura", CT_LECT_SEL)); } catch (e) {}
+  CT.costoCache = {};
+  if (CT.lectPid === pid && $("#cajon").classList.contains("abierto")) ctFichaProd(pid);   // solo si la ficha sigue a la vista
+  if (CT.tab === "prod") ctPintarProd(); else if (CT.tab === "resumen") ctPintarResumen(CT.ocs.filter(o => ctOcEstado(o).falta).length);
+}
 function ctCostoVig(p) {              // costo vigente en MXN: la compra real más nueva o, si no hay, la fuente marcada «est.»
   const ya = CT.costoCache[p.producto_id];
   if (ya !== undefined) return ya;
@@ -4467,6 +4539,13 @@ function ctCostoVig(p) {              // costo vigente en MXN: la compra real m�
       tx: "compra real " + (xs[i][2].orden || xs[i][2].compra_id) + " del " + thF(xs[i][2].fecha) +
           (xs[i][2].moneda === "USD" ? " (US$" + xs[i][1].precio_unitario + " × TC " + xs[i][2].tipo_cambio + " de ese día)" : " (MXN)") +
           ctEnvioTx(env, p)};
+  }
+  if (!r) {                           // sin compra utilizable: el precio de proveedor que Emilio APROBÓ (27), marcado est.
+    const l = ctLectAprobada(p), unit = l ? ctLectMxn(l) : null;
+    if (unit != null)
+      r = {v: unit + (env ? env.v : 0), unit, env, est: true, lectura: l,
+        tx: "ESTIMADO con el precio aprobado de " + l.proveedor + " leído el " + thF(ctD(l.ts)) +
+            (l.moneda === "USD" ? " (US$" + l.precio + " × dólar " + CT.params.dolar + ")" : " (MXN)") + ctEnvioTx(env, p)};
   }
   if (!r) {                           // sin compra utilizable: la fuente, solo MXN o USD con el parámetro «dolar», marcada est.
     const fu = (CT.fuentesDe[p.producto_id] || []).find(x => ctN(x.ultimo_precio) > 0 &&
@@ -4666,13 +4745,15 @@ async function ctFichaProd(pid) {     // la ficha de decisión compra/venta del 
     '<p class="ctLinea ctInt"' + (c ? ' title="' + esc(c.tx) + '"' : "") + '>' + esc(ctDecisionTx(p)) + '</p>' +
     (serie ? '<div class="ctSec">Serie de precios (MXN)</div>' + serie : "") +
     ctCascadaHtml(p) +
+    '<div class="ctSec ctInt">Precio de proveedor sugerido</div><div class="ctInt">' + ctLectHtml(p) + '</div>' +
     '<div class="ctSec">Proveedores de confianza' + (fus.length ? " (" + fus.length + ")" : "") + '</div>' + provs +
     '<div class="ctSec">Historial de compras' + (compras.length ? " (" + compras.length + ")" : "") + '</div>' + hist;
 }
 
 function ctProdFiltrados() {
   const b = CT.busca.trim().toLowerCase(), o = CT.ordenProd;
-  const dec = CT.prod.filter(p => (!CT.estadoProd || p.estado === CT.estadoProd) && (!b || ctProdTexto(p).includes(b)) &&
+  const dec = CT.prod.filter(p => (!CT.estadoProd || (CT.estadoProd === "sugerido" ? ctLectPend(p) : p.estado === CT.estadoProd)) &&
+                                  (!b || ctProdTexto(p).includes(b)) &&
                                   (!CT.costoFiltro || ctCostoVig(p)))
     .map(p => [ctProdVal(p, o.col), p]);                 // la llave de orden se calcula una sola vez por producto
   dec.sort((a, c) => {
@@ -4784,6 +4865,8 @@ function ctPintar() {
     if (b) { ev.preventDefault(); ctSaltar(CT.resBusca[Number(b.dataset.i)]); }
   });
   $("#cajonCuerpo").addEventListener("click", ev => {    // cadena documental: del cajón al otro documento
+    const dec = ev.target.closest("[data-dec]");
+    if (dec) { ctPrecioDecidir(dec); return; }            // aprobar, descartar o reconsiderar un precio sugerido
     const d = ev.target.closest("[data-fnav],[data-pnav]");
     if (!d) return;
     if (typeof cerrarCajon === "function") cerrarCajon();
@@ -4802,6 +4885,7 @@ function ctPintar() {
           exoc = t.closest("[data-excoc]"), fila = t.closest("#ctProd tbody tr[data-pid]");
     if (t.id === "ctMas") { CT.tope += 100; ctPintarProd(); return; }
     if (t.closest("[data-costofiltro]")) { CT.costoFiltro = 1; CT.tope = 100; ctIr("prod"); return; }   // KPI → Productos filtrado
+    if (t.closest("[data-sugfiltro]")) { CT.estadoProd = "sugerido"; $("#ctEstadoProd").value = "sugerido"; CT.tope = 100; ctIr("prod"); return; }
     if (t.closest("[data-quitacosto]")) { CT.costoFiltro = null; CT.tope = 100; ctPintarProd(); return; }
     if (t.id === "ctReint") { ctCargar(CT.cid); return; }
     if (per) { CT.perVentas = per.dataset.per;                             // periodo de la gráfica: solo se repinta el resumen
