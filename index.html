@@ -3675,7 +3675,7 @@ async function rcFichaGuardar(fi) {
 /* SOLO INTERNO (regla §9 de la skill de diseño): el emisor y su RFC (DCV/NERETS), cte_cliente.notas, el precio al
    cliente final y cualquier margen llevan la clase .ctInt en el DOM; la vista EXTERNA del portal (futura) los omite. */
 const CT = {cid: 0, cliente: null, clientes: [], fac: [], pagos: [], apl: [], acu: [], ren: [], ocs: [], prod: [], cods: [],
-            acuDe: {}, acuOc: {}, codProd: {}, codsDe: {}, tab: "resumen", busca: "", estadoProd: "", filtroOc: "pend",
+            acuDe: {}, acuOc: {}, ajDe: {}, codProd: {}, codsDe: {}, tab: "resumen", busca: "", estadoProd: "", filtroOc: "pend",
             tope: 100, error: "", cargando: 0, listo: 0, resBusca: [], selBusca: -1,
             cotProd: {}, ordenProd: {col: "ultima_actividad", asc: false},
             conc: [], fuentesDe: {}, comprasDe: {}, parNorm: {}, parCod: {}, provDe: {}, cargas: [], paq: {},
@@ -3788,7 +3788,7 @@ async function ctCargar(cid) {
     if (!cl) throw new Error("la base está vacía: corre clientes/cte_subir.py para cargar al cliente");
     CT.cid = cl.cliente_id; CT.cliente = cl; CT.cred = ctCredito(cl);
     const f = "&cliente_id=eq." + CT.cid;
-    const [fac, pagos, apl, acu, ren, ocs, prod, cods, cot, conc, fue, paqs, com, par, prov, cargas, params] = await Promise.all([
+    const [fac, pagos, apl, acu, ren, ocs, prod, cods, cot, conc, fue, paqs, com, par, prov, cargas, aju, params] = await Promise.all([
       q("cte_factura", "select=uuid,folio,emisor_rfc,emisor,fecha,subtotal,total,oc,estado_cobro,fecha_pago" + f + "&order=uuid"),
       q("cte_pago", "select=clave_rastreo,fecha,monto,ordenante,referencia,ocs" + f + "&order=clave_rastreo"),
       q("cte_pago_factura", "select=fecha_pago,folio,oc,monto,uuid" + f + "&order=uuid,folio,monto"),
@@ -3807,6 +3807,8 @@ async function ctCargar(cid) {
       q("cte_compra_partida", "select=compra_id,marca,parte,parte_norm,codigo,cantidad,precio_unitario&order=compra_id").catch(() => null),
       q("cte_proveedor", "select=proveedor,tipo,url,confiable,notas&order=proveedor").catch(() => null),
       q("cte_carga", "select=origen,cliente_id,ts,renglones&order=origen,cliente_id").catch(() => null),
+      // ajustes manuales (25_cte_ajuste.sql): si el SQL no está corrido quedan en [] y nada cambia
+      q("cte_ajuste", "select=oc,codigo,estado,fecha,motivo" + f + "&order=oc,codigo").catch(() => []),
       q("precio_parametro", "select=clave,valor").catch(() => null)]);   // dólar e importacion_* (12_precio_mercado.sql)
     const acuDe = {}, acuOc = {}, codProd = {}, codsDe = {}, cotProd = {};
     for (const a of acu) acuDe[a.folio] = a;
@@ -3819,7 +3821,23 @@ async function ctCargar(cid) {
     const ultClv = {};                                 // (OC, código) → el acuse más reciente que lo menciona
     for (const r of ren) { const k = r.oc + "\u0000" + r.codigo, c = ctAcuClv(r.folio);
       if (!ultClv[k] || c > ultClv[k]) ultClv[k] = c; }
-    const renUlt = ren.filter(r => ctAcuClv(r.folio) === ultClv[r.oc + "\u0000" + r.codigo]);   // el estado VIGENTE
+    const renAcu = ren.filter(r => ctAcuClv(r.folio) === ultClv[r.oc + "\u0000" + r.codigo]);   // el estado según los ACUSES
+    // Ajustes manuales (cte_ajuste): lo que la realidad tiene y ningún documento dice —un renglón
+    // que el cliente canceló, o uno entregado sin que el acuse llegara al archivo. Ganan sobre el
+    // acuse más reciente SIN tocarlo: CT.ren sigue entero y el cajón lo enseña acuse por acuse.
+    const ajDe = {};                                   // (OC, código) → el ajuste de Emilio
+    for (const a of aju || []) ajDe[a.oc + "\u0000" + a.codigo] = a;
+    const renUlt = [];                                 // el estado VIGENTE: acuses + ajustes
+    for (const r of renAcu) { const a = ajDe[r.oc + "\u0000" + r.codigo];
+      if (!a) renUlt.push(r);                                     // sin ajuste: manda el acuse
+      else if (a.estado === "entregado") renUlt.push(Object.assign({}, r, {estado: "entregado", ajuste: a}));
+      // "cancelado" no entra: ya no se debe, así que no cuenta ni como entregado ni como pendiente
+    }
+    for (const k in ajDe) { const a = ajDe[k];         // ajustes de renglones que NINGÚN acuse menciona
+      if (a.estado === "entregado" && !renAcu.some(r => r.oc + "\u0000" + r.codigo === k))
+        renUlt.push({folio: "", oc: a.oc, codigo: a.codigo, estado: "entregado",
+                     cantidad: null, importe: null, ajuste: a});
+    }
     for (const c of cods) { codProd[c.codigo] = c.producto_id; (codsDe[c.producto_id] = codsDe[c.producto_id] || []).push(c.codigo); }
     for (const c of cot) { const pid = codProd[c.codigo];                // historial de precio para el sparkline
       if (pid && c.precio != null) (cotProd[pid] = cotProd[pid] || []).push([ctD(c.fecha), ctN(c.precio)]); }
@@ -3834,7 +3852,7 @@ async function ctCargar(cid) {
     for (const p of prov || []) provDe[p.proveedor] = p;
     for (const x of paqs || []) paq[x.producto_id] = x.paquete || "";
     for (const x of params || []) prm[x.clave] = x.valor;
-    Object.assign(CT, {fac, pagos, apl, acu, ren, renUlt, ocs, prod, cods, acuDe, acuOc, codProd, codsDe, cotProd, conc,
+    Object.assign(CT, {fac, pagos, apl, acu, ren, renUlt, ajDe, ocs, prod, cods, acuDe, acuOc, codProd, codsDe, cotProd, conc,
                        fuentesDe, comprasDe, parNorm, parCod, provDe, cargas: cargas || [], paq, params: prm,
                        falta24: [fue, paqs, com, par, prov, cargas].some(x => x === null),
                        fotos: {}, costoCache: {}, spoFechas: null, error: "", listo: 1});
@@ -3912,7 +3930,7 @@ function ctCiclos() {                 // order-to-cash por OC pagada: días de l
 }
 function ctFill() {                   // renglones entregados entre renglones con acuse (snapshot, sin tendencia)
   const term = new Set(CT.ocs.filter(o => ctOcEstado(o).cerrada).map(o => o.numero));   // sustituida/cancelada no cuenta
-  const rs = CT.renUlt.filter(r => !term.has(r.oc));   // el estado vigente, no los acuses viejos
+  const rs = CT.renUlt.filter(r => !term.has(r.oc));   // el estado vigente (acuse más reciente + ajustes)
   const ent = rs.filter(r => r.estado === "entregado").length, tot = rs.length;
   return {ent, tot, pct: tot ? ent / tot * 100 : null};
 }
@@ -4016,6 +4034,10 @@ function ctExcepciones(s) {           // cola priorizada: severidad, luego días
       exc.push({sev: 2, m: ctN(o.total), d: e.atrasoDias, oc: o.numero, a: "Abrir OC",
         t: "OC " + o.numero + " atrasada " + e.atrasoDias + " d · " + pesos(o.total),
         c: e.pend.length ? e.pend.length + (e.pend.length === 1 ? " renglón pendiente de entrega" : " renglones pendientes de entrega") : "sin acuse de entrega"});
+    } else if (e.sinFacturar) {
+      exc.push({sev: 2, m: ctN(o.total), d: 0, oc: o.numero, a: "Abrir OC",
+        t: "OC " + o.numero + " entregada SIN FACTURAR · " + pesos(o.total),
+        c: "entregada por ajuste manual y sin una sola factura"});
     } else if (e.sinEntrega) {
       nSin++;
       exc.push({sev: 2, m: ctN(o.total), d: 0, oc: o.numero, a: "Abrir OC",
@@ -4200,15 +4222,20 @@ function ctPintarCartera() {
 function ctOcEstado(o) {
   const facs = ctVivas().filter(f => f.oc === o.numero);
   const rens = CT.ren.filter(r => r.oc === o.numero);          // todos: el cajón los lista acuse por acuse
-  const vig = CT.renUlt.filter(r => r.oc === o.numero);        // el estado de hoy: último acuse de cada código
+  const vig = CT.renUlt.filter(r => r.oc === o.numero);        // el estado de hoy: último acuse de cada código + ajustes
   const ent = vig.filter(r => r.estado === "entregado"), pend = vig.filter(r => r.estado === "pendiente");
   const pagada = facs.length > 0 && facs.every(f => f.estado_cobro === "pagada");
   const cerrada = /^(sustituida|cancelada)/.test(o.estado || "");      // el cliente la reemitió o canceló: nada que perseguir
   // pagada sin renglones pendientes ⇒ entregada aunque el acuse no esté en el archivo (crédito corre desde la entrega)
   const entregada = (ent.length > 0 || pagada) && !pend.length;
+  const ajs = Object.keys(CT.ajDe).filter(k => k.split("\u0000")[0] === o.numero).map(k => CT.ajDe[k]);
   return {facs, rens, ent, pend, pagada, cerrada, entregada, estado: o.estado || "", fact: facs.length > 0,
+          ajs,                                     // los ajustes manuales de esta OC: el cajón dice su motivo
           sinAcuse: !ent.length && pagada,
           sinEntrega: !cerrada && !ent.length && !pagada,
+          // entregada y sin una sola factura: el dinero está en la calle. Solo pasa con un ajuste
+          // «entregado» de una OC que nunca se facturó (P03673), y la cola lo tiene que decir.
+          sinFacturar: !cerrada && entregada && !facs.length,
           atrasoDias: !entregada && !cerrada && o.fecha_entrega_esperada && ctD(o.fecha_entrega_esperada) < hoyStr()
             ? ctDifDias(hoyStr(), o.fecha_entrega_esperada) : 0,
           falta: !cerrada && !(pagada && !pend.length) && (!facs.length || !ent.length || !!pend.length)};
@@ -4223,15 +4250,18 @@ function ctSigPaso(e) {            // la acción que destrabaría la OC; siempre
 /* ---- línea de etapas de la OC (skill §3): OC recibida → Facturada → Entregada → Pagada; sin etapas sin dato ---- */
 function ctEtapasDe(o, e) {
   const fFac = e.facs.map(f => ctD(f.fecha)).filter(Boolean).sort()[0] || "";
-  const folios = [...new Set(e.ent.map(r => r.folio))];
-  const fEnt = folios.map(fo => ctD((CT.acuDe[fo] || {}).fecha)).filter(Boolean).sort().slice(-1)[0] || "";
+  const folios = [...new Set(e.ent.map(r => r.folio).filter(Boolean))];
+  // la fecha de entrega sale del acuse; si el renglón lo entrega un ajuste manual, de su fecha
+  const fEnt = folios.map(fo => ctD((CT.acuDe[fo] || {}).fecha))
+    .concat(e.ent.filter(r => r.ajuste).map(r => ctD(r.ajuste.fecha)))
+    .filter(Boolean).sort().slice(-1)[0] || "";
   const fPago = e.facs.map(f => ctD(f.fecha_pago || "")).filter(Boolean).sort().slice(-1)[0] || "";
   const et = [
     {t: "OC recibida", f: ctD(o.fecha), hecha: !!o.fecha},
     {t: "Facturada", f: fFac, hecha: e.fact},
     {t: "Entregada", f: fEnt, hecha: e.entregada, tarde: e.atrasoDias,
      nota: e.pend.length ? e.pend.length + (e.pend.length === 1 ? " renglón pendiente" : " renglones pendientes")
-       : (e.sinAcuse ? "sin acuse" : "")},
+       : (e.ajs.length ? "con ajuste manual" : e.sinAcuse ? "sin acuse" : "")},
     {t: "Pagada", f: fPago, hecha: e.pagada,
      nota: !e.pagada && e.facs.some(f => f.estado_cobro === "pagada") ? "pago parcial" : ""}];
   const act = et.findIndex(x => !x.hecha);
@@ -4310,7 +4340,7 @@ function ctPintarOcs() {
       pesosC(gs.cerr.reduce((a, x) => a + ctN(x[0].total), 0)) + '</summary>' + ctTablaOc(gs.cerr, null) + '</details>';
   $("#ctOcs").innerHTML = (atr.length + rie.length + cur.length || (CT.filtroOc === "todas" && gs.cerr.length)) ? html :
     '<div class="przAviso">' + (!CT.ocs.length ? "Este cliente no tiene órdenes de compra cargadas."
-      : "Ninguna orden tiene algo pendiente 🎉 Cambia el filtro a «todas» para ver el histórico.") + '</div>';
+      : "Ninguna orden tiene algo pendiente. Cambia el filtro a «Todas» para ver el histórico.") + '</div>';
 }
 function ctTitulo(codigo) {           // título del producto por el código del cliente ([B1Bnnnnn])
   const p = CT.prod.find(x => x.producto_id === CT.codProd[codigo]);
@@ -4346,6 +4376,12 @@ async function ctPartidas(num) {
       porAcuse[fo].map(r => '<tr' + (r.estado === "pendiente" ? ' class="mal"' : "") + '><td>' + esc(r.codigo || "—") + '</td><td>' +
         esc(r.estado || "—") + '</td><td class="num">' + ctN(r.cantidad) + '</td></tr>').join("") + '</tbody></table></div>').join("")
     : (e.pagada ? '<div class="vacio">Sin acuse en el archivo; el pago prueba la entrega.</div>' : '<div class="vacio">Sin acuses de entrega.</div>');
+  // los ajustes van APARTE de los acuses y dicen su motivo: se ve que es anotación de MAKMEX
+  const ajustes = e.ajs.length ?
+    '<div class="clave">ajuste manual de MAKMEX · no es documento del cliente</div>' +
+    '<div class="ctRueda"><table class="ctT"><thead><tr><th>Código</th><th>Ajuste</th><th>Fecha</th><th>Motivo</th></tr></thead><tbody>' +
+    e.ajs.map(a => '<tr><td>' + esc(a.codigo || "—") + '</td><td>' + esc(a.estado || "—") + '</td><td>' +
+      thF(a.fecha) + '</td><td>' + esc(a.motivo || "") + '</td></tr>').join("") + '</tbody></table></div>' : "";
   const folios = e.facs.map(f => f.folio).filter(Boolean);
   const aps = CT.apl.filter(a => a.oc === o.numero || folios.includes(a.folio));
   const pagos = aps.length ?
@@ -4356,7 +4392,7 @@ async function ctPartidas(num) {
           esc(p.clave_rastreo) + '</button>' : "—") + '</td><td class="num">' + pesosC(a.monto) + '</td></tr>'; }).join("") +
     '</tbody></table></div>' : '<div class="vacio">Sin pagos aplicados.</div>';
   const docs = ['<div class="clave">' + (o.fecha_entrega_esperada ? 'entrega esperada ' + thF(o.fecha_entrega_esperada) + ' · ' : "") +
-    pesosC(o.total) + '</div>' + partidas, facturas, acuses, pagos];
+    pesosC(o.total) + '</div>' + partidas, facturas, acuses + ajustes, pagos];
   $("#cajonCuerpo").innerHTML = (e.cerrada ? '<p class="ctNota">El cliente la dejó como «' + esc(e.estado) + '»: nada que perseguir aquí.</p>' : "") +
     ctEtapasExt(ctEtapasDe(o, e), docs);
 }
@@ -4448,7 +4484,7 @@ function ctPorqueSinCosto(p) {        // el porqué del «—», con la causa de
   if (CT.falta24) return CT_SIN24;
   if (ctCompraDe(p).length) return "hay compras pero sin precio o tipo de cambio utilizables";
   if ((CT.fuentesDe[p.producto_id] || []).some(x => ctN(x.ultimo_precio) > 0))
-    return "hay fuente pero sin forma de pasarla a MXN (falta el parámetro «dolar»)";
+    return "hay fuente pero sin forma de pasarla a MXN: falta el parámetro «dolar»";
   return "sin compra ni fuente con precio";
 }
 function ctMargen(p) {                // margen % solo con precio de venta REAL; un costo estimado lo marca «est.»
