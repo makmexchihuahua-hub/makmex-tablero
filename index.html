@@ -20,7 +20,7 @@
 <style>
 :root{
   --bg:#141210; --surface:#1E1B18; --surface-2:#282420; --line:#363028; --line-2:#4A433A;
-  --ink:#F4F1EC; --ink-2:#C8C1B7; --ink-3:#A39C93;
+  --ink:#F4F1EC; --ink-2:#C8C1B7; --ink-3:#8F877C;
   --accent:#FF7A22; --accent-soft:#3B2416; --accent-ink:#1A0D05;
   --ok:#4CC27B; --ok-soft:#173A26; --warn:#F0A23A; --warn-soft:#3B2A12; --bad:#FF6B6B; --bad-soft:#3E1C1C;
   --display:"Barlow Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;
@@ -30,16 +30,16 @@
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
     --bg:#F3F1EC; --surface:#FFFFFF; --surface-2:#F0EDE7; --line:#E4DFD6; --line-2:#CFC8BD;
-    --ink:#1D1A16; --ink-2:#55504A; --ink-3:#6C675F;
-    --accent:#B04700; --accent-soft:#FFF1E7; --accent-ink:#FFFFFF;
-    --ok:#197641; --ok-soft:#E3F5EA; --warn:#9E5500; --warn-soft:#FBEAD3; --bad:#C32F2B; --bad-soft:#FBE4E3;
+    --ink:#1D1A16; --ink-2:#55504A; --ink-3:#8A847B;
+    --accent:#F26200; --accent-soft:#FFF1E7; --accent-ink:#FFFFFF;
+    --ok:#1E8F4E; --ok-soft:#E3F5EA; --warn:#A85A00; --warn-soft:#FBEAD3; --bad:#C9302C; --bad-soft:#FBE4E3;
   }
 }
 :root[data-theme="light"]{
   --bg:#F3F1EC; --surface:#FFFFFF; --surface-2:#F0EDE7; --line:#E4DFD6; --line-2:#CFC8BD;
-  --ink:#1D1A16; --ink-2:#55504A; --ink-3:#6C675F;
-  --accent:#B04700; --accent-soft:#FFF1E7; --accent-ink:#FFFFFF;
-  --ok:#197641; --ok-soft:#E3F5EA; --warn:#9E5500; --warn-soft:#FBEAD3; --bad:#C32F2B; --bad-soft:#FBE4E3;
+  --ink:#1D1A16; --ink-2:#55504A; --ink-3:#8A847B;
+  --accent:#F26200; --accent-soft:#FFF1E7; --accent-ink:#FFFFFF;
+  --ok:#1E8F4E; --ok-soft:#E3F5EA; --warn:#A85A00; --warn-soft:#FBEAD3; --bad:#C9302C; --bad-soft:#FBE4E3;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
@@ -134,7 +134,7 @@ main{max-width:1240px;margin:0 auto;padding:14px var(--gutter) 0}
 #reglaOrden .rdef{border:0;background:transparent;color:var(--ink-3);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline;padding:0 2px}
 .pdfbtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:16px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font:600 13px var(--body);cursor:pointer}
 .pdfbtn svg{width:15px;height:15px}
-.pdfbtn:hover{background:var(--accent);color:var(--accent-ink)}
+.pdfbtn:hover{background:var(--accent);color:#fff}
 
 .destinos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .destinos button{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 8px;text-align:left}
@@ -228,7 +228,7 @@ nav button .cnt{position:absolute;top:8px;right:calc(50% - 24px);background:var(
 #pinVer{margin-top:12px;color:var(--ink-3);font-size:13px;text-decoration:underline}
 .toast{position:fixed;left:50%;bottom:calc(var(--nav) + 14px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:13.5px;z-index:40;max-width:min(92vw,520px);box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;transition:opacity .2s}
 .toast.on{opacity:1}
-.toast.mal{background:var(--bad);color:var(--surface)}
+.toast.mal{background:var(--bad);color:#fff}
 @media (min-width:1000px){.toast{bottom:18px}}
 
 .resumen{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
@@ -326,11 +326,11 @@ details.sec summary small{font-family:var(--body);font-weight:400;font-size:12.5
 
 /* ---- ventas en rojo + historial con calendario ---- */
 .fila.roja{box-shadow:inset 3px 0 0 #e03131;background:rgba(224,49,49,.10)}
-.fila.roja .m{color:var(--bad)}
-.etq.rojo{background:var(--bad);color:var(--surface)}
+.fila.roja .m{color:#e03131}
+.etq.rojo{background:#e03131;color:#fff}
 .barra.rango{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 2px}
 .rgChip{font:inherit;font-size:.85rem;padding:6px 12px;border-radius:999px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;cursor:pointer}
-.rgChip.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.rgChip.sel{background:#e8650f;border-color:#e8650f;color:#ffffff;font-weight:700}
 .barra.rango input[type=date]{font:inherit;font-size:.85rem;width:auto;flex:0 0 auto;padding:5px 8px;border-radius:9px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;color-scheme:inherit}
 .rgSep{font-size:.8rem;opacity:.7}
 
@@ -350,18 +350,18 @@ details.sec summary small{font-family:var(--body);font-weight:400;font-size:12.5
 #invAviso.raro{color:var(--warn)}
 .invbtn{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:9px;border:1.5px solid var(--accent);color:var(--accent);font-weight:600;background:transparent;cursor:pointer}
 .invbtn.lleno{background:var(--accent);color:var(--accent-ink)}
-.invbtn.rojo{border-color:var(--bad);color:var(--bad)}
+.invbtn.rojo{border-color:#e03131;color:#e03131}
 .invsel{font:inherit;height:42px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);color:inherit;padding:0 10px;max-width:100%}
 .invhist{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px}
 .invhist .hfila{display:flex;flex-wrap:wrap;gap:4px 12px;padding:9px 12px;border-top:1px solid var(--line);font-size:13.5px;align-items:baseline}
 .invhist .hfila:first-child{border-top:0}
 .invhist .hfila b{font-family:var(--display)}
-.invhist .mal{color:var(--bad);font-weight:600}.invhist .ok{color:var(--ok)}
+.invhist .mal{color:#e03131;font-weight:600}.invhist .ok{color:var(--ok)}
 .invdif{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 14px}
 .invdif th{text-align:left;color:var(--ink-3);font-weight:600;padding:4px 8px;border-bottom:1.5px solid var(--line);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 .invdif td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .invdif .num{font-variant-numeric:tabular-nums;text-align:center}
-.invdif .mal{color:var(--bad);font-weight:700}.invdif .bien{color:var(--ok);font-weight:700}
+.invdif .mal{color:#e03131;font-weight:700}.invdif .bien{color:var(--ok);font-weight:700}
 .invnube{font-size:12.5px;color:var(--ink-3);margin:0 2px 8px;min-height:18px}.invnube.ok{color:var(--ok)}.invnube.mal{color:var(--warn)}
 
 /* existencias negativas: el texto rojo se abre */
@@ -554,7 +554,7 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 /* panel de opciones (derecha) */
 .opBtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 11px 4px 9px !important;color:var(--ink) !important;font-weight:600}
 .opBtn svg{width:16px;height:16px}
-.opBtn .cnt{background:var(--bad);color:var(--surface);font-size:10.5px;font-weight:700;border-radius:999px;padding:0 5px;min-width:16px;text-align:center}
+.opBtn .cnt{background:var(--bad);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:0 5px;min-width:16px;text-align:center}
 @media (max-width:460px){.opBtn .tx{display:none}.opBtn{padding:4px 8px !important}}
 #opVelo{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:17;opacity:0;transition:opacity .18s}
 #opVelo.abierto{opacity:1}
@@ -590,9 +590,9 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 .actFila:last-child{border-bottom:0}
 .actFila .ce{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .actFila .cn{color:var(--ink-2)}
-.actFila .cn b.mal{color:var(--bad)}
+.actFila .cn b.mal{color:#e03131}
 .actFila .cu{color:var(--ink-3);font-size:12px;margin-left:auto}
-.actProp .ce{color:var(--ink-2);font-weight:400}   /* atenuada sin opacidad: el gris pasa AA */
+.actProp{opacity:.75}
 
 /* precio ideal */
 .piTabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
@@ -700,16 +700,16 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 .przTabs .espacio{flex:1}
 .przFila{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--surface)}
 .przFila.hecho{opacity:.55}
-.przFila.rezago{border-color:var(--warn)}
+.przFila.rezago{border-color:#d97706}
 .przPalo{width:21px;height:21px;min-width:21px;margin-top:2px;accent-color:var(--ok,#16a34a);cursor:pointer}
 .przTx{flex:1;min-width:0}
 .przTit{font-weight:600;cursor:pointer}
 .przFila.hecho .przTit{text-decoration:line-through}
 .przMeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:11.5px;color:var(--ink-3)}
 .przMeta .chip{border:1px solid var(--line);border-radius:999px;padding:1px 8px}
-.przMeta .p1{color:var(--bad);border-color:var(--bad);font-weight:700}
-.przMeta .p3{border-style:dashed}   /* prioridad baja: borde punteado, no opacidad (contraste AA) */
-.przMeta .rez{color:var(--warn);border-color:var(--warn);font-weight:700}
+.przMeta .p1{color:#b91c1c;border-color:#b91c1c;font-weight:700}
+.przMeta .p3{opacity:.75}
+.przMeta .rez{color:#d97706;border-color:#d97706;font-weight:700}
 .przDet{display:none;margin-top:8px;font-size:13px;color:var(--ink-2);white-space:pre-wrap}
 .przFila.abierto .przDet{display:block}
 .przCom{display:none;margin-top:8px}
@@ -741,12 +741,12 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 .ofDesc{font-size:12.5px;color:var(--ink-2);margin:2px 0 6px;min-height:30px}
 .ofMeta{display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-3);margin-bottom:6px}
 .ofMeta .chip{border:1px solid var(--line);border-radius:999px;padding:1px 8px}
-.ofMeta .muerto{color:var(--bad);border-color:var(--bad);font-weight:700}
-.ofMeta .pub{color:color-mix(in srgb,#2563eb 70%,var(--ink));border-color:color-mix(in srgb,#2563eb 70%,var(--ink));font-weight:700}
+.ofMeta .muerto{color:#b91c1c;border-color:#b91c1c;font-weight:700}
+.ofMeta .pub{color:#1d4ed8;border-color:#1d4ed8;font-weight:700}
 .ofPrecios{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .ofTachado{text-decoration:line-through;color:var(--ink-3)}
-.ofPrecios .num{font-size:20px;font-weight:700;color:var(--bad)}
-.ofPct{font-weight:700;color:var(--bad)}
+.ofPrecios .num{font-size:20px;font-weight:700;color:#b91c1c}
+.ofPct{font-weight:700;color:#b91c1c}
 .ofEdit{display:flex;gap:6px;align-items:center;margin:6px 0;font-size:12.5px;color:var(--ink-3)}
 .ofEdit input{width:90px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--bg);color:var(--ink)}
 .ofAcc{display:flex;gap:6px;margin-top:6px}
@@ -754,17 +754,17 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 .ofTop{display:flex;gap:10px;align-items:flex-start}
 .ofTop .mini{width:62px;height:62px;min-width:62px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#fff}
 .ofTop span.mini{display:inline-block}
-.ofMeta .bajo{color:var(--bad);border-color:var(--bad);font-weight:700}
-.ofMeta .util{color:var(--ok);border-color:var(--ok);font-weight:600}
-.ofMeta .util.neg{color:var(--bad);border-color:var(--bad)}
-.ofMeta .hdref{color:color-mix(in srgb,#2563eb 70%,var(--ink));border-color:color-mix(in srgb,#2563eb 70%,var(--ink))}
+.ofMeta .bajo{color:#b91c1c;border-color:#b91c1c;font-weight:700}
+.ofMeta .util{color:#15803d;border-color:#15803d;font-weight:600}
+.ofMeta .util.neg{color:#b91c1c;border-color:#b91c1c}
+.ofMeta .hdref{color:#1d4ed8;border-color:#1d4ed8}
 .ofGraB{border:none;background:none;color:var(--ink-3);font-size:12.5px;padding:4px 0;cursor:pointer;text-decoration:underline dotted}
 .ofGra{border-top:1px dashed var(--line);margin-top:6px;padding-top:6px;display:grid;gap:4px}
 .ofGra .fila{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink-2);flex-wrap:wrap}
 .ofGra .fila b{min-width:108px;font-family:var(--display)}
 .ofGra .fila input{width:58px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--bg);color:var(--ink)}
 .ofGra .fila .res{font-weight:700}
-.ofGra .fila .res.bajo{color:var(--bad)}
+.ofGra .fila .res.bajo{color:#b91c1c}
 
 /* costos: lotes y eBay */
 #p-costos{display:none}
@@ -897,7 +897,7 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 .ctEt i.nada{background:none;border-style:dashed}
 #ctOcs tr.ctOc{cursor:pointer}
 #ctOcs tr.ctOc:hover td{background:var(--surface-2)}
-#ctOcs td .mal:not(i){color:var(--bad);font-weight:600}   /* :not(i): el «!» de la etapa atrasada va claro sobre rojo */
+#ctOcs td .mal{color:var(--bad);font-weight:600}
 /* versión extendida del cajón: documentos ligados bajo cada etapa */
 .ctEtX{margin:2px 0 8px}
 .ctEtX .et>i{position:absolute;left:-8px;top:0;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--surface);border:2px solid var(--line-2);color:var(--surface);font-style:normal;font-size:9px;line-height:1;box-sizing:border-box}
@@ -1002,25 +1002,11 @@ span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 
   .ctT.tj tfoot td{border-top:1px solid var(--line-2);position:static}
 }
 
-/* ---- Clientes top · Abasto (abasto_mod) ---- */
-#ctAbasto td .mal{color:var(--bad);font-weight:600}
-#ctAbasto td .falta{color:var(--warn)}
-/* un grupo = una tabla: anchos fijos para que las columnas queden alineadas entre grupos */
-#ctAbasto .ctT{table-layout:fixed}
-#ctAbasto .ctT th:nth-child(1){width:15%}
-#ctAbasto .ctT th:nth-child(2){width:31%}
-#ctAbasto .ctT th:nth-child(3){width:7%}
-#ctAbasto .ctT th:nth-child(5){width:14%}
-#ctAbasto .ctT td{overflow-wrap:break-word}
-/* en tarjetas (≤ 640 px) cada celda es UN bloque a la derecha de su etiqueta, no varias piezas sueltas */
-@media (max-width:640px){#ctAbasto .ctT.tj td>span{text-align:right;min-width:0}
-  #ctAbasto .docBtn{min-height:36px;min-width:44px}}   /* objetivo táctil ≥ 36 px (skill del portal §7) */
-
 /* pedidos web (estilo QuickSell) */
 #p-pedidosweb{display:none}
 .pwTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .pwTop h3{margin:0;font-size:17px}
-.pwNuevo{background:var(--bad);color:var(--surface);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.pwNuevo{background:var(--bad);color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
 .pwTop .esp{flex:1}
 .pwTop input{flex:0 1 340px;width:auto;border:1px solid var(--line);border-radius:999px;padding:7px 12px;min-width:200px;background:var(--surface);color:var(--ink)}
 .pwTabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:10px;overflow-x:auto}
@@ -1033,7 +1019,7 @@ span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 
 .pwFila b{font-size:14px}.pwFila .tot{font-weight:700;text-align:right}
 .pwFila small{color:var(--ink-3);font-size:12px}
 .pwEt{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
-.pwEt.nuevo{background:var(--ok);color:var(--surface)}
+.pwEt.nuevo{background:var(--ok);color:#fff}
 .pwEt.inconfirmado{background:var(--warn-soft);color:var(--warn)}.pwEt.confirmado,.pwEt.aceptado{background:var(--ok-soft);color:var(--ok)}
 .pwEt.terminado{background:var(--surface-2);color:var(--ink-2)}.pwEt.rechazado{background:var(--bad-soft);color:var(--bad)}
 .pwMas{border:1px dashed var(--line);border-radius:10px;padding:8px;color:var(--ink-2)}
@@ -1049,11 +1035,12 @@ span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 
 .pwMeta{color:var(--ink-3);font-size:12.5px;margin:6px 0 10px}
 .pwCli{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface-2);border-radius:10px;padding:9px 11px}
 .pwCli input{flex:1;min-width:160px}
-.pwTel{background:var(--ok);color:var(--surface);border-radius:999px;padding:4px 11px;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+.pwTel{background:var(--ok);color:#fff;border-radius:999px;padding:4px 11px;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
 .pwAcc{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;position:relative}
 .pwMenu{position:absolute;top:100%;z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;min-width:190px;padding:4px}
 .pwMenu a,.pwMenu button{text-align:left;padding:8px 10px;border-radius:7px;color:var(--ink);text-decoration:none;font-size:13.5px}
 .pwMenu a:hover,.pwMenu button:hover{background:var(--surface-2)}
+.pwMenu small{display:block;font-size:11.5px;color:var(--ink-2);margin-top:1px}
 .pwArt{width:100%;border-collapse:collapse;margin-top:6px}
 .pwArt th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);text-align:left;border-bottom:1px solid var(--line);padding:6px 4px}
 .pwArt td{border-bottom:1px solid var(--line);padding:7px 4px;vertical-align:middle}
@@ -1436,7 +1423,6 @@ span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 
       <button type="button" role="tab" id="ctTabC" aria-controls="ctPanC">Cartera <span id="ctNc"></span></button>
       <button type="button" role="tab" id="ctTabO" aria-controls="ctPanO">Órdenes <span id="ctNo"></span></button>
       <button type="button" role="tab" id="ctTabP" aria-controls="ctPanP">Productos <span id="ctNp"></span></button>
-      <button type="button" role="tab" id="ctTabA" aria-controls="ctPanA">Abasto <span id="ctNa"></span></button>
     </div>
     <div class="przAviso" id="ctAviso" role="status"></div>
     <div id="ctPanR" role="tabpanel" aria-labelledby="ctTabR" tabindex="0"></div>
@@ -1450,7 +1436,6 @@ span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 
       </div>
       <div id="ctOcs"></div>
     </div>
-    <div id="ctPanA" role="tabpanel" aria-labelledby="ctTabA" tabindex="0" class="hidden"><div id="ctAbasto"></div></div>
     <div id="ctPanP" role="tabpanel" aria-labelledby="ctTabP" tabindex="0" class="hidden">
       <div class="ctBarra">
         <input id="ctBusca" placeholder="Buscar por marca, parte, título o código del cliente" aria-label="Buscar en el catálogo del cliente">
@@ -1968,17 +1953,17 @@ function pdfReparto() {
   const f = new Date(), ff = f.toLocaleDateString("es-MX", {day: "numeric", month: "short"}) + " " + f.toLocaleTimeString("es-MX", {hour: "2-digit", minute: "2-digit"});
   const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>' + esc(destino.replace("Envío a", "Envio")) + " · " + ff.replace(/[\/:]/g, ".") + ' · MAKMEX</title><style>' +
     "body{font:14px/1.4 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1c1917;margin:24px}" +
-    "h1{font-size:22px;margin:0}h1 small{font-weight:400;font-size:13px;color:#666;display:block;margin-top:2px}" +
+    "h1{font-size:22px;margin:0}h1 small{font-weight:400;font-size:13px;color:#777;display:block;margin-top:2px}" +
     ".enc{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2.5px solid #1c1917;padding-bottom:10px;margin-bottom:4px}" +
     ".logo{font-weight:800;font-size:17px;letter-spacing:1px;border:2.5px solid #e8650f;color:#e8650f;padding:3px 9px;border-radius:6px;white-space:nowrap}" +
     "table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #ddd;padding:5px 7px;vertical-align:middle}" +
     "tr.grupo td{background:#f2efe9;font-weight:700;font-size:13px;padding:7px;border-bottom:1.5px solid #bbb}" +
-    ".n{color:#666;width:26px;text-align:right}.f{width:48px}.f img{width:44px;height:44px;object-fit:contain;display:block}" +
+    ".n{color:#999;width:26px;text-align:right}.f{width:48px}.f img{width:44px;height:44px;object-fit:contain;display:block}" +
     ".k{font-weight:700}.d{font-size:12.5px;color:#555}.pz{text-align:center;font-weight:700;width:46px}" +
     ".chk{display:block;width:20px;height:20px;border:2px solid #444;border-radius:4px;margin:0 auto}td:last-child{width:40px}" +
     ".num{font-variant-numeric:tabular-nums}" +
     ".pie{display:flex;gap:40px;margin-top:34px}.pie div{flex:1;border-top:1.5px solid #444;padding-top:5px;font-size:13px;color:#555}" +
-    ".boton{position:fixed;right:16px;top:12px;background:#B04D0B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}" +
+    ".boton{position:fixed;right:16px;top:12px;background:#e8650f;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}" +
     "@media print{.boton{display:none}body{margin:0}}" +
     "tr{break-inside:avoid}" +
     '</style></head><body>' +
@@ -2549,9 +2534,9 @@ function vtSumar(c, delta, esEscaneo) {
   let tipo = "bien", txt;
   if (!e) {
     const mod = vtModelo(c), primo = Object.keys(VT.esp).find(x => vtModelo(x) === mod && x !== c);
-    tipo = "mal"; txt = "✗ " + c + " no viene en " + (VT.tras.length > 1 ? "estos traspasos" : "este traspaso") + (primo ? ". SICAR manda " + primo + ": ¿calificación distinta?" : "") + (ahora > 1 ? " (llevas " + ahora + ")" : "");
-  } else if (ahora > e.n) { tipo = "ojo"; txt = "⚠ " + c + ": ya estaba completo; llevas " + ahora + " y SICAR dice " + e.n; }
-  else txt = "✓ " + c + ": " + ahora + " de " + e.n + (ahora === e.n ? ", completo" : "");
+    tipo = "mal"; txt = "✗ " + c + " no viene en " + (VT.tras.length > 1 ? "estos traspasos" : "este traspaso") + (primo ? " — SICAR manda " + primo + ": ¿calificación distinta?" : "") + (ahora > 1 ? " (llevas " + ahora + ")" : "");
+  } else if (ahora > e.n) { tipo = "ojo"; txt = "⚠ " + c + ": ya estaba completo — llevas " + ahora + " y SICAR dice " + e.n; }
+  else txt = "✓ " + c + ": " + ahora + " de " + e.n + (ahora === e.n ? " — completo" : "");
   VT.ult = {c, tipo, txt: delta > 0 ? txt : "Quitaste una pieza de " + c + " (" + ahora + ")"};
   vtGuarda();
   if (esEscaneo) invBip(tipo === "bien");
@@ -2653,14 +2638,14 @@ function vtPdf(v) {
     ".enc{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2.5px solid #1c1917;padding-bottom:10px;margin-bottom:10px}" +
     ".logo{font-weight:800;font-size:17px;letter-spacing:1px;border:2.5px solid #e8650f;color:#e8650f;padding:3px 9px;border-radius:6px;white-space:nowrap}" +
     ".res{border-radius:8px;padding:10px 12px;font-size:15px;margin:8px 0 6px}.res.ok{background:#e3f5ea;color:#1e6b3c}.res.mal{background:#fbe4e3;color:#9b1c1c}" +
-    ".kv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px}.kv div{border:1px solid #ddd;border-radius:6px;padding:6px 8px}.kv b{display:block;font-size:18px}.kv span{font-size:11px;color:#666}" +
+    ".kv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px}.kv div{border:1px solid #ddd;border-radius:6px;padding:6px 8px}.kv b{display:block;font-size:18px}.kv span{font-size:11px;color:#777}" +
     "h2{font-size:15px;margin:16px 0 4px}table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #ddd;padding:5px 7px;vertical-align:middle}" +
-    "thead td{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:#666;font-weight:700}" +
-    ".n{color:#666;width:22px;text-align:right}.f{width:44px}.f img{width:40px;height:40px;object-fit:contain;display:block}" +
-    ".k{font-weight:700}.d{font-size:12px;color:#555}.fo{font-size:11px;color:#666}.pr{font-size:11.5px;color:#a85a00;font-weight:600}" +
+    "thead td{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:#777;font-weight:700}" +
+    ".n{color:#999;width:22px;text-align:right}.f{width:44px}.f img{width:40px;height:40px;object-fit:contain;display:block}" +
+    ".k{font-weight:700}.d{font-size:12px;color:#555}.fo{font-size:11px;color:#777}.pr{font-size:11.5px;color:#a85a00;font-weight:600}" +
     ".c{text-align:center;width:64px}.b{font-weight:700}.mal{color:#c9302c;font-weight:700}.mas{color:#a85a00;font-weight:700}.num{font-variant-numeric:tabular-nums}" +
     ".pie{display:flex;gap:30px;margin-top:34px}.pie div{flex:1;border-top:1.5px solid #444;padding-top:5px;font-size:12.5px;color:#555}" +
-    ".boton{position:fixed;right:16px;top:12px;background:color-mix(in srgb,#e8650f 76%,#000);color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}" +
+    ".boton{position:fixed;right:16px;top:12px;background:#e8650f;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}" +
     "@media print{.boton{display:none}body{margin:0}}tr{break-inside:avoid}" +
     '</style></head><body><button class="boton" onclick="print()">Imprimir / Guardar PDF</button>' +
     '<div class="enc"><h1>Verificación de traspaso · folio' + (tr.length > 1 ? "s " : " ") + esc(folios) + '<small>' +
@@ -2673,7 +2658,7 @@ function vtPdf(v) {
     (C.sobran.length ? '<h2>Sobrantes o que no venían (' + C.sobran.length + (C.sobran.length === 1 ? " clave" : " claves") + ')</h2>' + tabla(C.sobran, "sobra") : '') +
     (C.ok.length ? '<h2>Completos (' + C.ok.length + (C.ok.length === 1 ? " clave" : " claves") + ')</h2>' + tabla(C.ok, "ok") : '') +
     '<div class="pie"><div>Verificó (nombre y firma)</div><div>Encargado de tienda</div><div>Enterado: quien envió (' + esc([...new Set(tr.map(z => vtNombreSuc(z.suc_ori, z.alias_ori)))].join(", ")) + ')</div></div>' +
-    '<p style="margin-top:12px;font-size:11px;color:#666">Comparación contra el detalle del traspaso en SICAR (base central) al empezar la verificación. Recibido = etiquetas escaneadas en ' + esc(dest) + '.</p>' +
+    '<p style="margin-top:12px;font-size:11px;color:#888">Comparación contra el detalle del traspaso en SICAR (base central) al empezar la verificación. Recibido = etiquetas escaneadas en ' + esc(dest) + '.</p>' +
     "</body></html>");
 }
 vtPintarBarra();
@@ -2731,18 +2716,18 @@ function pdfTraspaso(t, det) {
     '<td class="bcol">' + barra128(d.clave) + '</td>' + prCel(d) + '<td class="pz num">' + Number(d.cantidad) + '</td><td><span class="chk"></span></td></tr>').join("");
   const f = new Date(), ff = f.toLocaleDateString("es-MX", {day: "numeric", month: "short"}) + " " + f.toLocaleTimeString("es-MX", {hour: "2-digit", minute: "2-digit"});
   abreHoja('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Traspaso ' + t.folio + " " + esc(ruta).replace(/ → /g, "-") + ' · MAKMEX</title><style>' +
-    ".pr{text-align:right;white-space:nowrap;font-weight:700;width:96px}.pr small{display:block;font-weight:400;font-size:10.5px;color:#666}" +
+    ".pr{text-align:right;white-space:nowrap;font-weight:700;width:96px}.pr small{display:block;font-weight:400;font-size:10.5px;color:#888}" +
     "body{font:14px/1.4 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1c1917;margin:24px}" +
-    "h1{font-size:22px;margin:0}h1 small{font-weight:400;font-size:13px;color:#666;display:block;margin-top:2px}" +
+    "h1{font-size:22px;margin:0}h1 small{font-weight:400;font-size:13px;color:#777;display:block;margin-top:2px}" +
     ".enc{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2.5px solid #1c1917;padding-bottom:10px;margin-bottom:4px}" +
     ".logo{font-weight:800;font-size:17px;letter-spacing:1px;border:2.5px solid #e8650f;color:#e8650f;padding:3px 9px;border-radius:6px;white-space:nowrap}" +
     "table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #ddd;padding:5px 7px;vertical-align:middle}" +
-    ".n{color:#666;width:26px;text-align:right}.f{width:48px}.f img{width:44px;height:44px;object-fit:contain;display:block}" +
+    ".n{color:#999;width:26px;text-align:right}.f{width:48px}.f img{width:44px;height:44px;object-fit:contain;display:block}" +
     ".k{font-weight:700}.d{font-size:12.5px;color:#555}.pz{text-align:center;font-weight:700;width:46px}" +
     ".chk{display:block;width:20px;height:20px;border:2px solid #444;border-radius:4px;margin:0 auto}td:last-child{width:40px}" +
     ".num{font-variant-numeric:tabular-nums}" +
     ".pie{display:flex;gap:40px;margin-top:34px}.pie div{flex:1;border-top:1.5px solid #444;padding-top:5px;font-size:13px;color:#555}" +
-    ".boton{position:fixed;right:16px;top:12px;background:#B04D0B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}" +
+    ".boton{position:fixed;right:16px;top:12px;background:#e8650f;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}" +
     "@media print{.boton{display:none}body{margin:0}}" +
     "tr{break-inside:avoid}" +
     '</style></head><body>' +
@@ -2941,7 +2926,7 @@ function przResumen() {
   const i = PRZ.lista.filter(x => x.tipo === "idea" && przVivo(x)).length;
   const r = przRezagados();
   if (!PRZ.lista.length) return PRZ.error || "proyectos pendientes e ideas, con palomita y comentarios";
-  return p + (p === 1 ? " proyecto vivo · " : " proyectos vivos · ") + i + (i === 1 ? " idea" : " ideas") + (r ? " · " + r + " sin movimiento" : "");
+  return p + " proyectos vivos · " + i + " ideas" + (r ? " · " + r + " sin movimiento" : "");
 }
 function przPinta1(x) {
   const pri = x.prioridad === 1 ? '<span class="chip p1">alta</span>' : x.prioridad === 3 ? '<span class="chip p3">baja</span>' : "";
@@ -2952,7 +2937,7 @@ function przPinta1(x) {
     '<div class="przTx"><div class="przTit">' + esc(x.titulo) + '</div>' +
     '<div class="przMeta">' + pri + (x.origen ? '<span class="chip">' + esc(x.origen) + '</span>' : "") +
       (x.responsable ? '<span class="chip">' + esc(x.responsable) + '</span>' : "") +
-      (x.estado === "en_curso" ? '<span class="chip" style="color:color-mix(in srgb,#2563eb 70%,var(--ink));border-color:color-mix(in srgb,#2563eb 70%,var(--ink))">en curso</span>' : "") +
+      (x.estado === "en_curso" ? '<span class="chip" style="color:#1d4ed8;border-color:#1d4ed8">en curso</span>' : "") +
       (x.estado === "hecho" && x.hecho_en ? '<span class="chip">hecho ' + esc(String(x.hecho_en).slice(0, 10)) + '</span>' : "") + rez +
       ((x.comentarios || []).length ? '<span class="chip">' + x.comentarios.length + ' comentario' + (x.comentarios.length > 1 ? 's' : '') + '</span>' : "") + '</div>' +
     '<div class="przDet">' + esc(x.detalle || "(sin detalle)") + '</div>' +
@@ -3794,10 +3779,10 @@ const CT = {cid: 0, cliente: null, clientes: [], fac: [], pagos: [], apl: [], ac
             perVentas: "12m", cubetaFiltro: null, ordenOc: {col: "fecha", asc: false},
             lectDe: {}, falta27: false, lectFicha: [], lectPid: null,
             cred: {dias: 45, base: "entrega", finMes: false}};
-try { const t = localStorage.getItem("ctTab"); if (["resumen", "cartera", "ocs", "prod", "abasto"].includes(t)) CT.tab = t; } catch (e) {}
+try { const t = localStorage.getItem("ctTab"); if (["resumen", "cartera", "ocs", "prod"].includes(t)) CT.tab = t; } catch (e) {}
 /* botón · pestaña · panel · caja donde vive el contenido (esqueleto y error) */
 const CT_TABS = [["#ctTabR", "resumen", "#ctPanR", "#ctPanR"], ["#ctTabC", "cartera", "#ctPanC", "#ctPanC"],
-                 ["#ctTabO", "ocs", "#ctPanO", "#ctOcs"], ["#ctTabP", "prod", "#ctPanP", "#ctProd"], ["#ctTabA", "abasto", "#ctPanA", "#ctAbasto"]];
+                 ["#ctTabO", "ocs", "#ctPanO", "#ctOcs"], ["#ctTabP", "prod", "#ctPanP", "#ctProd"]];
 const CT_MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const ctN = v => Number(v || 0);
 const ctD = s => String(s == null ? "" : s).slice(0, 10);
@@ -3978,7 +3963,6 @@ async function ctCargar(cid) {
   }
   CT.cargando = 0;
   ctPintar();
-  if (CT.listo) ctAbastoCargar();
 }
 
 /* ---- cartera: qué se debe y cuándo vence ---- */
@@ -4926,8 +4910,7 @@ function ctPintar() {
     if (CT.tab === "resumen") ctPintarResumen(nf);
     else if (CT.tab === "cartera") ctPintarCartera();
     else if (CT.tab === "ocs") ctPintarOcs();
-    else if (CT.tab === "prod") ctPintarProd();
-    else ctAbastoPintar();
+    else ctPintarProd();
   } else {
     const caja = $(CT_TABS.find(x => x[1] === CT.tab)[3]);
     caja.innerHTML = CT.error ? '<div class="przAviso">No se pudo leer la información del cliente: ' + esc(CT.error) +
@@ -5025,112 +5008,6 @@ function ctPintar() {
     if (ir) ctIr(ir.dataset.ir);                         // KPI o excepción: lleva a su vista
   });
 })();
-
-/* ---------------- Clientes top · Abasto (abasto_mod) ---------------- */
-const CT_AB = {cid: null, filas: null, falta: false, error: "", cargando: 0};
-const CT_AB_GRUPOS = [   // en orden de acción: lo que pide algo de Emilio va arriba
-  ["por_comprar", "Por comprar", "mal"], ["sin_guia", "Comprado, sin guía", "falta"],
-  ["camino", "Comprado, con guía", ""], ["existencia", "En existencia (SICAR)", ""]];
-const ctAbastoGrupo = a => a.fuente === "por_comprar" ? "por_comprar" : a.fuente === "existencia" ? "existencia" :
-                           a.guia ? "camino" : "sin_guia";
-async function ctAbastoCargar() {
-  const cid = CT.cid;
-  Object.assign(CT_AB, {cid, filas: null, falta: false, error: "", cargando: 1});
-  $("#ctNa").textContent = ""; $("#ctTabA").title = "";
-  let filas = null, falta = false, error = "";
-  try {
-    filas = await q("cte_abasto", "select=numero,codigo,n,fuente,cantidad,suc,clave_sicar,compra_id,proveedor,orden,guia,estado,nota,actualizado" +
-                    "&cliente_id=eq." + cid + "&order=numero,codigo,n");
-  } catch (e) {
-    const m = e.message || "";
-    if (/PGRST205|42P01|does not exist/.test(m)) falta = true;
-    else error = m === "sesion" ? "la sesión caducó; vuelve a entrar" : (m || "error");
-  }
-  if (CT.cid !== cid || CT_AB.cid !== cid) return;   // cambió el cliente mientras leía: manda la carga nueva
-  Object.assign(CT_AB, {filas, falta, error, cargando: 0});
-  const pc = (filas || []).filter(a => a.fuente === "por_comprar" && ctAbastoVigente(a)).length;
-  $("#ctNa").textContent = pc ? "· " + pc : "";
-  $("#ctTabA").title = pc ? pc + (pc === 1 ? " renglón" : " renglones") + " por comprar" : "";
-  if (CT.tab === "abasto") ctAbastoPintar();
-}
-function ctAbastoVigente(a) {      // ¿sigue pendiente HOY? lo dicen la OC, los acuses y los ajustes, no el cálculo
-  const o = CT.ocs.find(x => x.numero === a.numero);
-  if (!o) return false;
-  if (ctOcEstado(o).cerrada || CT.ajDe[a.numero + "\u0000" + a.codigo]) return false;   // por renglón, no .entregada (ver arriba)
-  return !CT.renUlt.some(r => r.oc === a.numero && r.codigo === a.codigo && r.estado === "entregado");
-}
-function ctAbastoFila(a, o) {
-  const e = ctOcEstado(o), tit = ctTitulo(a.codigo), cmp = (CT.comprasDe || {})[a.compra_id], pid = CT.codProd[a.codigo];
-  let det = "—";
-  if (a.fuente === "existencia") det = esc(SUCS[a.suc] || "sucursal " + a.suc) + " · clave " + esc(a.clave_sicar);
-  else if (a.fuente === "compra")
-    det = esc(a.proveedor || "proveedor sin nombre") + (a.orden ? " · orden " + esc(a.orden) : "") +
-      (cmp && cmp.fecha ? "<small>comprada el " + thF(ctD(cmp.fecha)) + "</small>" : "") +
-      (a.guia ? '<small>guía ' + esc(a.guia) + ' <button type="button" class="docBtn" data-copia="' + esc(a.guia) +
-                '" title="Copiar la guía de rastreo" aria-label="Copiar la guía ' + esc(a.guia) + '">Copiar</button></small>'
-              : '<small class="falta">sin guía todavía</small>');
-  if (a.nota) det += "<small>" + esc(a.nota) + "</small>";
-  const ent = e.atrasoDias ? '<span class="mal">atrasada ' + e.atrasoDias + " d</span>"
-            : o.fecha_entrega_esperada ? "entrega " + thF(ctD(o.fecha_entrega_esperada)) : "sin fecha de entrega";
-  const est = a.estado === "confirmado"
-    ? '<span class="ctChip ok" title="Lo confirmaste en abasto_decisiones.csv">confirmado</span>'
-    : '<span class="ctChip" title="Lo sugirió abasto_sugerir.py; falta tu confirmación en abasto_decisiones.csv">sugerido</span>';
-  const td = (t, h, cls) => '<td data-t="' + t + '"' + (cls ? ' class="' + cls + '"' : "") + "><span>" + h + "</span></td>";
-  return "<tr>" + td("OC", '<button type="button" class="docBtn" data-ocnav="' + esc(a.numero) +
-    '" title="Ver la OC con sus partidas y documentos">' + esc(a.numero) + "</button><small>" + ent + "</small>") +
-    td("Producto", (pid ? '<button type="button" class="docBtn" data-abficha="' + pid + '" title="Ver la ficha: proveedores, precios y compras" ' +
-                         'aria-label="Ver la ficha de ' + esc(a.codigo) + '">' + esc(a.codigo) + "</button>" : esc(a.codigo)) +
-                  (tit ? "<small>" + esc(tit) + "</small>" : "")) + td("Cant.", ctN(a.cantidad), "num") +
-    td("De dónde sale", det) + td("Estado", est) + "</tr>";
-}
-function ctAbastoPintar() {
-  const caja = $("#ctAbasto");
-  if (CT_AB.cid !== CT.cid || CT_AB.cargando) { caja.innerHTML = ctEsqueleto(); return; }
-  if (CT_AB.falta) { caja.innerHTML = '<div class="przAviso" role="status">Falta correr 28_cte_abasto.sql en Supabase: sin esa tabla no hay abasto que enseñar.</div>'; return; }
-  if (CT_AB.error) { caja.innerHTML = '<div class="przAviso" role="status">No se pudo leer el abasto: ' + esc(CT_AB.error) +
-                     ' <button type="button" class="ctBtn" id="ctAbReint">Reintentar</button></div>'; return; }
-  const todas = CT_AB.filas || [];
-  if (!todas.length) { caja.innerHTML = '<div class="vacio">Sin abasto calculado para este cliente. Se arma con ' +
-                       'clientes/abasto_sugerir.py y se sube con cte_subir.py.</div>'; return; }
-  const ocDe = {};
-  for (const o of CT.ocs) ocDe[o.numero] = o;
-  const vivas = todas.filter(ctAbastoVigente), atr = a => ctOcEstado(ocDe[a.numero]).atrasoDias,
-        esp = a => ctD(ocDe[a.numero].fecha_entrega_esperada) || "9999";
-  vivas.sort((x, y) => atr(y) - atr(x) || esp(x).localeCompare(esp(y)) || x.numero.localeCompare(y.numero) ||
-                       x.codigo.localeCompare(y.codigo) || ctN(x.n) - ctN(y.n));
-  const de = g => vivas.filter(a => ctAbastoGrupo(a) === g), pc = de("por_comprar").length, sg = de("sin_guia").length;
-  const nOc = new Set(vivas.map(a => a.numero)).size, ren = n => n + (n === 1 ? " renglón" : " renglones");
-  const trozos = [ren(vivas.length) + (vivas.length === 1 ? " pendiente" : " pendientes") + " en " + nOc + " OC"];
-  if (pc) trozos.push('<span class="mal">' + pc + " por comprar</span>");
-  if (sg) trozos.push(sg + " sin guía");
-  if (de("camino").length) trozos.push(de("camino").length + " con guía");
-  if (de("existencia").length) trozos.push(de("existencia").length + " en existencia");
-  const act = todas.map(a => ctD(a.actualizado)).filter(Boolean).sort().pop();
-  const html = [vivas.length
-    ? '<p class="ctLinea" role="status">' + trozos.join(" · ") + (pc || sg ? "" : " · todo cubierto") + "</p>"
-    : '<p class="ctLinea" role="status">Nada pendiente de abasto: lo calculado ya se entregó, se ajustó o la OC se cerró.</p>'];
-  if (act) html.push('<div class="clave">abasto calculado el ' + thF(act) + "</div>");
-  for (const [g, tit, cls] of CT_AB_GRUPOS) {
-    const fs = de(g);
-    if (!fs.length) continue;
-    html.push('<div class="ctSec' + (cls ? " " + cls : "") + '">' + tit + " · " + ren(fs.length) + "</div>" +
-      '<div class="ctRueda"><table class="ctT tj"><thead><tr><th>OC</th><th>Producto</th><th class="num">Cant.</th>' +
-      "<th>De dónde sale</th><th>Estado</th></tr></thead><tbody>" + fs.map(a => ctAbastoFila(a, ocDe[a.numero])).join("") +
-      "</tbody></table></div>");
-  }
-  const ocultas = todas.length - vivas.length;
-  if (ocultas) html.push('<p class="ctNota">' + (ocultas === 1 ? "1 fila del cálculo ya no está pendiente" : ocultas + " filas del cálculo ya no están pendientes") +
-    " (OC cerrada, ajuste manual o acuse que ya lo entregó) y no se enseñan.</p>");
-  html.push('<p class="ctNota">Sale de cte_abasto: lo arma clientes/abasto_sugerir.py con las compras a proveedores y la existencia ' +
-    "de SICAR, y tú lo confirmas en abasto_decisiones.csv. Las claves de SICAR no están ligadas a los códigos del cliente: " +
-    "la existencia se sugiere por modelo de fábrica.</p>");
-  caja.innerHTML = html.join("");
-}
-$("#ctPanA").addEventListener("click", ev => {
-  if (ev.target.id === "ctAbReint") { ctAbastoCargar(); return; }
-  const f = ev.target.closest("[data-abficha]");     // del renglón por comprar a dónde comprarlo: la ficha del producto
-  if (f) ctFichaProd(Number(f.dataset.abficha));
-});
 /* ---------------- pedidos web (estilo QuickSell; proyecto makmex-clientes) ---------------- */
 const PWC = (window.TABLERO_CONFIG || {}).clientes || {url: "https://bdtpftvonfxkjbatdooq.supabase.co", llave: "sb_publishable_jf1G1nGbBrLgqr56bfHLYw_Eh014zqy"};
 const PW = {sb: null, sesion: null, lista: [], conteo: {}, nuevos: 0, estado: "todo", buscar: "", hay_mas: false, sel: null,
@@ -5224,7 +5101,7 @@ function pwPintarDet() {
   const p = PW.sel, d = PW.doc, el = $("#pwDet");
   $("#pwCols").classList.toggle("detalle", !!p);
   if (!p || !d) { el.innerHTML = '<div class="vacio">Elige un pedido de la lista.</div>'; return; }
-  const c = czCuentas(d), hm = p.sitio === "handyman";
+  const c = czCuentas(d);
   const filas = d.items.map((i, k) => '<tr data-k="' + k + '"><td>' + fotoHtml(i.sku) + '</td>' +
       '<td><b>' + esc(i.nombre || i.sku) + '</b><div class="sku">SKU: ' + esc(i.sku) + '</div>' + (i.nota ? '<div class="sku">' + esc(i.nota) + '</div>' : "") + '</td>' +
       '<td class="n"><input class="prec" type="number" min="0" step="0.01" value="' + i.precio + '" aria-label="Precio de ' + esc(i.sku) + '"></td>' +
@@ -5242,12 +5119,15 @@ function pwPintarDet() {
       '<a class="pwTel" href="https://wa.me/' + esc(pwTel(p)) + '" target="_blank" rel="noopener">' + esc(pwTelVer(p)) + '</a></div>' +
     '<div class="pwAcc">' +
       '<button type="button" class="pwBtn" id="pwContactar">CONTACTAR COMPRADOR ▾</button>' +
-      '<button type="button" class="pwBtn lleno" id="pwEnviar"' + (PW.sucio ? ' disabled title="Guarda los cambios antes de enviar"' : "") + '>ENVIAR PEDIDO</button>' +
+      '<button type="button" class="pwBtn lleno" id="pwEnviar"' + (PW.sucio ? ' disabled title="Guarda los cambios antes de enviar"' : "") + '>ENVIAR PEDIDO ▾</button>' +
       '<button type="button" class="pwBtn" id="pwMasAcc" aria-label="Más acciones">⋮</button>' +
       '<div class="pwMenu hidden" id="pwMenuC"><a href="tel:' + esc(p.telefono) + '">Llamar</a><a target="_blank" rel="noopener" href="https://wa.me/' + esc(pwTel(p)) +
         '?text=' + encodeURIComponent("Hola" + (d.nombre ? " " + d.nombre : "") + ", te saluda " + pwMarca(p) + ". Recibimos tu pedido #" + p.folio + ".") + '">Charlar por WhatsApp</a></div>' +
+      '<div class="pwMenu hidden" id="pwMenuE"><a id="pwEnvPdf" target="_blank" rel="noopener" href="' + esc(pwEnlace(p)) + '#enviar">PDF por WhatsApp<small>abre el pedido, toca «Enviar PDF» y elige el chat</small></a>' +
+        '<a id="pwEnvTxt" target="_blank" rel="noopener" href="https://wa.me/' + esc(pwTel(p)) + '?text=' + encodeURIComponent("Hola" + (d.nombre ? " " + d.nombre : "") + ", te saluda " + pwMarca(p) +
+        ". Aquí está tu pedido #" + p.folio + " por " + pesosC(p.total) + ": " + pwEnlace(p)) + '">Enlace por WhatsApp<small>al chat del cliente, con el enlace del pedido</small></a></div>' +
       '<div class="pwMenu hidden" id="pwMenuM" style="left:auto;right:0"><button type="button" id="pwCopiar">Copiar enlace del pedido</button>' +
-        '<button type="button" id="pwPdf"' + (hm ? ' disabled title="La hoja lleva la marca MAKMEX: a HandyMan mándale el enlace"' : "") + '>Descargar PDF</button></div>' +
+        '<a id="pwVer" target="_blank" rel="noopener" href="' + esc(pwEnlace(p)) + '">Ver pedido y PDF</a></div>' +
     '</div>' +
     '<table class="pwArt"><thead><tr><th></th><th>Artículo</th><th class="n">Precio</th><th class="n">Cant.</th><th class="n">Importe</th><th></th></tr></thead><tbody>' +
       (filas || '<tr><td colspan="6" class="pwAviso">Sin artículos.</td></tr>') + '</tbody></table>' +
@@ -5296,12 +5176,6 @@ function pwReemplaza(p) {
   const k = PW.lista.findIndex(x => x.id === p.id); if (k >= 0) PW.lista[k] = p;
   PW.sel = p; PW.doc = pwDoc(p); pwPintar();
 }
-function pwPdf() {
-  const p = PW.sel, d = PW.doc; if (!p || p.sitio === "handyman") return;
-  czPdf({items: d.items.map(i => ({sku: i.sku, nombre: i.nombre, precio: i.precio, n: i.n})), iva: d.iva, desc: d.desc, envio: d.envio,
-         cliente: (d.nombre ? d.nombre + " · " : "") + pwTelVer(p), vigencia: "Sujeto a existencia al confirmar"},
-        {titulo: "PEDIDO", archivo: "Pedido", folio: p.folio, saludo: "Hola, sobre mi pedido "});
-}
 function pwArmar() {
   pwCliente();
   $("#pwEntrar").onclick = async () => {
@@ -5321,20 +5195,17 @@ function pwArmar() {
   det.addEventListener("click", async ev => {
     const t = ev.target, p = PW.sel; if (!p) return;
     if (t.id === "pwAtras") { if (PW.sucio && !confirm("¿Descartar los cambios sin guardar?")) return; PW.sel = null; PW.doc = null; PW.sucio = false; pwPintar(); return; }
-    if (t.id === "pwContactar") { $("#pwMenuC").classList.toggle("hidden"); $("#pwMenuM").classList.add("hidden"); return; }
-    if (t.id === "pwMasAcc") { $("#pwMenuM").classList.toggle("hidden"); $("#pwMenuC").classList.add("hidden"); return; }
+    const menu = id => ["pwMenuC", "pwMenuE", "pwMenuM"].forEach(m => $("#" + m).classList.toggle("hidden", m !== id || !$("#" + m).classList.contains("hidden")));
+    if (t.id === "pwContactar") { menu("pwMenuC"); return; }
+    if (t.id === "pwEnviar") { menu("pwMenuE"); return; }
+    if (t.id === "pwMasAcc") { menu("pwMenuM"); return; }
+    if (t.closest("#pwMenuE, #pwVer")) { menu(""); return; }   // el enlace abre su pestaña; el menú se cierra
     if (t.id === "pwAceptar") { pwEstado("aceptado"); return; }
     if (t.id === "pwGuardar") { pwGuardar(); return; }
-    if (t.id === "pwPdf") { $("#pwMenuM").classList.add("hidden"); pwPdf(); return; }
     if (t.id === "pwCopiar") {
       $("#pwMenuM").classList.add("hidden");
       try { await navigator.clipboard.writeText(pwEnlace(p)); toast("Enlace copiado"); } catch (e) { prompt("Copia el enlace del pedido:", pwEnlace(p)); }
       return;
-    }
-    if (t.id === "pwEnviar") {
-      const msg = "Hola" + (PW.doc.nombre ? " " + PW.doc.nombre : "") + ", te saluda " + pwMarca(p) + ". Aquí está tu pedido #" + p.folio +
-                  " por " + pesosC(p.total) + ": " + pwEnlace(p);
-      window.open("https://wa.me/" + pwTel(p) + "?text=" + encodeURIComponent(msg), "_blank", "noopener"); return;
     }
     if (t.classList.contains("quita")) { const k = Number(t.closest("tr").dataset.k); PW.doc.items.splice(k, 1); pwSucio(); return; }
     const s = t.closest(".pwSug button[data-sku]");
@@ -5716,7 +5587,7 @@ $("#teclas").addEventListener("click", async ev => {
       const r = await rpc("pin_entrar", {p_pin: pinBuf});
       if (!r || !r.ok) { $("#pinError").textContent = (r && r.error) || "No se pudo entrar"; pinBuf = ""; pintarPuntos(); if (r && r.bloqueado) setTimeout(cerrarPin, 2500); }
       else { EMP = {token: r.token, emp_id: r.emp_id, nombre: r.nombre, rol: r.rol, suc: r.suc, desde: Date.now()}; sessionStorage.setItem("emp", JSON.stringify(EMP)); ultimoToque = Date.now(); cerrarPin(); pintarQuien(); pintarDinero(); pintarReparto(); toast("Hola, " + r.nombre); if (pinDespues) { const f = pinDespues; pinDespues = null; f(); } }
-    } catch (e) { $("#pinError").textContent = e.message === "sesion" ? "La sesión caducó; vuelve a entrar" : e.message; pinBuf = ""; pintarPuntos(); }
+    } catch (e) { $("#pinError").textContent = e.message === "sesion" ? "La sesión del tablero caducó; vuelve a entrar" : e.message; pinBuf = ""; pintarPuntos(); }
     pinOcupado = false;
   }
 });
@@ -5725,7 +5596,7 @@ $("#pinVer").addEventListener("click", cerrarPin);
 async function salirPin() { if (!EMP || !EMP.token) return; const t = EMP.token; EMP = null; sessionStorage.removeItem("emp"); pintarQuien(); try { await rpc("pin_salir", {p_token: t}); } catch (e) {} }
 // candado: 15 minutos sin tocar la pantalla cierran la sesión de la persona (no la de la cuenta)
 ["click", "keydown", "touchstart", "scroll"].forEach(ev => document.addEventListener(ev, () => { ultimoToque = Date.now(); }, {passive: true}));
-setInterval(() => { if (EMP && EMP.token && Date.now() - ultimoToque > CANDADO_MIN * 60000) { salirPin(); toast("Sesión cerrada tras " + CANDADO_MIN + " min sin usar el tablero; vuelve a poner tu PIN"); } }, 30000);
+setInterval(() => { if (EMP && EMP.token && Date.now() - ultimoToque > CANDADO_MIN * 60000) { salirPin(); toast("Sesión cerrada por inactividad; vuelve a poner tu PIN"); } }, 30000);
 
 /* ---- acciones a la bitácora ---- */
 async function accion(tipo, ref, datos, suc) {
@@ -5733,7 +5604,7 @@ async function accion(tipo, ref, datos, suc) {
   if (CUENTA.rol === "tienda" && !EMP) { abrirPin(() => accion(tipo, ref, datos, suc)); return null; }
   try {
     const r = await rpc("accion", {p_token: EMP ? EMP.token : null, p_tipo: tipo, p_ref: ref || null, p_datos: datos || {}, p_suc: suc == null ? null : suc});
-    if (!r || !r.ok) { toast((r && r.error) || "No se registró la acción", true); return null; }
+    if (!r || !r.ok) { toast((r && r.error) || "No se registró", true); return null; }
     D.bitacora.unshift({id: r.id, ts: new Date().toISOString(), suc: suc == null ? (EMP && EMP.suc) : suc, usuario: r.usuario, rol: r.rol, tipo, ref, datos: datos || {}});
     pintarBitacora();
     return r;
@@ -5783,7 +5654,7 @@ function pintarDemanda() {
     : 'solo en ' + [2, 3, 4].filter(s => s !== des && Number(x["stock_" + s]) > 0).map(s => SUCS[s] + " " + Number(x["stock_" + s])).join(", ") + ' (sí lo venden ahí)';
   const puedePedir = CUENTA && ((CUENTA.rol === "tienda" && CUENTA.suc === des) || esDueno());
   const puedeAtender = CUENTA && ((CUENTA.rol === "tienda" && CUENTA.suc === 1) || esDueno());
-  el.innerHTML = '<div class="dem"><h3 style="margin:4px 0 6px">Lo que ' + SUCS[des] + ' vende y no tiene <small>' + L.length + ' modelos · vendidos ahí en 180 días · ordenados por importe vendido</small></h3><div class="lista">' +
+  el.innerHTML = '<div class="dem"><h3 style="margin:4px 0 6px">Lo que ' + SUCS[des] + ' vende y no tiene <small>' + L.length + ' modelos · vendidos ahí en 180 días · ordenados por lo que dejan</small></h3><div class="lista">' +
     L.map(x => { const p = D.pedidos.get(des + ":" + x.modelo);
       return '<div class="dfila" data-m="' + esc(x.modelo) + '">' + fotoHtml(x.modelo) + '<div><div class="k">' + esc(x.modelo) + (p ? '<span class="etq ' + (p.tipo === "reparto_pedir" ? "pedido" : "") + '">' + (p.tipo === "reparto_pedir" ? "pedido" : "atendido") + " · " + esc(p.usuario || "") + " " + esc((p.ts || "").slice(5, 10)) + '</span>' : "") + '</div><div class="d">' + esc(x.descripcion || "") + '</div><div class="fu">' + fuenteTxt(x) + '</div></div>' +
         '<div class="p num"><b>' + Number(x.pzas_180) + (Number(x.pzas_180) === 1 ? " pza" : " pzas") + '</b><small>' + pesos(x.imp_180) + ' en 180 d</small></div>' +
@@ -5873,17 +5744,17 @@ function pdfNegativos(s, L, otrasTxt) {
   const f = new Date(), ff = f.toLocaleDateString("es-MX", {day: "numeric", month: "short"}) + " " + f.toLocaleTimeString("es-MX", {hour: "2-digit", minute: "2-digit"});
   abreHoja('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Existencias negativas ' + esc(SUCS[s]) + ' ' + ff.replace(/[\/:]/g, ".") + ' · MAKMEX</title><style>' +
     "body{font:14px/1.4 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1c1917;margin:24px}" +
-    "h1{font-size:22px;margin:0}h1 small{font-weight:400;font-size:13px;color:#666;display:block;margin-top:2px}" +
+    "h1{font-size:22px;margin:0}h1 small{font-weight:400;font-size:13px;color:#777;display:block;margin-top:2px}" +
     ".enc{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2.5px solid #1c1917;padding-bottom:10px;margin-bottom:4px}" +
     ".logo{font-weight:800;font-size:17px;letter-spacing:1px;border:2.5px solid #e8650f;color:#e8650f;padding:3px 9px;border-radius:6px;white-space:nowrap}" +
     "table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #ddd;padding:5px 7px;vertical-align:middle}" +
-    "thead td{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#666;font-weight:700}" +
-    ".n{color:#666;width:26px;text-align:right}.f{width:48px}.f img{width:44px;height:44px;object-fit:contain;display:block}" +
+    "thead td{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#777;font-weight:700}" +
+    ".n{color:#999;width:26px;text-align:right}.f{width:48px}.f img{width:44px;height:44px;object-fit:contain;display:block}" +
     ".k{font-weight:700}.d{font-size:12.5px;color:#555}.pz{text-align:center;font-weight:700;width:60px}.v{text-align:right;width:90px}.neg{color:#c9302c}" +
     ".chk{display:block;width:44px;height:22px;border:1.5px solid #444;border-radius:4px;margin:0 auto}td:last-child{width:60px}" +
     ".num{font-variant-numeric:tabular-nums}" +
     ".pie{display:flex;gap:40px;margin-top:34px}.pie div{flex:1;border-top:1.5px solid #444;padding-top:5px;font-size:13px;color:#555}" +
-    ".boton{position:fixed;right:16px;top:12px;background:#B04D0B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}" +
+    ".boton{position:fixed;right:16px;top:12px;background:#e8650f;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}" +
     "@media print{.boton{display:none}body{margin:0}}tr{break-inside:avoid}" +
     '</style></head><body>' +
     '<button class="boton" onclick="print()">Imprimir / Guardar PDF</button>' +
@@ -6015,11 +5886,11 @@ function pdfLiquidacion() {
   }
   const f = new Date(), ff = f.toLocaleDateString("es-MX", {day: "numeric", month: "short"}) + " " + f.toLocaleTimeString("es-MX", {hour: "2-digit", minute: "2-digit"});
   abreHoja('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Liquidacion ' + ff.replace(/[\/:]/g, ".") + ' · MAKMEX</title><style>' +
-    "body{font:13px/1.4 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1c1917;margin:24px}h1{font-size:22px;margin:0}h1 small{font-weight:400;font-size:13px;color:#666;display:block;margin-top:2px}" +
+    "body{font:13px/1.4 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1c1917;margin:24px}h1{font-size:22px;margin:0}h1 small{font-weight:400;font-size:13px;color:#777;display:block;margin-top:2px}" +
     ".enc{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2.5px solid #1c1917;padding-bottom:10px;margin-bottom:8px}.logo{font-weight:800;font-size:17px;letter-spacing:1px;border:2.5px solid #e8650f;color:#e8650f;padding:3px 9px;border-radius:6px}" +
     "table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:5px 6px;vertical-align:middle;text-align:left}th{font-size:11.5px;color:#666;text-transform:uppercase;letter-spacing:.3px}" +
-    ".n{color:#666;width:26px;text-align:right}.f{width:44px}.f img{width:40px;height:40px;object-fit:contain;display:block}.k{font-weight:700}.d{font-size:12px;color:#555}.c{text-align:center}.r{text-align:right}.b{font-weight:800;color:#B04D0B}.num{font-variant-numeric:tabular-nums}" +
-    ".boton{position:fixed;right:16px;top:12px;background:#B04D0B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}@media print{.boton{display:none}body{margin:0}}tr{break-inside:avoid}" +
+    ".n{color:#999;width:26px;text-align:right}.f{width:44px}.f img{width:40px;height:40px;object-fit:contain;display:block}.k{font-weight:700}.d{font-size:12px;color:#555}.c{text-align:center}.r{text-align:right}.b{font-weight:800;color:#e8650f}.num{font-variant-numeric:tabular-nums}" +
+    ".boton{position:fixed;right:16px;top:12px;background:#e8650f;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}@media print{.boton{display:none}body{margin:0}}tr{break-inside:avoid}" +
     '</style></head><body><button class="boton" onclick="print()">Imprimir / Guardar PDF</button>' +
     '<div class="enc"><h1>Liquidación a precio distribuidor<small>' + L.length + ' modelos · ' + nro + ' renglones · a lista ' + pesos(tot) + ' → en liquidación ' + pesos(totD) + ' · hoja impresa el ' + ff + '</small></h1><span class="logo">MAKMEX</span></div>' +
     '<table><tr><th></th><th></th><th>Clave</th><th class="c">Tienda</th><th class="c">Pzas</th><th class="r">Lista</th><th class="r">Liquidación</th><th class="c">Desc.</th></tr>' + cuerpo + '</table>' +
@@ -6406,23 +6277,23 @@ function czPdfDe(CZ, op) {   // CZ local = el documento que se imprime
     ".logo img{height:62px;display:block}" +
     ".emp{flex:1;min-width:0}.emp b{font-size:16.5px;letter-spacing:.3px}.emp div{font-size:12px;color:#666;margin-top:2px}" +
     ".tit{text-align:right;white-space:nowrap}.tit h1{margin:0;font-size:27px;letter-spacing:.5px}" +
-    ".tit .no{color:color-mix(in srgb,#e8650f 76%,#000);font-weight:800;font-size:14px;margin-top:2px}" +
+    ".tit .no{color:#e8650f;font-weight:800;font-size:14px;margin-top:2px}" +
     ".fila2{display:flex;gap:16px;margin:16px 0 14px;align-items:stretch}" +
     ".cli{flex:1.2;background:#f7f5f1;border-left:4px solid #e8650f;border-radius:0 10px 10px 0;padding:10px 14px}" +
-    ".cli b{display:block;font-size:10.5px;color:#666;text-transform:uppercase;letter-spacing:.6px}" +
+    ".cli b{display:block;font-size:10.5px;color:#888;text-transform:uppercase;letter-spacing:.6px}" +
     ".cli .nom{font-size:17px;font-weight:800;margin-top:2px}" +
     ".met{flex:1;font-size:12.5px}.met table{width:100%;border-collapse:collapse}" +
     ".met td{padding:4.5px 2px;border-bottom:1px solid #eee}" +
-    ".met td:first-child{color:#666;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}" +
+    ".met td:first-child{color:#888;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}" +
     ".met td:last-child{text-align:right;font-weight:600}" +
     "table.art{width:100%;border-collapse:collapse}" +
     "table.art thead td{background:#1c1917;color:#fff;font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;padding:7px;font-weight:700}" +
     "table.art td{border-bottom:1px solid #e4e0d8;padding:6px 7px;vertical-align:middle}" +
-    ".n{color:#666;width:24px;text-align:right}.f{width:50px}.f img{width:46px;height:46px;object-fit:contain;display:block;background:#fff}" +
+    ".n{color:#999;width:24px;text-align:right}.f{width:50px}.f img{width:46px;height:46px;object-fit:contain;display:block;background:#fff}" +
     ".k{font-weight:700}.d{font-size:12px;color:#555}.pz{text-align:center;font-weight:700;width:44px}.pr{text-align:right;white-space:nowrap}" +
-    "s{color:#666;font-size:12px}.oferta{color:color-mix(in srgb,#e8650f 76%,#000)}" +
+    "s{color:#999;font-size:12px}.oferta{color:#e8650f}" +
     ".bajo{display:flex;gap:18px;margin-top:14px;align-items:flex-start}" +
-    ".letra{flex:1.3}.letra b{font-size:10.5px;color:#666;text-transform:uppercase;letter-spacing:.6px}" +
+    ".letra{flex:1.3}.letra b{font-size:10.5px;color:#888;text-transform:uppercase;letter-spacing:.6px}" +
     ".letra div{margin-top:4px;font-size:12.5px;font-weight:600}" +
     ".tots{flex:1}.tots table{width:100%;border-collapse:collapse;font-size:13px}" +
     ".tots td{padding:5px 8px;border-bottom:1px solid #eee;color:#555;text-align:right}" +
@@ -6432,14 +6303,14 @@ function czPdfDe(CZ, op) {   // CZ local = el documento que se imprime
     ".cond{margin-top:20px}.cond h3{font-size:12px;letter-spacing:.6px;margin:0 0 4px;border-bottom:2px solid #1c1917;padding-bottom:4px}" +
     ".cond table{width:100%;border-collapse:collapse;font-size:12.5px}" +
     ".cond td{padding:5px 2px;border-bottom:1px solid #eee;vertical-align:top}" +
-    ".cond td:first-child{width:150px;color:#666;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;padding-top:7px}" +
+    ".cond td:first-child{width:150px;color:#888;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;padding-top:7px}" +
     ".acciones{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}" +
-    ".acc{display:inline-block;text-decoration:none;font-weight:700;font-size:13px;padding:9px 16px;border-radius:999px;border:2px solid color-mix(in srgb,#e8650f 76%,#000);color:color-mix(in srgb,#e8650f 76%,#000)}" +
-    ".acc.lleno{background:color-mix(in srgb,#e8650f 76%,#000);color:#fff}" +
+    ".acc{display:inline-block;text-decoration:none;font-weight:700;font-size:13px;padding:9px 16px;border-radius:999px;border:2px solid #e8650f;color:#e8650f}" +
+    ".acc.lleno{background:#e8650f;color:#fff}" +
     ".atte{margin-top:26px;font-size:13px;color:#555}.atte b{display:block;color:#1c1917;margin-top:2px}" +
-    ".notapie{margin-top:26px;border-top:1px solid #ddd;padding-top:7px;font-size:11px;color:#666;display:flex;justify-content:space-between;gap:10px}" +
+    ".notapie{margin-top:26px;border-top:1px solid #ddd;padding-top:7px;font-size:11px;color:#999;display:flex;justify-content:space-between;gap:10px}" +
     ".num{font-variant-numeric:tabular-nums}" +
-    ".boton{position:fixed;right:16px;top:12px;background:color-mix(in srgb,#e8650f 76%,#000);color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}" +
+    ".boton{position:fixed;right:16px;top:12px;background:#e8650f;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}" +
     "@media print{.boton{display:none}body{padding:10px 6px}}" +
     "tr{break-inside:avoid}" +
     '</style></head><body>' +
@@ -7277,12 +7148,12 @@ function invPantallaResultados(cuerpo) {
     (contadoSolo ? '<div class="marcador" style="grid-template-columns:repeat(2,1fr)"><div class="tile num"><div class="n"><span>Claves</span></div><div class="t">' + t.claves + '</div></div><div class="tile num"><div class="n"><span>Piezas contadas</span></div><div class="t">' + t.piezas + '</div><div class="s">sin comparación (tablero HandyMan)</div></div></div>'
       : '<div class="marcador" style="grid-template-columns:repeat(3,1fr)">' +
       '<div class="tile num"><div class="n"><span>Cuadradas</span></div><div class="t">' + R.cuadradas + '</div><div class="s">de ' + R.clavesSis + ' claves del sistema</div></div>' +
-      '<div class="tile num"><div class="n"><span>Faltantes</span></div><div class="t' + (R.faltanPz ? '' : ' cero') + '"' + (R.faltanPz ? ' style="color:var(--bad)"' : '') + '>' + R.faltanPz + '</div><div class="s">piezas en ' + R.faltantes.length + ' claves</div></div>' +
+      '<div class="tile num"><div class="n"><span>Faltantes</span></div><div class="t' + (R.faltanPz ? '' : ' cero') + '"' + (R.faltanPz ? ' style="color:#e03131"' : '') + '>' + R.faltanPz + '</div><div class="s">piezas en ' + R.faltantes.length + ' claves</div></div>' +
       '<div class="tile num"><div class="n"><span>Sobrantes</span></div><div class="t' + (R.sobranPz ? '' : ' cero') + '">' + R.sobranPz + '</div><div class="s">piezas en ' + R.sobrantes.length + ' claves</div></div></div>') +
     '<div class="barra"><button type="button" class="invbtn' + (V.guardado ? ' lleno' : '') + '" id="invPdf">Hoja PDF del inventario</button>' +
     (V.guardado ? '<button type="button" class="invbtn" id="invVolver">Volver a la lista</button>'
                 : '<button type="button" class="invbtn" id="invSeguirContando">Seguir contando</button><button type="button" class="invbtn lleno" id="invCerrar">Guardar y terminar</button>') + '</div>' +
-    (R.faltantes.length ? '<h3 style="margin:14px 2px 2px;color:var(--bad)">Faltantes (el sistema dice que hay más)</h3>' + invTabla(R.faltantes, true) : '') +
+    (R.faltantes.length ? '<h3 style="margin:14px 2px 2px;color:#e03131">Faltantes (el sistema dice que hay más)</h3>' + invTabla(R.faltantes, true) : '') +
     (R.sobrantes.length ? '<h3 style="margin:14px 2px 2px">Sobrantes (se contó más de lo que dice el sistema)</h3>' + invTabla(R.sobrantes, true) : '') +
     (R.fuera.length ? '<h3 style="margin:14px 2px 2px;color:var(--warn)">Contado fuera del alcance elegido</h3>' + invTabla(R.fuera.map(f => ({c: f.c, d: (f.d || "") + " · " + (f.donde || ""), n: f.n})), false) : '') +
     (contadoSolo ? '<h3 style="margin:14px 2px 2px">Lo contado</h3>' + invTabla(Object.keys(V.items).sort().map(c => ({c, d: V.items[c].desc, n: V.items[c].n})), false) : '') +
@@ -7329,18 +7200,18 @@ function pdfInventario() {
   const ff = fmt(R.cuando), ffi = M.inicio ? fmt(M.inicio) : "—";
   abreHoja('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Inventario fisico ' + SUCS[M.suc] + ' ' + ff.replace(/[\/:]/g, ".") + (V.id ? ' #' + V.id : '') + ' · MAKMEX</title><style>' +
     "body{font:14px/1.4 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1c1917;margin:24px}" +
-    "h1{font-size:22px;margin:0}h1 small{font-weight:400;font-size:13px;color:#666;display:block;margin-top:2px}" +
+    "h1{font-size:22px;margin:0}h1 small{font-weight:400;font-size:13px;color:#777;display:block;margin-top:2px}" +
     "h2{font-size:15px;margin:18px 0 4px}h2.mal{color:#c92a2a}h2.warn{color:#a85a00}" +
     ".enc{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2.5px solid #1c1917;padding-bottom:10px;margin-bottom:4px}" +
     ".logo{font-weight:800;font-size:17px;letter-spacing:1px;border:2.5px solid #e8650f;color:#e8650f;padding:3px 9px;border-radius:6px;white-space:nowrap}" +
     "table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #ddd;padding:5px 7px;vertical-align:middle}" +
-    "tr.cab td{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#666;border-bottom:1.5px solid #999}" +
-    ".n{color:#666;width:26px;text-align:right}.f{width:48px}.f img{width:44px;height:44px;object-fit:contain;display:block}" +
+    "tr.cab td{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#888;border-bottom:1.5px solid #999}" +
+    ".n{color:#999;width:26px;text-align:right}.f{width:48px}.f img{width:44px;height:44px;object-fit:contain;display:block}" +
     ".k{font-weight:700}.d{font-size:12.5px;color:#555}.pz{text-align:center;font-weight:700;width:64px}.mal{color:#c92a2a}" +
     ".num{font-variant-numeric:tabular-nums}" +
     ".res{display:flex;gap:18px;margin:10px 0;font-size:13.5px}.res b{font-size:20px;display:block}" +
     ".pie{display:flex;gap:40px;margin-top:34px}.pie div{flex:1;border-top:1.5px solid #444;padding-top:5px;font-size:13px;color:#555}" +
-    ".boton{position:fixed;right:16px;top:12px;background:#B04D0B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}" +
+    ".boton{position:fixed;right:16px;top:12px;background:#e8650f;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}" +
     "@media print{.boton{display:none}body{margin:0}}" +
     "tr{break-inside:avoid}" +
     '</style></head><body>' +
@@ -7353,7 +7224,7 @@ function pdfInventario() {
         (R.fuera.length ? '<h2 class="warn">CONTADO FUERA DEL ALCANCE ELEGIDO</h2>' + tabla(R.fuera.map(x => ({c: x.c, d: (x.d || "") + ' · ' + (x.donde || ""), n: x.n})), false, false) : '')) +
     '<h2>TODO LO CONTADO</h2>' + tabla(contadas, false, false) +
     '<div class="pie"><div>Contó (nombre y firma)</div><div>Revisó</div><div>Fecha</div></div>' +
-    '<p style="margin-top:14px;font-size:12px;color:#666">Impresa por ' + esc((CUENTA && CUENTA.correo) || "") + ' · ' + fmt(Date.now()) + '. Si hubo ventas o traspasos durante el conteo, revísalos antes de ajustar el sistema.</p>' +
+    '<p style="margin-top:14px;font-size:12px;color:#777">Impresa por ' + esc((CUENTA && CUENTA.correo) || "") + ' · ' + fmt(Date.now()) + '. Si hubo ventas o traspasos durante el conteo, revísalos antes de ajustar el sistema.</p>' +
     "</body></html>");
 }
 // al abrir: si en este navegador había un conteo a medias, se sigue ahí mismo
@@ -7661,9 +7532,9 @@ function icPdf(r) {
   abreHoja('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Ajuste de inventario #' + r.id + ' ' + esc(SUCS[r.suc] || "") + '</title><style>' +
     "body{font:13px/1.4 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1c1917;margin:24px}h1{font-size:21px;margin:0}h1 small{display:block;font-weight:400;font-size:12.5px;color:#666;margin-top:2px}" +
     ".enc{border-bottom:2.5px solid #1c1917;padding-bottom:8px;margin-bottom:8px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ddd;padding:5px 6px;text-align:left;vertical-align:middle}" +
-    "th{font-size:11px;text-transform:uppercase;color:#666}.n{text-align:right;font-variant-numeric:tabular-nums}.k{font-weight:700}.d{font-size:11.5px;color:#555}.mal{color:#c9302c;font-weight:700}.bien{color:#1a7a43;font-weight:700}" +
+    "th{font-size:11px;text-transform:uppercase;color:#666}.n{text-align:right;font-variant-numeric:tabular-nums}.k{font-weight:700}.d{font-size:11.5px;color:#555}.mal{color:#c9302c;font-weight:700}.bien{color:#1e8f4e;font-weight:700}" +
     ".chk{display:inline-block;width:16px;height:16px;border:2px solid #444;border-radius:3px}.pie{display:flex;gap:40px;margin-top:34px}.pie div{flex:1;border-top:1.5px solid #444;padding-top:5px;color:#555}" +
-    ".boton{position:fixed;right:16px;top:12px;background:#B04D0B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}@media print{.boton{display:none}body{margin:0}}tr{break-inside:avoid}" +
+    ".boton{position:fixed;right:16px;top:12px;background:#e8650f;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}@media print{.boton{display:none}body{margin:0}}tr{break-inside:avoid}" +
     '</style></head><body><button class="boton" onclick="print()">Imprimir / Guardar PDF</button>' +
     '<div class="enc"><h1>Ajuste de inventario · ' + esc(SUCS[r.suc] || "") + ' · #' + r.id + '<small>Inventario compartido guardado · ' + esc(f.toLocaleString("es-MX")) + ' · ' + icNum(r.piezas) + ' piezas contadas · faltan ' + icNum(r.faltan_pz) + ' pz · sobran ' + icNum(r.sobran_pz) + ' pz</small></h1></div>' +
     '<p>Capturar en SICAR (Ajuste de inventario) la diferencia de cada clave y marcar la casilla. «Sistema» es lo que marcaba SICAR; si la clave se movió durante el conteo, se toma el valor más cercano a lo contado.</p>' +
@@ -7833,14 +7704,14 @@ function envPdf(E) {
   cuerpo += grupo("Agregados a mano (pedidos especiales y otros)", ext) + ext.map(x => fila(x, ESPECIAL.test(x.c) ? '<b>dañada / por revisar</b>' : '')).join("");
   const f = new Date(), ff = f.toLocaleDateString("es-MX", {day: "numeric", month: "short"}) + " " + f.toLocaleTimeString("es-MX", {hour: "2-digit", minute: "2-digit"});
   abreHoja('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Envio a ' + esc(SUCS[E.des]) + ' (modificado) · ' + ff.replace(/[\/:]/g, ".") + ' · MAKMEX</title><style>' +
-    "body{font:14px/1.4 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1c1917;margin:24px}h1{font-size:22px;margin:0}h1 small{font-weight:400;font-size:13px;color:#666;display:block;margin-top:2px}" +
+    "body{font:14px/1.4 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1c1917;margin:24px}h1{font-size:22px;margin:0}h1 small{font-weight:400;font-size:13px;color:#777;display:block;margin-top:2px}" +
     ".enc{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2.5px solid #1c1917;padding-bottom:10px;margin-bottom:4px}" +
     ".logo{font-weight:800;font-size:17px;letter-spacing:1px;border:2.5px solid #e8650f;color:#e8650f;padding:3px 9px;border-radius:6px;white-space:nowrap}" +
     "table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #ddd;padding:5px 7px;vertical-align:middle}tr.grupo td{background:#f2efe9;font-weight:700;font-size:13px;padding:7px;border-bottom:1.5px solid #bbb}" +
-    ".n{color:#666;width:26px;text-align:right}.f{width:48px}.k{font-weight:700}.d{font-size:12.5px;color:#555}.pz{text-align:center;font-weight:700;width:46px}" +
+    ".n{color:#999;width:26px;text-align:right}.f{width:48px}.k{font-weight:700}.d{font-size:12.5px;color:#555}.pz{text-align:center;font-weight:700;width:46px}" +
     ".chk{display:block;width:20px;height:20px;border:2px solid #444;border-radius:4px;margin:0 auto}td:last-child{width:40px}.num{font-variant-numeric:tabular-nums}" +
     ".pie{display:flex;gap:40px;margin-top:34px}.pie div{flex:1;border-top:1.5px solid #444;padding-top:5px;font-size:13px;color:#555}" +
-    ".boton{position:fixed;right:16px;top:12px;background:#B04D0B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}@media print{.boton{display:none}body{margin:0}}tr{break-inside:avoid}" +
+    ".boton{position:fixed;right:16px;top:12px;background:#e8650f;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}@media print{.boton{display:none}body{margin:0}}tr{break-inside:avoid}" +
     '</style></head><body><button class="boton" onclick="print()">Imprimir / Guardar PDF</button>' +
     '<div class="enc"><h1>Envío a ' + esc(SUCS[E.des]) + '<small>Hoja de surtido para el almacén · envío MODIFICADO (sugerido de las ' + new Date(E.hora).toLocaleTimeString("es-MX", {hour: "2-digit", minute: "2-digit"}) +
       ' ajustado a mano) · impresa el ' + ff + '</small></h1><span class="logo">MAKMEX</span></div>' +
@@ -7923,10 +7794,10 @@ function spSumar(c, delta, esEscaneo) {
   if (delta < 0) { tipo = ""; txt = "Quitaste una pieza de " + c + " (" + ahora + ")"; }
   else if (despuesX > antesX) {
     const primo = K.filas.find(f => f.o !== "dem" && vtModelo(f.c) === m && f.c !== c);
-    if (fe || fd) { tipo = "ojo"; txt = "⚠ " + c + ": ese renglón ya estaba completo; llevas " + ahora + " y el pedido pide " + ((fe && fe.n) || (fd && fd.n)); }
-    else { tipo = "mal"; txt = "✗ " + c + " no va en el pedido" + (primo ? ". El pedido pide " + primo.c + ": ¿calificación distinta?" : "") + (ahora > 1 ? " (llevas " + ahora + ")" : ""); }
-  } else if (fd && fd.got > demAntes) txt = "✓ " + c + " para la demanda de " + m + ": " + fd.got + " de " + fd.n + (fd.got === fd.n ? ", completo" : "");
-  else if (fe) txt = "✓ " + c + ": " + fe.got + " de " + fe.n + (fe.got === fe.n ? ", completo" : "");
+    if (fe || fd) { tipo = "ojo"; txt = "⚠ " + c + ": ese renglón ya estaba completo — llevas " + ahora + " y el pedido pide " + ((fe && fe.n) || (fd && fd.n)); }
+    else { tipo = "mal"; txt = "✗ " + c + " no va en el pedido" + (primo ? " — el pedido pide " + primo.c + ": ¿calificación distinta?" : "") + (ahora > 1 ? " (llevas " + ahora + ")" : ""); }
+  } else if (fd && fd.got > demAntes) txt = "✓ " + c + " para la demanda de " + m + ": " + fd.got + " de " + fd.n + (fd.got === fd.n ? " — completo" : "");
+  else if (fe) txt = "✓ " + c + ": " + fe.got + " de " + fe.n + (fe.got === fe.n ? " — completo" : "");
   else txt = "✓ " + c;
   SP.ult = {c, tipo, txt};
   spGuardar();
@@ -7967,7 +7838,7 @@ function spPintar(nueva) {
     '<div class="vtUlt ' + (SP.ult ? SP.ult.tipo : "") + '" id="spUlt" role="status">' + esc(SP.ult ? SP.ult.txt : "Palomea en la hoja y escanea cada pieza al agarrarla. Si el escáner falla, escribe la clave y da Enter.") + '</div>' +
     '<div class="vtProg"><div><b class="num">' + K.got + '</b><span>surtidas de ' + K.esp + '</span></div><div><b class="num"' + (K.faltan ? ' style="color:var(--warn)"' : '') + '>' + K.faltan + '</b><span>faltan por agarrar</span></div>' +
       '<div><b class="num"' + (K.sobran ? ' style="color:var(--bad)"' : '') + '>' + K.sobran + '</b><span>no van / de más</span></div></div>' +
-    (extras.length ? '<div class="vtTit">No van en el pedido: regrésalas</div><div class="lista">' + extras.map(([c, k]) => spFilaExtra(c, k, nueva)).join("") + '</div>' : '') +
+    (extras.length ? '<div class="vtTit">No van en el pedido — regrésalas</div><div class="lista">' + extras.map(([c, k]) => spFilaExtra(c, k, nueva)).join("") + '</div>' : '') +
     '<div class="vtTit">Por surtir (' + pend.length + ')</div><div class="lista">' + (pend.length ? pend.map(f => spFila(f, nueva)).join("") : '<div class="vacio">Ya se agarró todo el pedido.</div>') + '</div>' +
     (comp.length ? '<div class="vtTit">Completos (' + comp.length + ')</div><div class="lista">' + comp.map(f => spFila(f, nueva)).join("") + '</div>' : '') +
     '<div class="vtBtns"><button type="button" class="invbtn lleno" id="spTerminar">Terminar surtido</button><button type="button" class="invbtn" id="spDeshacer"' + (SP.hist.length ? "" : " disabled") + '>Deshacer último escaneo</button>' +
@@ -8057,11 +7928,11 @@ function spPdf(S) {
     ".enc{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2.5px solid #1c1917;padding-bottom:10px;margin-bottom:10px}" +
     ".logo{font-weight:800;font-size:17px;letter-spacing:1px;border:2.5px solid #e8650f;color:#e8650f;padding:3px 9px;border-radius:6px;white-space:nowrap}" +
     ".res{border-radius:8px;padding:10px 12px;font-size:15px;margin:8px 0 6px}.res.ok{background:#e3f5ea;color:#1e6b3c}.res.mal{background:#fbe4e3;color:#9b1c1c}" +
-    ".kv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px}.kv div{border:1px solid #ddd;border-radius:6px;padding:6px 8px}.kv b{display:block;font-size:18px}.kv span{font-size:11px;color:#666}" +
-    "h2{font-size:15px;margin:16px 0 4px}table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #ddd;padding:5px 7px;vertical-align:middle}thead td{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:#666;font-weight:700}" +
-    ".n{color:#666;width:22px;text-align:right}.f{width:44px}.f img{width:40px;height:40px;object-fit:contain;display:block}.k{font-weight:700}.d{font-size:12px;color:#555}.pr{font-size:12px;color:#a85a00;font-weight:600}" +
+    ".kv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px}.kv div{border:1px solid #ddd;border-radius:6px;padding:6px 8px}.kv b{display:block;font-size:18px}.kv span{font-size:11px;color:#777}" +
+    "h2{font-size:15px;margin:16px 0 4px}table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #ddd;padding:5px 7px;vertical-align:middle}thead td{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:#777;font-weight:700}" +
+    ".n{color:#999;width:22px;text-align:right}.f{width:44px}.f img{width:40px;height:40px;object-fit:contain;display:block}.k{font-weight:700}.d{font-size:12px;color:#555}.pr{font-size:12px;color:#a85a00;font-weight:600}" +
     ".c{text-align:center;width:64px}.b{font-weight:700}.mal{color:#c9302c;font-weight:700}.num{font-variant-numeric:tabular-nums}.pie{display:flex;gap:30px;margin-top:34px}.pie div{flex:1;border-top:1.5px solid #444;padding-top:5px;font-size:12.5px;color:#555}" +
-    ".boton{position:fixed;right:16px;top:12px;background:#B04D0B;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}@media print{.boton{display:none}body{margin:0}}tr{break-inside:avoid}" +
+    ".boton{position:fixed;right:16px;top:12px;background:#e8650f;color:#fff;border:0;border-radius:9px;padding:10px 16px;font:700 14px inherit;cursor:pointer}@media print{.boton{display:none}body{margin:0}}tr{break-inside:avoid}" +
     '</style></head><body><button class="boton" onclick="print()">Imprimir / Guardar PDF</button>' +
     '<div class="enc"><h1>Verificación de surtido · envío a ' + esc(dest) + '<small>Lista ' + (S.fuente === "modificado" ? "del envío modificado" : "sugerida") + ' de las ' + new Date(S.hora).toLocaleTimeString("es-MX", {hour: "2-digit", minute: "2-digit"}) +
       '<br>Surtió: <b>' + esc(S.quien || "—") + '</b>' + (S.cuenta ? " (" + esc(S.cuenta) + ")" : "") + ' · empezó ' + vtFechaHora(S.inicio) + ' · terminó ' + ff + '</small></h1><span class="logo">MAKMEX</span></div>' +
@@ -8072,7 +7943,7 @@ function spPdf(S) {
     (extras.length ? '<h2>Escaneadas que no van en el pedido (' + extras.length + ')</h2><table>' + extras.map(([c, k], i) => '<tr><td class="n num">' + (i + 1) + '</td><td class="f">' + foto(c) + '</td><td><div class="k">' + esc(c) + '</div><div class="d">' + esc(S.desc[c] || spDesc(c)) + '</div>' + barra128(c) + '</td><td class="c num mal">+' + k + '</td></tr>').join("") + '</table>' : '') +
     (comp.length ? '<h2>Completos (' + comp.length + ')</h2>' + cabT + comp.map(filaP).join("") + '</table>' : '') + cmp +
     '<div class="pie"><div>Surtió (nombre y firma)</div><div>Empacó / creó el traspaso en SICAR (folio ______)</div><div>Fecha y hora de salida</div></div>' +
-    '<p style="margin-top:12px;font-size:11px;color:#666">Surtido = etiquetas escaneadas en el tablero contra la hoja de surtido. El traspaso se crea en SICAR con un segundo escaneo en la mesa de empaque.</p></body></html>');
+    '<p style="margin-top:12px;font-size:11px;color:#888">Surtido = etiquetas escaneadas en el tablero contra la hoja de surtido. El traspaso se crea en SICAR con un segundo escaneo en la mesa de empaque.</p></body></html>');
 }
 /* ---- aviso en Qué mandar ---- */
 function spPintarAviso() {
