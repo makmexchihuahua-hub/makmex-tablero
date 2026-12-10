@@ -605,7 +605,7 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 .piCard:hover{border-color:var(--ink-3)}
 .piCard.aprobado{border-color:var(--ok)}.piCard.rechazado{opacity:.55}
 .piCard .ft,.piMini .ft{width:72px;height:72px;border-radius:8px;background:#fff;border:1px solid var(--line);object-fit:contain;display:block}
-.piCard .ft.vacia,.piMini .ft.vacia{display:flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:11px}
+.piCard .ft.vacia,.piMini .ft.vacia{display:flex;align-items:center;justify-content:center;color:#55504A;font-size:11px}   /* el recuadro es blanco fijo: el texto no puede seguir al tema */
 .piCard .k{font-weight:700;font-size:15px;line-height:1.1}
 .piCard .d{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .piCard .n{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-top:4px;font-size:12.5px}
@@ -677,7 +677,7 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 .puFila{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 8px}
 .puR{display:grid;grid-template-columns:26px 56px minmax(120px,1.4fr) repeat(3,72px) 132px minmax(110px,1.3fr) 178px;gap:8px;align-items:center;font-size:13.5px}
 .puR .ft{width:52px;height:52px;border-radius:8px;background:#fff;border:1px solid var(--line);object-fit:contain;display:block}
-.puR .ft.vacia{display:flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:10px}
+.puR .ft.vacia{display:flex;align-items:center;justify-content:center;color:#55504A;font-size:10px}   /* el recuadro es blanco fijo: el texto no puede seguir al tema */
 .puR input[type=checkbox]{width:20px;height:20px}
 .puR .piChip,.puFila>.piChip{white-space:normal;display:inline-block;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
 .puR .puB{display:flex;gap:6px;justify-content:flex-end}.puR .puB .invbtn{padding:7px 12px}
@@ -2218,7 +2218,7 @@ function actAviso(avisos) {
   const lim = ACT.datos && ACT.datos.aviso || 30000;
   for (const c of actExternas()) {
     if (c.hoy >= lim) avisos.push("La cuenta <b>" + esc(c.correo) + "</b> lleva <b>" + c.hoy.toLocaleString("es-MX") +
-      " consultas</b> a la base hoy (su máximo reciente: " + (c.maximo_14d || 0).toLocaleString("es-MX") +
+      " consultas</b> a la base hoy (su máximo diario en los 14 días anteriores: " + (c.maximo_14d || 0).toLocaleString("es-MX") +
       "). Puede ser una descarga masiva: revisa el tablero HandyMan o desconéctalo (3_desconectar_handyman.sql)");
   }
 }
@@ -2308,7 +2308,7 @@ async function lmvDetalle(dias) {
   abrirCajon("Lo más visto en makmex.com", "últimos " + v.dias + " días · " + lmvNum(t.vistas) + " vistas de " + lmvNum(t.productos) + " productos · " + lmvNum(t.personas) + " personas",
     '<div class="lmvChips">' + [7, 30, 90].map(d => chip('data-lmvd="' + d + '"', d + " días", LMV.dias === d)).join("") +
       chip('data-lmvf="todos"', "Todos", LMV.filtro === "todos") + chip('data-lmvf="encargo"', "Por encargo", LMV.filtro === "encargo") + chip('data-lmvf="stock"', "Stock", LMV.filtro === "stock") + '</div>' +
-    '<div class="lmvRes"><div><b>' + lmvNum(t.cotizaciones) + '</b>cotizaciones</div><div><b>' + lmvNum(t.whatsapp) + '</b>preguntas WhatsApp</div><div><b>' + lmvNum(t.carrito) + '</b>al carrito</div></div>' +
+    '<div class="lmvRes"><div><b>' + lmvNum(t.cotizaciones) + '</b>cotizaciones</div><div><b>' + lmvNum(t.whatsapp) + '</b>preguntas por WhatsApp</div><div><b>' + lmvNum(t.carrito) + '</b>al carrito</div></div>' +
     (ps.length ? ps.slice(0, 100).map(fila).join("") : '<div class="vacio">' + ((v.productos || []).length ? "Nada con ese filtro." : "Todavía no hay productos vistos en estos días.") + '</div>') +
     '<p class="lmvNota">«Vistas» = veces que se abrió la ficha (sin contar recargas seguidas). «Personas» = navegadores distintos. «Cotiz.» = solicitudes de cotización por encargo (y su % sobre las vistas). No cuenta robots ni las visitas internas (?interno=1). Contando desde el ' + (v.desde ? esc(typeof visFecha === "function" ? visFecha(v.desde) : v.desde) : "día que se publique mkpx.js") + '.</p>');
   document.querySelectorAll("#cajonCuerpo [data-lmvd]").forEach(b => b.addEventListener("click", () => lmvDetalle(Number(b.dataset.lmvd))));
@@ -2325,7 +2325,7 @@ function pintarTraspasos() {
   $("#trasResumen").textContent = T.length ? T.length + " en camino · " + pz + " piezas" : "";
   $("#cntTras").textContent = T.length; $("#cntTras").classList.toggle("hidden", !T.length);
   $("#traspasos").innerHTML = T.length ? T.map(t => '<button class="tras' + (t.dias > 14 ? " viejo" : t.dias > 3 ? " tarde" : "") + '" data-suc="' + t.suc + '" data-id="' + t.tra_id + '"><div><div class="ruta">' + esc(SUCS[t.suc_ori] || t.alias_ori) +
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>' + esc(SUCS[t.suc_des] || t.alias_des) + '</div><div class="f">folio ' + t.folio + " · " + Number(t.piezas || 0) + " pzas · salió el " + t.fecha + '</div></div><div class="dias num">' + t.dias + '<small>' + (t.dias === 1 ? "día" : "días") + '</small></div></button>').join("")
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>' + esc(SUCS[t.suc_des] || t.alias_des) + '</div><div class="f">folio ' + t.folio + " · " + Number(t.piezas || 0) + " pzas · salió el " + thF(t.fecha) + '</div></div><div class="dias num">' + t.dias + '<small>' + (t.dias === 1 ? "día" : "días") + '</small></div></button>').join("")
     : '<div class="vacio">No hay traspasos en camino.</div>';
   $("#traspasos").querySelectorAll(".tras").forEach(b => b.addEventListener("click", () => abrirTraspaso(+b.dataset.suc, +b.dataset.id)));
 }
@@ -2413,7 +2413,7 @@ function thPintar() {
   $("#thLista").innerHTML = L.length ? L.map(t => { const st = String(Number(t.status));
     return '<button class="tras' + (st === "-1" ? " cancel" : "") + '" data-suc="' + t.suc + '" data-id="' + t.tra_id + '"><div><div class="ruta">' + esc(thNombre(t.suc_ori, t.alias_ori)) +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>' + esc(thNombre(t.suc_des, t.alias_des)) + '</div><div class="f num">folio ' + t.folio + " · " + Number(t.piezas || 0) + " pzas · envío " + thF(t.fecha) +
-      " · aplicación " + (st === "2" && t.fecha_apl ? thF(t.fecha_apl) : "N/A") + (st === "-1" && t.fecha_can ? " · cancelado " + thF(t.fecha_can) : "") + '</div></div><span class="est e' + st + '">' + (ET[st] || "Estado " + st) + '</span></button>'; }).join("")
+      (st === "2" ? " · aplicación " + (t.fecha_apl ? thF(t.fecha_apl) : "sin fecha") : "") + (st === "-1" && t.fecha_can ? " · cancelado " + thF(t.fecha_can) : "") + '</div></div><span class="est e' + st + '">' + (ET[st] || "Estado " + st) + '</span></button>'; }).join("")
     : '<div class="vacio">' + (TH.filas.length ? "Ningún traspaso coincide con los filtros." : "No hubo traspasos en esas fechas.") + '</div>';
   $("#thLista").querySelectorAll(".tras").forEach(b => b.addEventListener("click", () => abrirTraspaso(+b.dataset.suc, +b.dataset.id)));
 }
@@ -3831,7 +3831,7 @@ function ctAbreDet(txt) {             // abre en Cartera el pago que menciona un
 
 /* ---- buscador global (/ o ⌘K): salta a una OC, una factura o un producto ---- */
 function ctBuscaG(txt) {
-  const b = txt.trim().toLowerCase();
+  const b = ctSinAc(txt.trim());
   if (b.length < 2 || !CT.listo) return [];
   const rs = [];
   for (const o of CT.ocs) if (String(o.numero).toLowerCase().includes(b))
@@ -4532,7 +4532,9 @@ function ctProdVal(p, col) {          // el valor por el que ordena cada columna
   return ctColNum(col) ? ctN(p[col]) : String(p[col] || "");
 }
 const ctColNum = col => (CT_PCOLS.find(c => c[0] === col) || [])[2];   // ¿la columna es numérica?
-const ctProdTexto = p => [p.titulo, p.marca, p.parte, (CT.codsDe[p.producto_id] || []).join(" ")].join(" ").toLowerCase();
+// buscar sin acentos: en la bodega se teclea «bateria», en el catálogo dice «Batería»
+const ctSinAc = s => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const ctProdTexto = p => ctSinAc([p.titulo, p.marca, p.parte, (CT.codsDe[p.producto_id] || []).join(" ")].join(" "));
 function ctSparkV(ps, fmt, de) {      // mini tendencia genérica: ps=[[fecha, valor]…], 3 puntos o más
   if (!ps || ps.length < 3) return "";
   const vs = ps.map(p => p[1]), min = Math.min(...vs), max = Math.max(...vs), W = 64, H = 18, P = 2;
@@ -4860,7 +4862,7 @@ async function ctFichaProd(pid) {     // la ficha de decisión compra/venta del 
 }
 
 function ctProdFiltrados() {
-  const b = CT.busca.trim().toLowerCase(), o = CT.ordenProd;
+  const b = ctSinAc(CT.busca.trim()), o = CT.ordenProd;
   const dec = CT.prod.filter(p => (!CT.estadoProd || (CT.estadoProd === "sugerido" ? ctLectPend(p) : p.estado === CT.estadoProd)) &&
                                   (!b || ctProdTexto(p).includes(b)) &&
                                   (!CT.costoFiltro || ctCostoVig(p)))
@@ -6210,13 +6212,15 @@ function czAchica(file) {
     fr.readAsDataURL(file);
   });
 }
+// buscar sin acentos: en la bodega se teclea «bateria», en el catálogo dice «Batería»
+const czSinAc = s => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 function czBusca(q) {
-  q = (q || "").trim().toLowerCase();
+  q = czSinAc((q || "").trim());
   if (q.length < 2 || !CZCAT) return [];
   const partes = q.split(/\s+/);
   const out = [];
   for (const p of CZCAT) {
-    const txt = (p.sku + " " + p.model + " " + p.name + " " + p.brand).toLowerCase();
+    const txt = p.bsc || (p.bsc = czSinAc(p.sku + " " + p.model + " " + p.name + " " + p.brand));   // se calcula una vez por producto, no en cada tecla
     if (partes.every(t => txt.includes(t))) { out.push(p); if (out.length >= 200) break; }
   }
   const gi = p => { const k = CZ_G.indexOf(p.grade); return k < 0 ? 9 : k; };
