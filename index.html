@@ -389,6 +389,7 @@ button.neg:hover,button.neg:focus-visible{text-decoration:underline solid}
 /* historial de entradas */
 .fila.cancel .a{text-decoration:line-through;text-decoration-color:var(--ink-3)}
 .fila .est{font-family:var(--body);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;background:var(--bad-soft);color:var(--bad)}
+.fila .lt{font-family:var(--body);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;background:var(--accent-soft);color:var(--accent)}
 .fila .h small{display:block;font-family:var(--body);font-size:11px;font-weight:400;color:var(--ink-3)}
 
 /* críticos para kits */
@@ -2790,8 +2791,20 @@ function pintarEntradas() {
 }
 
 /* ---------------- historial de entradas de CEDIS (vista «Historial» del panel Entradas) ---------------- */
-const EH = {modo: "hoy", de: "", a: "", estado: "", buscar: "", filas: [], llave: "", tok: 0, artTok: 0, art: null};
+const EH = {modo: "hoy", de: "", a: "", estado: "", buscar: "", filas: [], origen: null, llave: "", tok: 0, artTok: 0, art: null};
 const ehFolio = c => c.folio && c.folio !== "-" ? String(c.folio) : String(c.com_id);
+const ehEtq = c => (EH.origen && EH.origen.get(c.com_id)) || "";
+// «Lote N» o «eBay» de cada folio (folio_origen, 19_lotes_costos.sql: solo el dueño la lee). Si falla, el historial sale sin etiqueta.
+async function ehOrigen(filas) {
+  if (!esDueno() || !filas.length) return null;
+  const ids = filas.map(c => c.com_id), m = new Map();
+  try {
+    for (let i = 0; i < ids.length; i += 300)
+      for (const f of await q("folio_origen", "select=com_id,origen,lote_numero&suc=eq.1&com_id=in." + enLista(ids.slice(i, i + 300))))
+        m.set(f.com_id, f.origen === "lote" ? "Lote " + f.lote_numero : "eBay");
+  } catch (e) { return null; }
+  return m;
+}
 function ehRango(r) {
   const h = hoyStr();
   EH.a = h; EH.de = r === "mes" ? h.slice(0, 8) + "01" : thDias(Number(r) - 1);
@@ -2813,8 +2826,9 @@ async function ehCargar(silencio) {
   try {
     const filas = await q("sicar_compra", "select=suc,com_id,fecha,folio,status,gasto,renglones,piezas&suc=eq.1&gasto=eq.0" +
       "&fecha=gte." + EH.de + "T00:00:00&fecha=lte." + EH.a + "T23:59:59.999&order=fecha.desc,com_id.desc");
+    const origen = await ehOrigen(filas);
     if (tok !== EH.tok) return;
-    EH.filas = filas; if (EH.llave !== llave) EH.art = null; EH.llave = llave;
+    EH.filas = filas; EH.origen = origen; if (EH.llave !== llave) EH.art = null; EH.llave = llave;
     if (EH.buscar) await ehBuscarArticulo();
     if (tok !== EH.tok) return;
     ehPintar();
@@ -2846,14 +2860,14 @@ function ehPintar() {
     (L.length ? " · " + vig.length + " vigentes · " + (L.length - vig.length) + " canceladas · " + pz + " piezas (sin canceladas) en " + dias + (dias === 1 ? " día" : " días") : "");
   $("#ehLista").innerHTML = L.length ? L.map(c => { const can = Number(c.status) !== 1;
     return '<button class="fila' + (can ? " cancel" : "") + '" data-id="' + c.com_id + '"><div class="h num">' + hora(c.fecha) + '<small>' + thF((c.fecha || "").slice(0, 10)).slice(0, 5) + '</small></div>' +
-      '<div class="q"><div class="a">Entrada ' + esc(ehFolio(c)) + (can ? '<span class="est">Cancelada</span>' : '') + '</div><div class="b">' + thF((c.fecha || "").slice(0, 10)) + ' · ' +
+      '<div class="q"><div class="a">Entrada ' + esc(ehFolio(c)) + (ehEtq(c) ? '<span class="lt">' + esc(ehEtq(c)) + '</span>' : '') + (can ? '<span class="est">Cancelada</span>' : '') + '</div><div class="b">' + thF((c.fecha || "").slice(0, 10)) + ' · ' +
       Number(c.renglones || 0) + (Number(c.renglones) === 1 ? " artículo" : " artículos") + '</div></div><div class="m num">' + Number(c.piezas || 0) + '<small>pzas</small></div></button>'; }).join("")
     : '<div class="vacio">' + (EH.filas.length ? "Ninguna entrada coincide con los filtros." : "No entró mercancía a CEDIS en esas fechas.") + '</div>';
   $("#ehLista").querySelectorAll(".fila").forEach(b => b.addEventListener("click", () => ehAbrir(+b.dataset.id)));
 }
 async function ehAbrir(id) {
   const c = EH.filas.find(x => x.com_id === id); if (!c) return;
-  const tit = "Entrada " + ehFolio(c), sub = "CEDIS · " + thF(c.fecha) + " · " + Number(c.piezas || 0) + " piezas" + (Number(c.status) !== 1 ? " · CANCELADA" : "");
+  const tit = "Entrada " + ehFolio(c), sub = "CEDIS · " + thF(c.fecha) + " · " + Number(c.piezas || 0) + " piezas" + (ehEtq(c) ? " · " + ehEtq(c) : "") + (Number(c.status) !== 1 ? " · CANCELADA" : "");
   abrirCajon(tit, sub, '<div class="vacio">Cargando artículos…</div>');
   try {
     const det = await q("sicar_compra_detalle", "select=com_id,clave,descripcion,cantidad,borrado&suc=eq.1&com_id=eq." + id + "&order=com_id,orden,art_id");
@@ -3093,7 +3107,7 @@ function ofFicha(o) {
     '<div class="ofAcc">' +
       (o.decision !== "aprobado" ? '<button type="button" class="invbtn lleno" data-ofok="' + esc(o.modelo) + '">Aprobar</button>' : '<button type="button" class="invbtn" data-ofpen="' + esc(o.modelo) + '">Regresar a pendiente</button>') +
       (o.decision !== "rechazado" ? '<button type="button" class="invbtn rojo" data-ofno="' + esc(o.modelo) + '">Rechazar</button>' : '') +
-      '<button type="button" class="invbtn" data-ofver="' + esc(o.modelo) + '">Dashboard</button>' +
+      '<button type="button" class="invbtn" data-ofver="' + esc(o.modelo) + '">Abrir dashboard</button>' +
     '</div></div>';
 }
 function ofGrado(clave) { const m = /-(AA|A|B|C|D|E|F)$/.exec(String(clave).toUpperCase()); return m ? m[1] : null; }
@@ -4534,7 +4548,10 @@ function ctProdVal(p, col) {          // el valor por el que ordena cada columna
 const ctColNum = col => (CT_PCOLS.find(c => c[0] === col) || [])[2];   // ¿la columna es numérica?
 // buscar sin acentos: en la bodega se teclea «bateria», en el catálogo dice «Batería»
 const ctSinAc = s => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const ctProdTexto = p => ctSinAc([p.titulo, p.marca, p.parte, (CT.codsDe[p.producto_id] || []).join(" ")].join(" "));
+// el número de parte llega como «AL-801», «AL801» o «AL 801»: se añade la copia sin guiones ni puntos
+// (los espacios se quedan, así no se juntan campos distintos)
+const ctProdTexto = p => { const t = ctSinAc([p.titulo, p.marca, p.parte, (CT.codsDe[p.producto_id] || []).join(" ")].join(" "));
+                           return t + " " + t.replace(/[^a-z0-9\s]+/g, ""); };
 function ctSparkV(ps, fmt, de) {      // mini tendencia genérica: ps=[[fecha, valor]…], 3 puntos o más
   if (!ps || ps.length < 3) return "";
   const vs = ps.map(p => p[1]), min = Math.min(...vs), max = Math.max(...vs), W = 64, H = 18, P = 2;
@@ -5679,7 +5696,8 @@ const puedeMandar = () => esDueno() || (EMP && EMP.rol === "encargado");
 
 async function cargarCuenta() {
   CUENTA = null; EMP = null;
-  try { CUENTA = (await q("cuentas", "select=uid,correo,rol,suc"))[0] || null; D.avisoV5 = ""; }
+  // filtrar por uid: el dueño lee todas las cuentas y sin filtro la fila 0 dependía del orden
+  try { CUENTA = (await q("cuentas", "select=uid,correo,rol,suc&uid=eq." + encodeURIComponent(sesion.user.id)))[0] || null; D.avisoV5 = ""; }
   catch (e) { CUENTA = null; D.avisoV5 = /cuentas/.test(e.message) ? "Falta correr tablero_v5_bitacora.sql en Supabase (no existe la tabla de cuentas): el tablero funciona solo para ver." : e.message; }
   if (CUENTA && CUENTA.rol === "tienda") {
     try { const g = JSON.parse(sessionStorage.getItem("emp") || "null"); if (g && g.token && g.suc === CUENTA.suc && Date.now() - (g.desde || 0) < 10 * 3600e3) EMP = g; } catch (e) {}
@@ -6214,13 +6232,16 @@ function czAchica(file) {
 }
 // buscar sin acentos: en la bodega se teclea «bateria», en el catálogo dice «Batería»
 const czSinAc = s => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// «2953-20» también se encuentra como «295320»: se añade la copia sin guiones ni puntos; los espacios se quedan,
+// así no se juntan palabras distintas
+const czConSinGuion = t => t + " " + t.replace(/[^a-z0-9\s]+/g, "");
 function czBusca(q) {
   q = czSinAc((q || "").trim());
   if (q.length < 2 || !CZCAT) return [];
   const partes = q.split(/\s+/);
   const out = [];
   for (const p of CZCAT) {
-    const txt = p.bsc || (p.bsc = czSinAc(p.sku + " " + p.model + " " + p.name + " " + p.brand));   // se calcula una vez por producto, no en cada tecla
+    const txt = p.bsc || (p.bsc = czConSinGuion(czSinAc(p.sku + " " + p.model + " " + p.name + " " + p.brand)));   // se calcula una vez por producto, no en cada tecla
     if (partes.every(t => txt.includes(t))) { out.push(p); if (out.length >= 200) break; }
   }
   const gi = p => { const k = CZ_G.indexOf(p.grade); return k < 0 ? 9 : k; };
@@ -6453,7 +6474,7 @@ function czPdfDe(CZ, op) {   // CZ local = el documento que se imprime
     '<div class="met"><table>' +
     '<tr><td>Fecha de emisión</td><td>' + ff + '</td></tr>' +
     '<tr><td>Vigencia</td><td>' + esc(CZ.vigencia || CZ_VIGENCIA_BASE) + '</td></tr>' +
-    '<tr><td>Moneda</td><td>MXN · Peso Mexicano</td></tr>' +
+    '<tr><td>Moneda</td><td>MXN · peso mexicano</td></tr>' +
     '<tr><td>Artículos</td><td>' + CZ.items.length + (CZ.items.length === 1 ? " renglón" : " renglones") + ' · ' + pz + ' pzas</td></tr>' +
     '</table></div></div>' +
     '<table class="art"><thead><tr><td>#</td><td></td><td class="pz">Cant</td><td>Descripción</td><td class="pr">Precio unitario</td><td class="pr">Importe</td></tr></thead><tbody>' + cuerpo + '</tbody></table>' +
@@ -6468,7 +6489,7 @@ function czPdfDe(CZ, op) {   // CZ local = el documento que se imprime
     '<div class="acciones"><a class="acc lleno" href="https://wa.me/526143660847?text=' + encodeURIComponent((op.saludo || "Hola, me interesa la cotización ") + folio) + '">Pedir por WhatsApp</a>' +
     '<a class="acc" href="https://makmex.com">Ver catálogo en línea</a></div>' +
     '<div class="atte">Atentamente,<b>MAKMEX · Herramienta profesional</b></div>' +
-    '<div class="notapie"><span>Documento informativo: ' + (op.titulo ? "este documento" : "esta cotización") + ' no es un comprobante fiscal (CFDI).</span><span>Página 1 de 1</span></div>' +
+    '<div class="notapie"><span>Documento informativo: ' + (op.titulo ? "este documento" : "esta cotización") + ' no es un comprobante fiscal (CFDI).</span></div>' +
     "</body></html>");
 }
 (function czInicio() {
@@ -6665,7 +6686,7 @@ async function cgNueva() {
   }
   CZ = {cliente: "", vigencia: CZ_VIGENCIA_BASE, iva: CZ.iva, desc: 0, envio: 0, items: []};
   czGuardar(); CG.sucio = false;
-  cgAviso("Lista para otro cliente. La anterior quedó guardada.");
+  cgAviso("Lista para otro cliente.");
   CG.cargado = false; cgCargar(true);
   cgPonerEnPantalla();
 }
