@@ -1019,28 +1019,27 @@ span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 
 
 /* pedidos web (estilo QuickSell) */
 #p-pedidosweb{display:none}
-#pwBox{margin:22px 0 14px}
 .pwTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.panel .pwTop h2{margin:0}
+.pwTop h3{margin:0;font-size:17px}
 .pwNuevo{background:var(--bad);color:var(--surface);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
 .pwTop .esp{flex:1}
-.pwTop input{flex:1 1 220px;width:auto;border:1px solid var(--line);border-radius:999px;padding:7px 12px;min-width:0;background:var(--surface);color:var(--ink)}
+.pwTop input{flex:0 1 340px;width:auto;border:1px solid var(--line);border-radius:999px;padding:7px 12px;min-width:200px;background:var(--surface);color:var(--ink)}
 .pwTabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:10px;overflow-x:auto}
 .pwTabs button{border:0;border-bottom:3px solid transparent;padding:8px 10px;font-weight:700;font-size:12.5px;letter-spacing:.03em;color:var(--ink-3);white-space:nowrap}
 .pwTabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.pwCols{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:14px;align-items:start}
 .pwLista{display:flex;flex-direction:column;gap:6px}
-@media (min-width:1000px){.pwLista{max-height:440px;overflow:auto;overscroll-behavior:contain;padding:1px}}
 .pwFila{text-align:left;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--surface);display:grid;grid-template-columns:1fr auto;gap:2px 8px;color:var(--ink)}
 .pwFila.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .pwFila b{font-size:14px}.pwFila .tot{font-weight:700;text-align:right}
 .pwFila small{color:var(--ink-3);font-size:12px}
-.pwFila>:nth-child(even){text-align:right}
 .pwEt{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
 .pwEt.nuevo{background:var(--ok);color:var(--surface)}
 .pwEt.inconfirmado{background:var(--warn-soft);color:var(--warn)}.pwEt.confirmado,.pwEt.aceptado{background:var(--ok-soft);color:var(--ok)}
 .pwEt.terminado{background:var(--surface-2);color:var(--ink-2)}.pwEt.rechazado{background:var(--bad-soft);color:var(--bad)}
 .pwMas{border:1px dashed var(--line);border-radius:10px;padding:8px;color:var(--ink-2)}
 .pwDet{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px;min-height:240px}
+.pwDet .vacio{color:var(--ink-3);text-align:center;padding:60px 10px}
 .pwCab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pwCab h3{margin:0;font-size:19px}
 .pwCab .esp{flex:1}
@@ -1062,7 +1061,6 @@ span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 
 .pwArt td{border-bottom:1px solid var(--line);padding:7px 4px;vertical-align:middle}
 .pwArt .n{text-align:right;white-space:nowrap}
 .pwArt input{width:84px;text-align:right}.pwArt input.cant{width:56px}
-@media (max-width:460px){.pwArt input{width:64px}.pwArt input.cant{width:42px}}
 .pwArt .sku{font-size:11.5px;color:var(--ink-3)}
 .pwArt .quita{color:var(--bad);font-weight:700;padding:2px 6px}
 .pwAgrega{position:relative;margin-top:8px}
@@ -1078,6 +1076,16 @@ span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 
 .pwPie textarea{flex:1;min-height:40px}
 .pwAviso{font-size:12.5px;color:var(--ink-3);margin:6px 0}
 .pwAviso.mal{color:var(--bad)}
+.pwLogin{max-width:360px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface)}
+.pwLogin input{width:100%;margin:5px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+.pwAtras{display:none}
+@media (max-width:760px){
+  .pwCols{grid-template-columns:1fr}
+  .pwCols.detalle .pwLista,.pwCols.detalle .pwMasBox{display:none}
+  .pwCols:not(.detalle) .pwDet{display:none}
+  .pwAtras{display:inline-block}
+  .pwTop input{min-width:0;flex:1}
+}
 
 /* costos: margen y pedidos eBay */
 #lcMargen .mgFila{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--ink-2);margin-top:3px;font-variant-numeric:tabular-nums}
@@ -1188,14 +1196,6 @@ span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 
     <div class="vsBusca"><input type="search" id="vsBuscar" placeholder="Buscar SKU en estas ventas (ej. 2953-20 o 48-11-1850)" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"></div>
     <div class="lista" id="ventas"></div>
     <div class="sub" id="ventasPie"></div>
-    <div id="pwBox" class="hidden">
-      <div class="pwTop"><h2>Pedidos web</h2><span class="pwNuevo hidden" id="pwNuevos"></span>
-        <input id="pwBusca" type="search" placeholder="Buscar folio, nombre, teléfono o SKU" aria-label="Buscar pedidos"></div>
-      <div class="pwTabs" id="pwTabs"></div>
-      <div class="pwAviso" id="pwAviso">Cargando pedidos…</div>
-      <div class="pwLista" id="pwLista"></div>
-      <button type="button" class="pwMas hidden" id="pwMas">Cargar más pedidos</button>
-    </div>
   </section>
 
   <section class="panel ancho" id="p-criticos">
@@ -1467,7 +1467,28 @@ span.ctThumb{background:linear-gradient(135deg,var(--surface-2) 47%,var(--line) 
       <div id="ctProd"></div>
     </div>
   </section>
-  <section class="panel" id="p-pedidosweb"><div class="pwDet" id="pwDet"></div></section>
+  <section class="panel" id="p-pedidosweb">
+    <h2>Pedidos web</h2>
+    <div id="pwLogin" class="pwLogin hidden">
+      <b>Entra a los pedidos web</b>
+      <div class="pwAviso">Es el usuario del proyecto «makmex-clientes» (aparte del tablero). Solo se pide una vez.</div>
+      <input id="pwCorreo" type="email" autocomplete="username" placeholder="Correo">
+      <input id="pwClave" type="password" autocomplete="current-password" placeholder="Contraseña">
+      <button type="button" class="pwBtn lleno" id="pwEntrar">Entrar</button>
+      <div class="pwAviso mal" id="pwLoginError"></div>
+    </div>
+    <div id="pwApp" class="hidden">
+      <div class="pwTop"><h3>Todos pedidos</h3><span class="pwNuevo hidden" id="pwNuevos"></span><span class="esp"></span>
+        <input id="pwBusca" type="search" placeholder="Buscar folio, nombre, teléfono o SKU" aria-label="Buscar pedidos">
+        <button type="button" class="pwBtn" id="pwSalir" title="Cerrar la sesión de pedidos web">Salir</button></div>
+      <div class="pwTabs" id="pwTabs"></div>
+      <div class="pwAviso" id="pwAviso"></div>
+      <div class="pwCols" id="pwCols">
+        <div><div class="pwLista" id="pwLista"></div><div class="pwMasBox"><button type="button" class="pwMas hidden" id="pwMas">Cargar más pedidos</button></div></div>
+        <div class="pwDet" id="pwDet"><div class="vacio">Elige un pedido de la lista.</div></div>
+      </div>
+    </div>
+  </section>
   <section class="panel" id="p-inventario">
     <h2>Hacer inventario <small id="invResumen"></small></h2>
     <div id="icBloque"></div>
@@ -1637,7 +1658,7 @@ async function iniciar() {
   sb.auth.onAuthStateChange((_e, s) => { sesion = s; if (!s) mostrarLogin(); });
   if (sesion) arrancar(); else mostrarLogin();
 }
-function mostrarLogin() { pwSalir(); clearInterval(temporizador); $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); }
+function mostrarLogin() { clearInterval(temporizador); $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); }
 function mostrarError(m) { const e = $("#loginError"); e.textContent = m; e.classList.remove("hidden"); }
 $("#formLogin").addEventListener("submit", async ev => {
   ev.preventDefault(); $("#btnEntrar").disabled = true; $("#loginError").classList.add("hidden");
@@ -5133,7 +5154,7 @@ $("#ctPanA").addEventListener("click", ev => {
 /* ---------------- pedidos web (estilo QuickSell; proyecto makmex-clientes) ---------------- */
 const PWC = (window.TABLERO_CONFIG || {}).clientes || {url: "https://bdtpftvonfxkjbatdooq.supabase.co", llave: "sb_publishable_jf1G1nGbBrLgqr56bfHLYw_Eh014zqy"};
 const PW = {sb: null, sesion: null, lista: [], conteo: {}, nuevos: 0, estado: "todo", buscar: "", hay_mas: false, sel: null,
-            doc: null, sucio: false, error: "", cargando: 0, otra: 0, tBusca: null};
+            doc: null, sucio: false, error: "", cargando: 0, timer: null, tBusca: null};
 const PW_TABS = [["todo", "TODO"], ["confirmado", "CONFIRMADO"], ["aceptado", "ACEPTADO"], ["terminado", "TERMINADO"],
                  ["inconfirmado", "INCONFIRMADO"], ["rechazado", "RECHAZADO"]];
 const PW_EST = {inconfirmado: "Inconfirmado", confirmado: "Confirmado", aceptado: "Aceptado", terminado: "Terminado", rechazado: "Rechazado"};
@@ -5147,32 +5168,13 @@ const PW_LOTE = 50;
 function pwCliente() {
   if (PW.sb) return PW.sb;
   if (!window.supabase || !PWC.url || !PWC.llave) return null;
-  try { localStorage.removeItem("mk-pedidos-web"); } catch (e) {}   // la sesión guardada del login de antes
-  PW.sb = window.supabase.createClient(PWC.url, PWC.llave, {auth: {persistSession: false, autoRefreshToken: true, storageKey: "mk-pedidos-web"}});
+  PW.sb = window.supabase.createClient(PWC.url, PWC.llave, {auth: {persistSession: true, autoRefreshToken: true, storageKey: "mk-pedidos-web"}});
   PW.sb.auth.onAuthStateChange((_e, s) => { PW.sesion = s; });
   return PW.sb;
 }
-// La sesión del tablero se cambia por una de makmex-clientes (Edge Function pase-tablero): sin segundo login
-async function pwEntrar() {
-  const {data: c} = await sb.auth.getSession();
-  if (!c.session) return;
-  const {data, error} = await PW.sb.functions.invoke("pase-tablero", {body: {token: c.session.access_token}});
-  if (error) {
-    const st = error.context && error.context.status;
-    throw new Error(st === 404 ? "falta desplegar pase-tablero en makmex-clientes" : st === 403 ? "esta cuenta no puede ver los pedidos (solo Emilio)"
-      : "no se pudo comprobar tu sesión; se reintenta solo");
-  }
-  const r = await PW.sb.auth.verifyOtp({token_hash: data.pase, type: "recovery"});
-  if (r.error) throw r.error;
-  PW.sesion = r.data.session;
-  if (!sesion) pwSalir();   // cerró el tablero mientras llegaba el pase
-}
-function pwSalir() {
-  if (PW.sb && PW.sesion) PW.sb.auth.signOut({scope: "local"}).catch(() => {});
-  Object.assign(PW, {sesion: null, lista: [], conteo: {}, nuevos: 0, sel: null, doc: null, sucio: false, error: ""});
-  $("#pwBox").classList.add("hidden"); $("#pwLista").innerHTML = ""; $("#pwDet").innerHTML = "";
-}
 function pwResumen() {
+  if (PW.error) return PW.error;
+  if (!PW.sesion) return "carritos de makmex.com y HandyMan · entra con tu usuario de pedidos";
   const t = Object.values(PW.conteo).reduce((a, b) => a + Number(b || 0), 0);
   return (PW.nuevos ? PW.nuevos + " nuevo" + (PW.nuevos > 1 ? "s" : "") + " · " : "") + t + " pedido" + (t === 1 ? "" : "s") +
          (PW.conteo.inconfirmado ? " · " + PW.conteo.inconfirmado + " por confirmar" : "");
@@ -5183,37 +5185,27 @@ function pwError(e) {
   if (/Solo Emilio/.test(m)) return "esta cuenta no puede ver los pedidos (solo Emilio)";
   return m;
 }
-async function pwRpcLista(antes, limite) {
-  const {data, error} = await PW.sb.rpc("pedido_web_lista", {p_estado: PW.estado, p_buscar: PW.buscar, p_antes_de: antes || null, p_limite: limite});
+async function pwRpcLista(antes) {
+  const {data, error} = await PW.sb.rpc("pedido_web_lista", {p_estado: PW.estado, p_buscar: PW.buscar, p_antes_de: antes || null, p_limite: PW_LOTE});
   if (error) throw error;
   return data || {};
 }
 async function pwCargar(mas) {
-  $("#pwBox").classList.toggle("hidden", !esDueno());
-  if (!esDueno()) return;
-  if (PW.cargando) { PW.otra = 1; return; }   // cambió la pestaña o el buscador a media carga: se repite al terminar
-  if (!pwCliente()) { PW.error = "falta la configuración del proyecto de clientes"; pwPintarLista(); return; }
+  if (!esDueno() || PW.cargando) return;
+  const sb = pwCliente(); if (!sb) { PW.error = "falta la configuración del proyecto de clientes"; pwPintar(); return; }
+  if (!PW.sesion) { const {data} = await sb.auth.getSession(); PW.sesion = data.session; }
+  if (!PW.sesion) { pwPintar(); return; }
   PW.cargando = 1;
   try {
-    if (!PW.sesion) await pwEntrar();
-    if (PW.sesion) {
-      const antes = mas && PW.lista.length ? PW.lista[PW.lista.length - 1].id : null;
-      // al refrescar se piden también las páginas ya abiertas. shortcut: la base topa en 200; con más abiertos se vuelve a 200
-      const limite = antes ? PW_LOTE : Math.min(200, Math.max(1, Math.ceil(PW.lista.length / PW_LOTE)) * PW_LOTE);
-      const r = await pwRpcLista(antes, limite), nuevos = r.pedidos || [];
-      if (PW.sesion) {   // si cerró sesión mientras llegaba, no se pinta
-        PW.lista = antes ? PW.lista.concat(nuevos) : nuevos;
-        PW.hay_mas = nuevos.length === limite; PW.conteo = r.conteo || {}; PW.nuevos = Number(r.nuevos || 0); PW.error = "";
-      }
-    }
+    const antes = mas && PW.lista.length ? PW.lista[PW.lista.length - 1].id : null;
+    const r = await pwRpcLista(antes);
+    const nuevos = r.pedidos || [];
+    PW.lista = mas ? PW.lista.concat(nuevos) : nuevos;
+    PW.hay_mas = nuevos.length === PW_LOTE; PW.conteo = r.conteo || {}; PW.nuevos = Number(r.nuevos || 0); PW.error = "";
+    if (PW.sel && !PW.sucio) { const x = PW.lista.find(p => p.id === PW.sel.id); if (x) { PW.sel = x; PW.doc = pwDoc(x); } }
   } catch (e) { PW.error = pwError(e); }
   PW.cargando = 0;
-  if (!PW.sesion && !PW.error) return;
-  // el detalle abierto solo se repinta si el pedido cambió y no se está escribiendo en él
-  const x = PW.sel && PW.lista.find(p => p.id === PW.sel.id);
-  if (x && !PW.sucio && x.actualizado !== PW.sel.actualizado && !$("#pwDet").contains(document.activeElement)) { PW.sel = x; PW.doc = pwDoc(x); pwPintarDet(); }
-  pwPintarLista();
-  if (PW.otra) { PW.otra = 0; pwCargar(); }
+  pwPintar();
 }
 function pwHace(iso) {
   const m = Math.max(0, (Date.now() - new Date(iso).getTime()) / 60000);
@@ -5230,27 +5222,28 @@ function pwDoc(p) {
                                             xb: Number(i.xb || 0), nota: i.nota || ""})),
           iva: p.iva || "inc", desc: Number(p.descuento || 0), envio: Number(p.envio || 0), nombre: p.nombre || "", nota: p.nota || ""};
 }
-function pwAvisar() {
-  $("#pwAviso").textContent = PW.error ? "⚠ " + PW.error : PW.sucio ? "Hay cambios sin guardar en el pedido " + PW.sel.folio + "." : "";
-  $("#pwAviso").classList.toggle("mal", !!PW.error);
-}
-function pwPintar() { pwPintarLista(); pwPintarDet(); }
-function pwPintarLista() {
-  $("#pwNuevos").textContent = PW.nuevos + " Nuevo" + (PW.nuevos > 1 ? "s" : ""); $("#pwNuevos").classList.toggle("hidden", !PW.nuevos);
+function pwPintar() {
+  const dentro = !!PW.sesion;
+  $("#pwLogin").classList.toggle("hidden", dentro); $("#pwApp").classList.toggle("hidden", !dentro);
+  if (typeof opPintarMenu === "function") opPintarMenu();
+  if (!dentro) return;
+  $("#pwNuevos").textContent = PW.nuevos + " Nuevo"; $("#pwNuevos").classList.toggle("hidden", !PW.nuevos);
   const tot = Object.values(PW.conteo).reduce((a, b) => a + Number(b || 0), 0);
   $("#pwTabs").innerHTML = PW_TABS.map(([k, t]) => '<button type="button" data-e="' + k + '" class="' + (PW.estado === k ? "on" : "") + '">' + t +
     ' (' + (k === "todo" ? tot : Number(PW.conteo[k] || 0)) + ')</button>').join("");
-  pwAvisar();
+  $("#pwAviso").textContent = PW.error ? "⚠ " + PW.error : ""; $("#pwAviso").classList.toggle("mal", !!PW.error);
   $("#pwLista").innerHTML = PW.lista.map(p => '<button type="button" class="pwFila' + (PW.sel && PW.sel.id === p.id ? " on" : "") + '" data-id="' + p.id + '">' +
       '<b>Pedido #' + esc(p.folio) + '</b><span class="tot">' + pesosC(p.total) + '</span>' +
       '<small>' + esc(p.nombre || pwTelVer(p)) + '</small><span>' + (p.nuevo ? '<span class="pwEt nuevo">Nuevo</span>' : '<span class="pwEt ' + esc(p.estado) + '">' + esc(PW_EST[p.estado] || p.estado) + '</span>') + '</span>' +
       '<small>' + Number(p.renglones || (p.items || []).length) + ' artículo' + (Number(p.renglones || (p.items || []).length) === 1 ? "" : "s") + ' · ' + esc(pwHace(p.creado)) + '</small><small>' + esc(pwMarca(p)) + '</small></button>').join("")
-    || (PW.error ? "" : '<div class="pwAviso">' + (PW.buscar ? "Ningún pedido coincide con «" + esc(PW.buscar) + "»." : "Todavía no hay pedidos aquí.") + '</div>');
+    || '<div class="pwAviso">' + (PW.buscar ? "Ningún pedido coincide con «" + esc(PW.buscar) + "»." : "Todavía no hay pedidos aquí.") + '</div>';
   $("#pwMas").classList.toggle("hidden", !PW.hay_mas);
+  pwPintarDet();
 }
 function pwPintarDet() {
   const p = PW.sel, d = PW.doc, el = $("#pwDet");
-  if (!p || !d) { el.innerHTML = ""; return; }
+  $("#pwCols").classList.toggle("detalle", !!p);
+  if (!p || !d) { el.innerHTML = '<div class="vacio">Elige un pedido de la lista.</div>'; return; }
   const c = czCuentas(d);
   const filas = d.items.map((i, k) => '<tr data-k="' + k + '"><td>' + fotoHtml(i.sku) + '</td>' +
       '<td><b>' + esc(i.nombre || i.sku) + '</b><div class="sku">SKU: ' + esc(i.sku) + '</div>' + czExHtml(CZ_IX[i.sku] || {sku: i.sku}) +   // tiendas con pieza: para armar la entrega
@@ -5259,7 +5252,7 @@ function pwPintarDet() {
       '<td class="n"><input class="cant" type="number" min="1" max="99" step="1" value="' + i.n + '" aria-label="Cantidad de ' + esc(i.sku) + '"></td>' +
       '<td class="n"><b>' + pesosC(i.precio * i.n) + '</b></td><td><button type="button" class="quita" title="Quitar">✕</button></td></tr>').join("");
   el.innerHTML =
-    '<div class="pwCab"><h3>Pedido #' + esc(p.folio) + '</h3>' +
+    '<div class="pwCab"><button type="button" class="pwBtn pwAtras" id="pwAtras">‹ Pedidos</button><h3>Pedido #' + esc(p.folio) + '</h3>' +
       '<span class="pwEt ' + esc(p.estado) + '">' + esc(PW_EST[p.estado] || p.estado) + '</span><span class="esp"></span>' +
       '<select id="pwEstado" aria-label="Cambiar estado"><option value="">Cambiar estado…</option>' +
         Object.keys(PW_EST).filter(k => k !== p.estado).map(k => '<option value="' + k + '">' + PW_EST[k] + '</option>').join("") + '</select>' +
@@ -5296,17 +5289,16 @@ function pwPintarDet() {
     '<div class="pwAviso" id="pwDetAviso">' + (PW.sucio ? "Hay cambios sin guardar." : "") + '</div>';
 }
 async function pwAbrir(id) {
-  if (PW.sucio && PW.sel.id === id) { opAbrir("pedidosweb"); return; }   // sigue a medias: se reabre tal cual
   if (PW.sucio && !confirm("Hay cambios sin guardar en el pedido " + PW.sel.folio + ". ¿Descartarlos?")) return;
   const p = PW.lista.find(x => x.id === id); if (!p) return;
-  PW.sel = p; PW.doc = pwDoc(p); PW.sucio = false; pwPintar(); opAbrir("pedidosweb");
+  PW.sel = p; PW.doc = pwDoc(p); PW.sucio = false; pwPintar();
   if (!CZCAT) czCatalogo().then(() => { if (PW.sel === p) pwPintarDet(); }).catch(() => {});   // existencia publicada y «sobre pedido»
   if (p.nuevo) {
     const {error} = await PW.sb.rpc("pedido_web_visto", {p_id: p.id});
     if (!error) { p.nuevo = false; PW.nuevos = Math.max(0, PW.nuevos - 1); pwPintar(); }
   }
 }
-function pwSucio() { PW.sucio = true; pwAvisar(); const t = czCuentas(PW.doc).total; pwPintarDet(); return t; }
+function pwSucio() { PW.sucio = true; const t = czCuentas(PW.doc).total; pwPintarDet(); return t; }
 async function pwGuardar() {
   const d = PW.doc;
   const malo = d.items.find(i => !(i.n >= 1 && i.n <= 99 && Number.isInteger(i.n)) || !(i.precio >= 0));
@@ -5330,6 +5322,16 @@ function pwReemplaza(p) {
   PW.sel = p; PW.doc = pwDoc(p); pwPintar();
 }
 function pwArmar() {
+  pwCliente();
+  $("#pwEntrar").onclick = async () => {
+    const sb = pwCliente(); $("#pwLoginError").textContent = "";
+    if (!sb) { $("#pwLoginError").textContent = "Falta la configuración del proyecto de clientes."; return; }
+    const {data, error} = await sb.auth.signInWithPassword({email: $("#pwCorreo").value.trim(), password: $("#pwClave").value});
+    if (error) { $("#pwLoginError").textContent = /invalid/i.test(error.message || "") ? "Correo o contraseña incorrectos." : error.message; return; }
+    $("#pwClave").value = ""; PW.sesion = data.session; pwCargar();
+  };
+  $("#pwClave").addEventListener("keydown", ev => { if (ev.key === "Enter") $("#pwEntrar").click(); });
+  $("#pwSalir").onclick = async () => { await PW.sb.auth.signOut(); PW.sesion = null; PW.lista = []; PW.sel = null; PW.doc = null; PW.sucio = false; pwPintar(); };
   $("#pwTabs").addEventListener("click", ev => { const b = ev.target.closest("button[data-e]"); if (!b) return; PW.estado = b.dataset.e; pwCargar(); });
   $("#pwBusca").addEventListener("input", () => { clearTimeout(PW.tBusca); PW.tBusca = setTimeout(() => { PW.buscar = $("#pwBusca").value.trim(); pwCargar(); }, 350); });
   $("#pwMas").onclick = () => pwCargar(true);
@@ -5337,6 +5339,7 @@ function pwArmar() {
   const det = $("#pwDet");
   det.addEventListener("click", async ev => {
     const t = ev.target, p = PW.sel; if (!p) return;
+    if (t.id === "pwAtras") { if (PW.sucio && !confirm("¿Descartar los cambios sin guardar?")) return; PW.sel = null; PW.doc = null; PW.sucio = false; pwPintar(); return; }
     const menu = id => ["pwMenuC", "pwMenuE", "pwMenuM"].forEach(m => $("#" + m).classList.toggle("hidden", m !== id || !$("#" + m).classList.contains("hidden")));
     if (t.id === "pwContactar") { menu("pwMenuC"); return; }
     if (t.id === "pwEnviar") { menu("pwMenuE"); return; }
@@ -5374,7 +5377,7 @@ function pwArmar() {
     const t = ev.target, d = PW.doc; if (!d) return;
     if (t.id === "pwNombre" || t.id === "pwNota") {
       d[t.id === "pwNombre" ? "nombre" : "nota"] = t.value;
-      if (!PW.sucio) { PW.sucio = true; pwAvisar(); $("#pwGuardar").disabled = false; $("#pwEnviar").disabled = true; $("#pwDetAviso").textContent = "Hay cambios sin guardar."; }
+      if (!PW.sucio) { PW.sucio = true; $("#pwGuardar").disabled = false; $("#pwEnviar").disabled = true; $("#pwDetAviso").textContent = "Hay cambios sin guardar."; }
       return;
     }
     if (t.id === "pwAgrega") {
@@ -5384,6 +5387,8 @@ function pwArmar() {
       sug.classList.toggle("hidden", !r.length);
     }
   });
+  // mientras el panel está abierto (y sin cambios a medias) la lista se refresca cada minuto
+  PW.timer = setInterval(() => { if (OP.abierto && OP.actual === "pedidosweb" && PW.sesion && !PW.sucio && !document.hidden) pwCargar(); }, 60000);
 }
 pwArmar();
 /* ---------------- costos: margen y pedidos eBay (solo Emilio) ---------------- */
@@ -5611,7 +5616,7 @@ const OP = {abierto: false, actual: "", mods: [
   {id: "costos", t: "Costos: lotes y eBay", nodos: ["#p-costos"], ocultar: ["#p-costos > h2"], sub: () => lcResumen(), mal: () => !!LC.error, ver: () => esDueno()},
   {id: "recepcion", t: "Recepción de mercancía", nodos: ["#p-recepcion"], ocultar: ["#p-recepcion > h2"], sub: () => rcResumen(), mal: () => !!RC.error, ver: () => esDueno()},
   {id: "b1b", t: "Clientes top", nodos: ["#p-b1b"], ocultar: ["#p-b1b > h2"], sub: () => ctResumen(), mal: () => !!CT.error || ctSumas().vencido > 0, ver: () => esDueno()},
-  {id: "pedidosweb", t: "Pedido web", suelto: 1, nodos: ["#p-pedidosweb"], sub: () => pwResumen(), ver: () => esDueno()},
+  {id: "pedidosweb", t: "Pedidos web", nodos: ["#p-pedidosweb"], ocultar: ["#p-pedidosweb > h2"], sub: () => pwResumen(), mal: () => PW.nuevos > 0, ver: () => esDueno()},
   {id: "personas", t: "Personas y PIN", nodos: ["#secPersonas"], sub: () => "solo el dueño", ver: () => !$("#secPersonas").classList.contains("hidden")}
 ]};
 (function opMover() {
@@ -5624,20 +5629,18 @@ const OP = {abierto: false, actual: "", mods: [
   }
 })();
 function opVisible(m) { return !m.ver || m.ver(); }
-// m.suelto: no sale en el menú; lo abre un renglón del tablero principal y al cerrarlo se regresa ahí
-const opSuelto = () => OP.mods.some(m => m.id === OP.actual && m.suelto);
 function opPintarMenu() {
   const huecos = (($("#crRes") || {}).textContent || "").match(/(\d+) huecos?/);
   $("#cntOpc").textContent = huecos ? huecos[1] : ""; $("#cntOpc").classList.toggle("hidden", !huecos || huecos[1] === "0");
   $("#cntOpc").title = huecos ? huecos[0] + " en Críticos para kits" : "";
   if (!OP.abierto || OP.actual) return;
-  $("#opMenu").innerHTML = OP.mods.filter(m => !m.suelto && opVisible(m)).map(m => { const s = m.sub();
+  $("#opMenu").innerHTML = OP.mods.filter(opVisible).map(m => { const s = m.sub();
     return '<button type="button" data-op="' + m.id + '"><span class="tx"><b>' + esc(m.t) + '</b><small' + (m.mal && m.mal() ? ' class="mal"' : '') + '>' + esc(s || "—") + '</small></span><span class="fl">›</span></button>'; }).join("");
 }
 function opVer(id) {
   const m = OP.mods.find(x => x.id === id && opVisible(x)); OP.actual = m ? id : "";
   $("#opPanel").classList.toggle("mod", !!m);
-  $("#opMenu").classList.toggle("hidden", !!m); $("#opAtras").classList.toggle("hidden", !m || !!m.suelto);
+  $("#opMenu").classList.toggle("hidden", !!m); $("#opAtras").classList.toggle("hidden", !m);
   document.querySelectorAll("#opCuerpo .opMod").forEach(c => c.classList.toggle("activo", !!m && c.dataset.op === id));
   if (m) { $("#opCuerpo").querySelectorAll('.opMod[data-op="' + id + '"] details.sec').forEach(d => { d.open = true; }); }
   $("#opTit").innerHTML = m ? esc(m.t) + '<small>' + esc(m.sub() || "") + '</small>' : 'Opciones<small>módulos fuera del tablero principal</small>';
@@ -5663,7 +5666,7 @@ document.addEventListener("keydown", ev => {
   if (ev.key !== "Escape" || !OP.abierto) return;
   // si hay otra capa a pantalla completa abierta (verificación, envío, surtido, precio…), Esc es de ella
   if ($("#cajon").classList.contains("abierto") || !$("#pinVelo").classList.contains("hidden") || document.querySelector('[id$="Capa"]:not(.hidden)')) return;
-  if (OP.actual && !opSuelto()) opVer(""); else opCerrar();
+  if (OP.actual) opVer(""); else opCerrar();
 }, true);
 
 /* ---------------- cajón ---------------- */
