@@ -1582,8 +1582,18 @@ const GRADOS = ["AA", "A", "B", "C", "D", "E", "F"];
 const ESPECIAL = /-(DR|DEF|INC|BR|ER)$/i;                // piezas dañadas, incompletas o por revisar: no entran al reparto
 const CADA_S = 30, CADA_S_REPARTO = 120, CADA_S_DINERO = 600, TARDE_MIN = 6, CAIDO_MIN = 15, CANDADO_MIN = 15;
 const $ = s => document.querySelector(s);
-const pesos = n => "$" + Math.round(n || 0).toLocaleString("es-MX");
-const pesosC = n => "$" + (Number(n || 0)).toLocaleString("es-MX", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+// el signo va antes del $: «-$6,680», no «$-6,680»
+const pesos = n => { const r = Math.round(Math.abs(n || 0)); return (n < 0 && r ? "-$" : "$") + r.toLocaleString("es-MX"); };
+const pesosC = n => { const v = Math.abs(Number(n || 0)); return (Number(n) < 0 && v >= .005 ? "-$" : "$") + v.toLocaleString("es-MX", {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
+const pl = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);   // «1 pza» / «2 pzas»
+// SICAR a veces no devuelve el detalle: sin esto la hoja pinta «Artículos» vacío y al pie el total, sin explicar nada
+const SIN_DET = '<div class="vacio">SICAR no dio el detalle de este folio; revísalo directo en SICAR.</div>';
+// el error que devuelve la base no le dice nada a quien está en la tienda
+const errHumano = e => { const m = String((e && e.message) || e);
+  return /PGRST|schema cache|does not exist|no existe|404/i.test(m) ? "La base todavía no tiene lista esa consulta; avísale a la oficina."
+    : /Failed to fetch|NetworkError|network|load failed/i.test(m) ? "No hay conexión con la base; revisa el internet y vuelve a abrir la hoja."
+    : /sesion|JWT|expired/i.test(m) ? "La sesión caducó; vuelve a entrar."
+    : m; };
 const hoyStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const hora = f => (f || "").slice(11, 16);
 const nombreCliente = n => (!n || /^p[úu]blico\s+en\s+general$/i.test(n.trim())) ? "Público en general" : n;
@@ -1726,7 +1736,7 @@ async function refrescar(primera) {
     rCalcula();
   } catch (e) {
     if (e.message === "sesion") { await sb.auth.signOut(); mostrarLogin(); return; }
-    $("#avisos").innerHTML = '<div class="aviso bad">No se pudo leer la base central: ' + esc(e.message) + '</div>';
+    $("#avisos").innerHTML = '<div class="aviso bad">No se pudo leer la base central: ' + esc(errHumano(e)) + '</div>';
   }
 }
 
@@ -1789,7 +1799,7 @@ function pintarVentas() {
     const cli = v.cli_id != null ? D.clientes[v.suc + ":" + v.cli_id] : null;
     return '<button class="fila' + rClase(v) + '" data-suc="' + v.suc + '" data-id="' + v.ven_id + '"><div class="h num">' + hora(v.fecha) + '</div><div class="q"><div class="a">' + esc(nombreCliente(cli)) +
       (v.status !== 1 ? '<span class="etq cancel">cancelada</span>' : "") + rEtiq(v) + (!UI.filtroSuc ? '<span class="etq suc">' + SUCS[v.suc] + '</span>' : "") + '</div><div class="b">' +
-      v.renglones + (v.renglones === 1 ? " artículo" : " artículos") + " · " + Number(v.piezas) + " pzas" + (Number(v.descuento) ? " · desc. " + pesos(v.descuento) : "") + (v.comprobante ? " · " + v.comprobante : "") +
+      v.renglones + (v.renglones === 1 ? " artículo" : " artículos") + " · " + pl(Number(v.piezas), "pza", "pzas") + "" + (Number(v.descuento) ? " · desc. " + pesos(v.descuento) : "") + (v.comprobante ? " · " + v.comprobante : "") +
       '</div></div><div class="m num">' + pesos(v.total) + '</div></button>';
   }).join("") : '<div class="vacio">' + rSinVentas() + (UI.filtroSuc ? " en " + SUCS[UI.filtroSuc] : "") + '.</div>';
   $("#ventas").querySelectorAll(".fila").forEach(b => b.addEventListener("click", () => abrirVenta(+b.dataset.suc, +b.dataset.id)));
@@ -1807,14 +1817,14 @@ async function abrirVenta(suc, id) {
       q("sicar_venta_pago", "select=tipo,total,borrado&suc=eq." + suc + "&ven_id=eq." + id)]);
     const cli = v.cli_id != null ? nombreCliente(D.clientes[suc + ":" + v.cli_id] || "cliente " + v.cli_id) : "Público en general";
     let h = '<div class="kv"><span class="k">Cliente</span><span class="v">' + esc(cli) + '</span></div>';
-    h += '<h4>Artículos</h4>' + det.map(d => '<div class="art' + (d.borrado ? " borrado" : "") + '">' + fotoHtml(d.clave) + '<div><div class="c">' + esc(d.clave) + '</div><div class="d">' + esc(d.descripcion) + '</div></div><div class="i num">' + pesosC(d.importe) + '<small>' + Number(d.cantidad) + " × " + pesosC(d.precio) + (Number(d.descuento) ? " · desc. " + pesosC(d.descuento) : "") + '</small></div></div>').join("");
+    h += '<h4>Artículos</h4>' + (det.length ? "" : SIN_DET) + det.map(d => '<div class="art' + (d.borrado ? " borrado" : "") + '">' + fotoHtml(d.clave) + '<div><div class="c">' + esc(d.clave) + '</div><div class="d">' + esc(d.descripcion) + '</div></div><div class="i num">' + pesosC(d.importe) + '<small>' + Number(d.cantidad) + " × " + pesosC(d.precio) + (Number(d.descuento) ? " · desc. " + pesosC(d.descuento) : "") + '</small></div></div>').join("");
     if (Number(v.descuento)) h += '<div class="kv"><span class="k">Antes de descuento</span><span class="v num">' + pesosC(Number(v.total) + Number(v.descuento)) + '</span></div>';
     if (Number(v.descuento)) h += '<div class="kv"><span class="k">Descuento</span><span class="v num">− ' + pesosC(v.descuento) + '</span></div>';
     h += rCajon(v, det);
     h += '<div class="kv"><span class="k">Total</span><span class="v total num">' + pesosC(v.total) + '</span></div>';
     h += '<h4>Forma de pago</h4>' + (pag.length ? pag.filter(p => !p.borrado).map(p => '<div class="kv"><span class="k">' + esc(p.tipo || "pago") + '</span><span class="v num">' + pesosC(p.total) + '</span></div>').join("") : '<div class="vacio">Sin pagos registrados.</div>');
     $("#cajonCuerpo").innerHTML = h;
-  } catch (e) { $("#cajonCuerpo").innerHTML = '<div class="aviso bad">No se pudo cargar el detalle: ' + esc(e.message) + '</div>'; }
+  } catch (e) { $("#cajonCuerpo").innerHTML = '<div class="aviso bad">No se pudo cargar el detalle: ' + esc(errHumano(e)) + '</div>'; }
 }
 
 /* ---------------- regla de reparto ---------------- */
@@ -1932,7 +1942,7 @@ function pintarReparto() {
     (UI.destino === 0 ? '<b>' + e.piezas + (e.piezas === 1 ? " pza" : " pzas") + '</b>en Denmor' : '<b>' + (e.precio ? pesos(e.precio) : "—") + '</b>CEDIS tiene ' + e.cedis + " de " + e.total) + '</div></div>').join("")
     : '<div class="vacio">' + (UI.destino === -2 ? 'Denmor no tiene modelos repetidos.' : 'Nada que mandar aquí por ahora.') + '</div>';
   envPintarAviso(); spPintarAviso();
-  $("#repartoPie").textContent = hmpNota(R) + "Calculado a las " + R.hora.toLocaleTimeString("es-MX", {hour: "2-digit", minute: "2-digit"}) + " con las existencias de las 4 tiendas y lo que va en camino · " + R.modelos + " modelos · se recalcula cada " + (CADA_S_REPARTO / 60) + " min";
+  $("#repartoPie").textContent = hmpNota(R) + "Calculado a las " + R.hora.toLocaleTimeString("es-MX", {hour: "2-digit", minute: "2-digit"}) + " con las existencias de las 4 tiendas y lo que va en camino · " + pl(R.modelos, "modelo", "modelos") + " · se recalcula cada " + (CADA_S_REPARTO / 60) + " min";
 }
 
 
@@ -2070,8 +2080,8 @@ async function pintarCriticos() {
   const F = crCalcula(); if (!F) { $("#crTabla").innerHTML = '<div class="vacio">La regla de kits no trae baterías ni cargadores.</div>'; return; }
   const conFalta = F.filter(f => f.ceros), kitsRiesgo = conFalta.reduce((a, f) => a + f.kits, 0);
   const huecos = F.reduce((a, f) => a + f.ceros, 0), ultimas = F.reduce((a, f) => a + f.unas, 0);
-  $("#crRes").innerHTML = F.length + " modelos críticos (" + F.filter(f => f.tipo === "bat").length + " baterías, " + F.filter(f => f.tipo === "car").length + " cargadores) · " +
-    (huecos ? '<b class="mal">' + huecos + (huecos === 1 ? " hueco" : " huecos") + '</b> (tienda en cero) en ' + conFalta.length + " modelos" : '<b>ninguna tienda en cero</b>') +
+  $("#crRes").innerHTML = (F.length === 1 ? "1 modelo crítico (" : F.length + " modelos críticos (") + F.filter(f => f.tipo === "bat").length + " baterías, " + F.filter(f => f.tipo === "car").length + " cargadores) · " +
+    (huecos ? '<b class="mal">' + huecos + (huecos === 1 ? " hueco" : " huecos") + '</b> (tienda en cero) en ' + pl(conFalta.length, "modelo", "modelos") : '<b>ninguna tienda en cero</b>') +
     (ultimas ? ' · <b class="ojo">' + ultimas + (ultimas === 1 ? " tienda con la última pieza" : " con la última pieza") + '</b>' : "") +
     ' · cuenta piezas AA + A, como la hoja.';
   const ver = F.filter(f => CR.filtro === "todo" || (CR.filtro === "falta" && (f.ceros || f.unas)) || f.tipo === CR.filtro);
@@ -2323,10 +2333,10 @@ function pintarTraspasos() {
   const hoy = new Date(hoyStr() + "T00:00:00");
   const T = D.traspasos.map(t => ({...t, dias: Math.round((hoy - new Date(t.fecha + "T00:00:00")) / 86400000)})).sort((a, b) => b.dias - a.dias);
   const pz = T.reduce((a, t) => a + Number(t.piezas || 0), 0);
-  $("#trasResumen").textContent = T.length ? T.length + " en camino · " + pz + " piezas" : "";
+  $("#trasResumen").textContent = T.length ? T.length + " en camino · " + pl(pz, "pieza", "piezas") : "";
   $("#cntTras").textContent = T.length; $("#cntTras").classList.toggle("hidden", !T.length);
   $("#traspasos").innerHTML = T.length ? T.map(t => '<button class="tras' + (t.dias > 14 ? " viejo" : t.dias > 3 ? " tarde" : "") + '" data-suc="' + t.suc + '" data-id="' + t.tra_id + '"><div><div class="ruta">' + esc(SUCS[t.suc_ori] || t.alias_ori) +
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>' + esc(SUCS[t.suc_des] || t.alias_des) + '</div><div class="f">folio ' + t.folio + " · " + Number(t.piezas || 0) + " pzas · salió el " + thF(t.fecha) + '</div></div><div class="dias num">' + t.dias + '<small>' + (t.dias === 1 ? "día" : "días") + '</small></div></button>').join("")
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>' + esc(SUCS[t.suc_des] || t.alias_des) + '</div><div class="f">folio ' + t.folio + " · " + pl(Number(t.piezas || 0), "pza", "pzas") + " · salió el " + thF(t.fecha) + '</div></div><div class="dias num">' + t.dias + '<small>' + (t.dias === 1 ? "día" : "días") + '</small></div></button>').join("")
     : '<div class="vacio">No hay traspasos en camino.</div>';
   $("#traspasos").querySelectorAll(".tras").forEach(b => b.addEventListener("click", () => abrirTraspaso(+b.dataset.suc, +b.dataset.id)));
 }
@@ -2335,12 +2345,12 @@ async function abrirTraspaso(suc, id) {
   abrirCajon("Folio " + t.folio, (SUCS[t.suc_ori] || t.alias_ori) + " → " + (SUCS[t.suc_des] || t.alias_des) + " · salió el " + thF(t.fecha), '<div class="vacio">Cargando…</div>');
   try {
     const det = await q("sicar_traspaso_detalle", "select=clave,descripcion,cantidad,borrado&suc=eq." + suc + "&tra_id=eq." + id + "&order=orden");
-    $("#cajonCuerpo").innerHTML = '<div class="kv"><span class="k">Estado</span><span class="v">' + esc(thEstadoTxt(t)) + '</span></div><h4>Artículos</h4>' +
+    $("#cajonCuerpo").innerHTML = '<div class="kv"><span class="k">Estado</span><span class="v">' + esc(thEstadoTxt(t)) + '</span></div><h4>Artículos</h4>' + (det.length ? "" : SIN_DET) +
       det.map(d => '<div class="art' + (d.borrado ? " borrado" : "") + '">' + fotoHtml(d.clave) + '<div><div class="c">' + esc(d.clave) + '</div><div class="d">' + esc(d.descripcion) + '</div></div><div class="i num">' + Number(d.cantidad) + ' pz</div></div>').join("") +
       '<div class="kv"><span class="k">Piezas</span><span class="v total num">' + Number(t.piezas || 0) + '</span></div>';
     if (trasConPrecio(t)) await trasPrecios(det);
     pdfCajon = () => pdfTraspaso(t, det); $("#btnPdfCajon").classList.remove("hidden");
-  } catch (e) { $("#cajonCuerpo").innerHTML = '<div class="aviso bad">' + esc(e.message) + '</div>'; }
+  } catch (e) { $("#cajonCuerpo").innerHTML = '<div class="aviso bad">No se pudo cargar el detalle: ' + esc(errHumano(e)) + '</div>'; }
 }
 
 
@@ -2409,11 +2419,11 @@ function thPintar() {
   const L = thFiltrar(), pz = L.filter(t => Number(t.status) !== -1).reduce((a, t) => a + Number(t.piezas || 0), 0);
   const cuenta = st => L.filter(t => Number(t.status) === st).length;
   $("#thRes").textContent = L.length + (L.length === 1 ? " traspaso" : " traspasos") + " del " + thF(TH.de) + " al " + thF(TH.a) +
-    (L.length ? " · " + cuenta(2) + " aplicados · " + cuenta(1) + " en camino · " + cuenta(-1) + " cancelados · " + pz + " piezas (sin cancelados)" : "");
+    (L.length ? " · " + cuenta(2) + " aplicados · " + cuenta(1) + " en camino · " + cuenta(-1) + " cancelados · " + pl(pz, "pieza", "piezas") + " (sin cancelados)" : "");
   const ET = {"1": "En camino", "2": "Aplicado", "-1": "Cancelado"};
   $("#thLista").innerHTML = L.length ? L.map(t => { const st = String(Number(t.status));
     return '<button class="tras' + (st === "-1" ? " cancel" : "") + '" data-suc="' + t.suc + '" data-id="' + t.tra_id + '"><div><div class="ruta">' + esc(thNombre(t.suc_ori, t.alias_ori)) +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>' + esc(thNombre(t.suc_des, t.alias_des)) + '</div><div class="f num">folio ' + t.folio + " · " + Number(t.piezas || 0) + " pzas · envío " + thF(t.fecha) +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>' + esc(thNombre(t.suc_des, t.alias_des)) + '</div><div class="f num">folio ' + t.folio + " · " + pl(Number(t.piezas || 0), "pza", "pzas") + " · envío " + thF(t.fecha) +
       (st === "2" ? " · aplicación " + (t.fecha_apl ? thF(t.fecha_apl) : "sin fecha") : "") + (st === "-1" && t.fecha_can ? " · cancelado " + thF(t.fecha_can) : "") + '</div></div><span class="est e' + st + '">' + (ET[st] || "Estado " + st) + '</span></button>'; }).join("")
     : '<div class="vacio">' + (TH.filas.length ? "Ningún traspaso coincide con los filtros." : "No hubo traspasos en esas fechas.") + '</div>';
   $("#thLista").querySelectorAll(".tras").forEach(b => b.addEventListener("click", () => abrirTraspaso(+b.dataset.suc, +b.dataset.id)));
@@ -2473,7 +2483,7 @@ function vtPintarBarra(aviso) {
     return;
   }
   const sel = [...VT_SEL.values()], pz = sel.reduce((a, t) => a + Number(t.piezas || 0), 0);
-  b.innerHTML = '<span class="nota">' + (sel.length ? "<b>" + sel.length + (sel.length === 1 ? " traspaso" : " traspasos") + "</b> · " + pz + " piezas · folio" + (sel.length > 1 ? "s " : " ") + sel.map(t => t.folio).join(" + ") : "Toca los traspasos que vienen en la caja (puedes elegir varios).") + '</span>' +
+  b.innerHTML = '<span class="nota">' + (sel.length ? "<b>" + sel.length + (sel.length === 1 ? " traspaso" : " traspasos") + "</b> · " + pl(pz, "pieza", "piezas") + " · folio" + (sel.length > 1 ? "s " : " ") + sel.map(t => t.folio).join(" + ") : "Toca los traspasos que vienen en la caja (puedes elegir varios).") + '</span>' +
     '<button type="button" class="invbtn lleno" id="vtArrancar"' + (sel.length ? "" : " disabled") + '>Empezar verificación</button><button type="button" class="invbtn" id="vtCancelSel">Cancelar</button>' +
     (aviso ? '<div class="aviso bad">' + esc(aviso) + '</div>' : '');
   $("#vtArrancar").addEventListener("click", vtArrancar);
@@ -2571,7 +2581,7 @@ function vtPintarCapa(nueva) {
   const x = $("#vtIn"); if (!VT) { vtCerrarCapa(); return; }
   const tr = VT.tras, t = vtTot(), dest = vtNombreSuc(tr[0].suc_des, tr[0].alias_des);
   const rutas = [...new Set(tr.map(z => vtNombreSuc(z.suc_ori, z.alias_ori)))].join(", ") + " → " + dest;
-  const cab = '<h3>Verificación · folio' + (tr.length > 1 ? "s " : " ") + tr.map(z => z.folio).join(" + ") + '</h3><div class="vtSub">' + esc(rutas) + " · " + t.esp + " piezas según SICAR · empezada el " + vtFechaHora(VT.inicio) + '</div>';
+  const cab = '<h3>Verificación · folio' + (tr.length > 1 ? "s " : " ") + tr.map(z => z.folio).join(" + ") + '</h3><div class="vtSub">' + esc(rutas) + " · " + pl(t.esp, "pieza", "piezas") + " según SICAR · empezada el " + vtFechaHora(VT.inicio) + '</div>';
   if (VT.fin) { vtPintarResultado(x, cab); return; }
   const claves = Object.keys(VT.esp), extras = Object.keys(VT.esc).filter(c => !VT.esp[c]);
   const pend = claves.filter(c => (VT.esc[c] || 0) < VT.esp[c].n), comp = claves.filter(c => (VT.esc[c] || 0) >= VT.esp[c].n);
@@ -2627,7 +2637,7 @@ function vtComparar(v) {
 }
 function vtPintarResultado(x, cab) {
   const C = vtComparar(VT), bien = !C.faltan.length && !C.sobran.length;
-  x.innerHTML = cab + '<div class="vtRes ' + (bien ? "ok" : "mal") + '"><b>' + (bien ? "✓ Todo llegó completo." : "Hay diferencias.") + '</b> ' + C.t.esc + " piezas escaneadas de " + C.t.esp + " según SICAR" +
+  x.innerHTML = cab + '<div class="vtRes ' + (bien ? "ok" : "mal") + '"><b>' + (bien ? "✓ Todo llegó completo." : "Hay diferencias.") + '</b> ' + (C.t.esc === 1 ? "1 pieza escaneada de " : C.t.esc + " piezas escaneadas de ") + C.t.esp + " según SICAR" +
     (C.pzFaltan ? " · faltan " + C.pzFaltan : "") + (C.pzSobran ? " · sobran o no venían " + C.pzSobran : "") + ". Verificó " + esc(VT.quien) + " · terminada el " + vtFechaHora(VT.fin) + ".</div>" +
     '<div class="vtBtns"><button type="button" class="invbtn lleno" id="vtPdfOtra">Abrir el reporte PDF</button><button type="button" class="invbtn" id="vtCerrar">Cerrar</button></div>' +
     '<p style="font-size:13px;color:var(--ink-3)">Si la hoja no se abrió, permite las ventanas emergentes de esta página y toca «Abrir el reporte PDF». El reporte queda disponible en «Último reporte».</p>';
@@ -2666,7 +2676,7 @@ function vtPdf(v) {
     "@media print{.boton{display:none}body{margin:0}}tr{break-inside:avoid}" +
     '</style></head><body><button class="boton" onclick="print()">Imprimir / Guardar PDF</button>' +
     '<div class="enc"><h1>Verificación de traspaso · folio' + (tr.length > 1 ? "s " : " ") + esc(folios) + '<small>' +
-      tr.map(z => "Folio " + z.folio + ": " + esc(vtNombreSuc(z.suc_ori, z.alias_ori)) + " → " + esc(vtNombreSuc(z.suc_des, z.alias_des)) + ", salió el " + esc(z.fecha) + ", " + z.piezas + " pzas según SICAR").join("<br>") +
+      tr.map(z => "Folio " + z.folio + ": " + esc(vtNombreSuc(z.suc_ori, z.alias_ori)) + " → " + esc(vtNombreSuc(z.suc_des, z.alias_des)) + ", salió el " + esc(z.fecha) + ", " + pl(z.piezas, "pza", "pzas") + " según SICAR").join("<br>") +
       '<br>Verificó: <b>' + esc(v.quien || "—") + '</b>' + (v.cuenta ? " (" + esc(v.cuenta) + ")" : "") + " · empezó " + vtFechaHora(v.inicio) + " · terminó " + ff + '</small></h1><span class="logo">MAKMEX</span></div>' +
     '<div class="res ' + (bien ? "ok" : "mal") + '"><b>' + (bien ? "COMPLETO: llegó todo lo que dice SICAR." : "CON DIFERENCIAS: revisar antes de aplicar el traspaso en SICAR.") + '</b></div>' +
     '<div class="kv"><div><b class="num">' + C.t.esp + '</b><span>piezas según SICAR</span></div><div><b class="num">' + C.t.esc + '</b><span>piezas recibidas (escaneadas)</span></div>' +
@@ -2780,13 +2790,13 @@ function pintarEntradas() {
   if (EH.modo === "hist" && EH.a >= hoyStr()) ehCargar(true);
   const C = D.compras.filter(c => c.status === 1 && !c.gasto);
   const pz = C.reduce((a, c) => a + Number(c.piezas || 0), 0);
-  $("#entResumen").textContent = C.length ? C.length + (C.length === 1 ? " entrada · " : " entradas · ") + pz + " piezas" : "";
+  $("#entResumen").textContent = C.length ? C.length + (C.length === 1 ? " entrada · " : " entradas · ") + pl(pz, "pieza", "piezas") + "" : "";
   $("#entradas").innerHTML = C.length ? C.map(c => '<button class="fila" data-id="' + c.com_id + '"><div class="h num">' + hora(c.fecha) + '</div><div class="q"><div class="a">Entrada ' + (c.folio && c.folio !== "-" ? esc(c.folio) : c.com_id) + '</div><div class="b">' + c.renglones + (c.renglones === 1 ? " artículo" : " artículos") + '</div></div><div class="m num">' + Number(c.piezas || 0) + '<small>pzas</small></div></button>').join("")
     : '<div class="vacio">Hoy no ha entrado mercancía a CEDIS.</div>';
   $("#entradas").querySelectorAll(".fila").forEach(b => b.addEventListener("click", () => {
     const c = D.compras.find(x => x.com_id === +b.dataset.id); const det = D.comprasDet.filter(d => d.com_id === c.com_id);
-    abrirCajon("Entrada " + (c.folio && c.folio !== "-" ? c.folio : c.com_id), "CEDIS · " + hora(c.fecha) + " · " + Number(c.piezas || 0) + " piezas",
-      '<h4>Artículos</h4>' + det.map(d => '<div class="art' + (d.borrado ? " borrado" : "") + '">' + fotoHtml(d.clave) + '<div><div class="c">' + esc(d.clave) + '</div><div class="d">' + esc(d.descripcion) + '</div></div><div class="i num">' + Number(d.cantidad) + ' pz</div></div>').join(""));
+    abrirCajon("Entrada " + (c.folio && c.folio !== "-" ? c.folio : c.com_id), "CEDIS · " + hora(c.fecha) + " · " + pl(Number(c.piezas || 0), "pieza", "piezas") + "",
+      '<h4>Artículos</h4>' + (det.length ? "" : SIN_DET) + det.map(d => '<div class="art' + (d.borrado ? " borrado" : "") + '">' + fotoHtml(d.clave) + '<div><div class="c">' + esc(d.clave) + '</div><div class="d">' + esc(d.descripcion) + '</div></div><div class="i num">' + Number(d.cantidad) + ' pz</div></div>').join(""));
   }));
 }
 
@@ -2857,7 +2867,7 @@ function ehPintar() {
   const L = ehFiltrar(), vig = L.filter(c => Number(c.status) === 1);
   const pz = vig.reduce((a, c) => a + Number(c.piezas || 0), 0), dias = new Set(vig.map(c => (c.fecha || "").slice(0, 10))).size;
   $("#ehRes").textContent = L.length + (L.length === 1 ? " entrada" : " entradas") + " del " + thF(EH.de) + " al " + thF(EH.a) +
-    (L.length ? " · " + vig.length + " vigentes · " + (L.length - vig.length) + " canceladas · " + pz + " piezas (sin canceladas) en " + dias + (dias === 1 ? " día" : " días") : "");
+    (L.length ? " · " + vig.length + " vigentes · " + (L.length - vig.length) + " canceladas · " + pl(pz, "pieza", "piezas") + " (sin canceladas) en " + dias + (dias === 1 ? " día" : " días") : "");
   $("#ehLista").innerHTML = L.length ? L.map(c => { const can = Number(c.status) !== 1;
     return '<button class="fila' + (can ? " cancel" : "") + '" data-id="' + c.com_id + '"><div class="h num">' + hora(c.fecha) + '<small>' + thF((c.fecha || "").slice(0, 10)).slice(0, 5) + '</small></div>' +
       '<div class="q"><div class="a">Entrada ' + esc(ehFolio(c)) + (ehEtq(c) ? '<span class="lt">' + esc(ehEtq(c)) + '</span>' : '') + (can ? '<span class="est">Cancelada</span>' : '') + '</div><div class="b">' + thF((c.fecha || "").slice(0, 10)) + ' · ' +
@@ -2867,7 +2877,7 @@ function ehPintar() {
 }
 async function ehAbrir(id) {
   const c = EH.filas.find(x => x.com_id === id); if (!c) return;
-  const tit = "Entrada " + ehFolio(c), sub = "CEDIS · " + thF(c.fecha) + " · " + Number(c.piezas || 0) + " piezas" + (ehEtq(c) ? " · " + ehEtq(c) : "") + (Number(c.status) !== 1 ? " · CANCELADA" : "");
+  const tit = "Entrada " + ehFolio(c), sub = "CEDIS · " + thF(c.fecha) + " · " + pl(Number(c.piezas || 0), "pieza", "piezas") + (ehEtq(c) ? " · " + ehEtq(c) : "") + (Number(c.status) !== 1 ? " · CANCELADA" : "");
   abrirCajon(tit, sub, '<div class="vacio">Cargando artículos…</div>');
   try {
     const det = await q("sicar_compra_detalle", "select=com_id,clave,descripcion,cantidad,borrado&suc=eq.1&com_id=eq." + id + "&order=com_id,orden,art_id");
@@ -3365,7 +3375,7 @@ async function lcAsignar(origen, lote) {
 }
 async function lcArticulos(suc, cid) {
   const c = LC.compras[lcK(suc, cid)] || {com_id: cid}, tit = "Entrada " + lcFolioTx(c);
-  abrirCajon(tit, "CEDIS · " + thF(c.fecha) + " · " + Number(c.piezas || 0) + " piezas", '<div class="vacio">Cargando artículos…</div>');
+  abrirCajon(tit, "CEDIS · " + thF(c.fecha) + " · " + pl(Number(c.piezas || 0), "pieza", "piezas"), '<div class="vacio">Cargando artículos…</div>');
   try {
     const det = await q("sicar_compra_detalle", "select=clave,descripcion,cantidad,borrado&suc=eq." + suc + "&com_id=eq." + cid + "&order=com_id,orden,art_id");
     if ($("#cajonTitulo").textContent !== tit) return;
@@ -3533,7 +3543,7 @@ function rcEscanear(valor) {
   const n = RC.recibos.filter(r => r.upc === u).length, up = RC.upcs[u], sk = RC.piezas[u] || [];
   RC.abierto = ""; RC.nuevo = u;
   if (!up) rcAviso("ojo", "UPC nuevo: " + u + " · 1 caja", "Se guarda sin SKU; el robot lo busca y aquí se corrige.");
-  else if (!sk.length) rcAviso("ojo", "+1 · UPC " + u + " sin SKU · " + n + " cajas", up.descripcion || "");
+  else if (!sk.length) rcAviso("ojo", "+1 · UPC " + u + " sin SKU · " + pl(n, "caja", "cajas"), up.descripcion || "");
   else rcAviso("bien", "+1 · " + sk.map(p => p.sku + (p.piezas > 1 ? " ×" + p.piezas : "")).join(" + ") + " · " + n + (n === 1 ? " caja" : " cajas"), (up.marca ? up.marca + " · " : "") + (up.descripcion || "") + (up.estado === "sugerido" ? " (SKU sugerido, sin confirmar)" : ""));
   rcPintar(); rcSubir();
 }
@@ -4211,14 +4221,14 @@ function ctEdadHtml(cs) {
     if (!c.t) return "";
     const w = c.t / tot * 100;
     const r = '<rect data-cubeta="' + i + '" x="' + x.toFixed(2) + '" y="0" width="' + Math.max(w - .4, .4).toFixed(2) +
-      '" height="22" rx="2" fill="' + CT_CUBETAS[i][1] + '"><title>' + CT_CUBETAS[i][0] + ": " + pesosC(c.t) + " en " + c.n +
+      '" height="22" rx="2" fill="' + CT_CUBETAS[i][1] + '"><title>' + CT_CUBETAS[i][0] + ": " + pesos(c.t) + " en " + c.n +
       (c.n === 1 ? " factura" : " facturas") + " · ver en Cartera" + '</title></rect>';
     x += w; return r;
   }).join("");
   return '<svg class="ctSvg" viewBox="0 0 100 22" preserveAspectRatio="none" style="height:22px" role="img" aria-label="Antigüedad de la cartera en días de atraso; cada cubeta abre Cartera filtrada">' + partes + '</svg>' +
     '<div class="ctEdadLey">' + cs.map((c, i) => c.t ?
       '<button type="button" data-cubeta="' + i + '" title="Ver estas facturas en Cartera"><i style="background:' + CT_CUBETAS[i][1] + '"></i>' +
-      CT_CUBETAS[i][0] + " · " + pesosC(c.t) + " (" + c.n + ")</button>" : "").join("") + '</div>';
+      CT_CUBETAS[i][0] + " · " + pesos(c.t) + " (" + c.n + ")</button>" : "").join("") + '</div>';
 }
 const CT_PERS = [["90d", "90 días"], ["12m", "12 meses"], ["año", "este año"]];
 function ctMesesRango() {             // meses CONTINUOS del periodo elegido: un mes sin facturas vale 0, nunca se salta
@@ -5905,7 +5915,7 @@ function pdfNegativos(s, L, otrasTxt) {
     '</style></head><body>' +
     '<button class="boton" onclick="print()">Imprimir / Guardar PDF</button>' +
     '<div class="enc"><h1>Existencias en negativo · ' + esc(SUCS[s]) + '<small>Según SICAR · hoja impresa el ' + ff + '</small></h1><span class="logo">MAKMEX</span></div>' +
-    '<p style="margin:6px 0 10px;font-size:13px;color:#555"><b>' + L.length + (L.length === 1 ? " clave" : " claves") + " · " + pz + " piezas · " + pesos(tot) + ' a precio de lista.</b> Cuenta cada clave en la tienda, anota lo que hay en «Real» y corrige en SICAR la entrada o el traspaso que faltó capturar.</p>' +
+    '<p style="margin:6px 0 10px;font-size:13px;color:#555"><b>' + L.length + (L.length === 1 ? " clave" : " claves") + " · " + pl(pz, "pieza", "piezas") + " · " + pesos(tot) + ' a precio de lista.</b> Cuenta cada clave en la tienda, anota lo que hay en «Real» y corrige en SICAR la entrada o el traspaso que faltó capturar.</p>' +
     '<table><thead><tr><td></td><td></td><td>Clave</td><td style="text-align:center">SICAR</td><td style="text-align:right">Valor</td><td style="text-align:center">Real</td></tr></thead>' + cuerpo + "</table>" +
     '<div style="text-align:right;font-weight:700;padding:8px 7px">Total: ' + pz + ' piezas · ' + pesos(tot) + "</div>" +
     '<div class="pie"><div>Contó (nombre y firma)</div><div>Corrigió en SICAR</div><div>Fecha</div></div>' +
@@ -5922,8 +5932,8 @@ function pintarDinero() {
   const M = agruparDinero();
   const muerto = Object.values(M).filter(m => m.diasG == null || m.diasG > 180).reduce((a, m) => a + m.valor, 0);
   const comp = D.comprasSinVenta.reduce((a, c) => a + Number(c.valor_hoy || 0), 0);
-  $("#dineroSub").textContent = "inventario a precio de lista · " + pesos(tot) + " · " + totPz + " piezas";
-  $("#dineroResumen").innerHTML = "<b>" + pesos(muerto) + "</b> (" + (tot ? Math.round(muerto / tot * 100) : 0) + " %) no ha vendido ni una pieza en 180 días en ninguna tienda · compras de 90 días sin venta: <b>" + pesos(comp) + "</b> (" + D.comprasSinVenta.length + " modelos)";
+  $("#dineroSub").textContent = "inventario a precio de lista · " + pesos(tot) + " · " + pl(totPz, "pieza", "piezas") + "";
+  $("#dineroResumen").innerHTML = "<b>" + pesos(muerto) + "</b> (" + (tot ? Math.round(muerto / tot * 100) : 0) + " %) no ha vendido ni una pieza en 180 días en ninguna tienda · compras de 90 días sin venta: <b>" + pesos(comp) + "</b> (" + pl(D.comprasSinVenta.length, "modelo", "modelos") + ")";
   // filtros
   $("#fSuc").innerHTML = [[0, "Todas"], [1, "CEDIS"], [3, "CDMX"], [2, "Denmor"], [4, "Monterrey"]].map(([k, v]) => '<button class="chip' + (UI.dSuc === k ? " sel" : "") + '" data-k="' + k + '">' + v + '</button>').join("") +
     (UI.dSuc ? '<button class="chip ghost' + (UI.dDonde === "aqui" ? " sel" : "") + '" data-donde="aqui">sin venta en esa tienda</button><button class="chip ghost' + (UI.dDonde === "global" ? " sel" : "") + '" data-donde="global">en ninguna tienda</button>' : "");
@@ -5938,7 +5948,7 @@ function pintarDinero() {
   // lista
   const L = filtroDinero(M);
   const valL = L.reduce((a, m) => a + m.valor, 0), pzL = L.reduce((a, m) => a + m.piezas, 0);
-  $("#dineroCuenta").textContent = L.length + " modelos · " + pzL + " piezas · " + pesos(valL);
+  $("#dineroCuenta").textContent = pl(L.length, "modelo", "modelos") + " · " + pl(pzL, "pieza", "piezas") + " · " + pesos(valL);
   const dias = d => d == null ? "nunca" : d + " d";
   $("#dormido").innerHTML = L.length ? L.slice(0, UI.dMax).map(m => {
     const liq = D.liq.get(m.modelo);
@@ -5965,12 +5975,12 @@ $("#dBusca").addEventListener("input", () => { UI.dBusca = $("#dBusca").value; U
 
 function pintarLiquidacion(M) {
   const L = [...D.liq.values()].map(l => ({...l, m: M[l.modelo]})).sort((a, b) => ((b.m && b.m.valor) || 0) - ((a.m && a.m.valor) || 0));
-  $("#liqCuenta").textContent = L.length ? L.length + " modelos · " + pesos(L.reduce((a, l) => a + ((l.m && l.m.valor) || 0), 0)) + " a lista" : "nada todavía";
+  $("#liqCuenta").textContent = L.length ? pl(L.length, "modelo", "modelos") + " · " + pesos(L.reduce((a, l) => a + ((l.m && l.m.valor) || 0), 0)) + " a lista" : "nada todavía";
   $("#liquidacion").innerHTML = L.length ? L.map(l => '<div class="dfila">' + fotoHtml(l.modelo) + '<div><div class="k">' + esc(l.modelo) + '</div><div class="d">' + esc((l.m && l.m.desc) || "") + " · " + esc(l.usuario || "") + " · " + esc((l.ts || "").slice(0, 10)) + '</div>' + (l.m ? '<div class="st">' + [1, 3, 2, 4].filter(s => l.m.por[s]).map(s => '<span>' + SUCS[s].slice(0, 3) + " " + l.m.por[s].piezas + "</span>").join("") + "</div>" : "") + '</div><div class="p num"><b>' + (l.m && l.m.pd ? pesos(l.m.pd) : "—") + '</b><small>lista ' + (l.m ? pesos(l.m.precio1) : "") + '</small></div></div>').join("") : '<div class="vacio">Marca «Liquidar» en los modelos que quieras sacar a precio distribuidor.</div>';
 }
 function pintarComprasSinVenta() {
   const C = D.comprasSinVenta;
-  $("#comprasCuenta").textContent = C.length ? C.length + " modelos · " + C.reduce((a, c) => a + Number(c.piezas_compradas || 0), 0) + " pzas compradas · " + pesos(C.reduce((a, c) => a + Number(c.valor_hoy || 0), 0)) + " en existencia hoy" : "ninguna";
+  $("#comprasCuenta").textContent = C.length ? pl(C.length, "modelo", "modelos") + " · " + pl(C.reduce((a, c) => a + Number(c.piezas_compradas || 0), 0), "pza comprada", "pzas compradas") + " · " + pesos(C.reduce((a, c) => a + Number(c.valor_hoy || 0), 0)) + " en existencia hoy" : "ninguna";
   $("#comprasSinVenta").innerHTML = C.length ? C.slice(0, 150).map(c => '<div class="dfila">' + fotoHtml(c.modelo) + '<div><div class="k">' + esc(c.modelo) + '</div><div class="d">' + esc(c.descripcion || "") + '</div><div class="st"><span>compró ' + Number(c.piezas_compradas) + ' el ' + esc((c.ultima || "").slice(0, 10)) + '</span><span>hoy ' + Number(c.piezas_hoy || 0) + ' pzas</span></div></div><div class="p num"><b>' + pesos(c.valor_hoy) + '</b></div></div>').join("") : '<div class="vacio">Todo lo comprado en 90 días ha vendido al menos una pieza.</div>';
 }
 const TIPO_TXT = {pin_entrar: "entró", pin_salir: "salió", pin_fallo: "PIN incorrecto", pin_bloqueo: "tienda bloqueada", nota: "nota", revisado: "revisado", liquidar: "a liquidación", liquidar_quitar: "fuera de liquidación", reparto_pedir: "pidió", reparto_atendido: "atendido", faltante: "faltante", conteo: "conteo", recepcion: "recepción", entrega_efectivo: "entrega de efectivo", accion_rechazada: "sin permiso", empleado_alta: "alta de persona", empleado_baja: "baja de persona", empleado_pin: "cambio de PIN", cuenta_asignar: "cuenta asignada"};
@@ -6352,7 +6362,7 @@ function czTotales() {
   }
   $("#czTotal").textContent = pesosC(c.total);
   const pz = CZ.items.reduce((a, it) => a + Number(it.n || 0), 0);
-  $("#czResumen").textContent = CZ.items.length ? CZ.items.length + (CZ.items.length === 1 ? " renglón · " : " renglones · ") + pz + " pzas" : "";
+  $("#czResumen").textContent = CZ.items.length ? CZ.items.length + (CZ.items.length === 1 ? " renglón · " : " renglones · ") + pl(pz, "pza", "pzas") : "";
 }
 const CZ_IVAS = {inc: "IVA incluido (desglosado)", mas: "+ IVA 16 %", sin: "Sin IVA"};
 function czPintaIva() {
@@ -7235,7 +7245,7 @@ function invPantallaArranque(cuerpo) {
 }
 function invPantallaConteo(cuerpo, claveNueva) {
   const t = invTotales();
-  $("#invResumen").textContent = SUCS[INV.suc] + " · " + invAlcanceTxt() + (t.piezas ? " · " + t.claves + " claves · " + t.piezas + " piezas" : "");
+  $("#invResumen").textContent = SUCS[INV.suc] + " · " + invAlcanceTxt() + (t.piezas ? " · " + pl(t.claves, "clave", "claves") + " · " + pl(t.piezas, "pieza", "piezas") : "");
   if (INV_ST.otra) {
     cuerpo.innerHTML = (INV_ST.otra.cerrado
       ? '<div class="aviso bad">Este inventario ya se <b>' + (INV_ST.otra.cerrado === "terminado" ? 'terminó y guardó' : INV_ST.otra.cerrado === "descartado" ? 'descartó' : 'terminó o descartó') + '</b> en otro dispositivo' + (INV_ST.otra.inv ? ' (inventario #' + INV_ST.otra.inv + ', está en la lista de terminados)' : '') + '. Esta copia ya no se guarda para no duplicarlo.</div>'
@@ -7274,7 +7284,7 @@ function invPantallaConteo(cuerpo, claveNueva) {
   });
   $("#invBorrar").addEventListener("click", async () => {
     const tt = invTotales();
-    if (!confirm("¿Descartar este inventario de " + SUCS[INV.suc] + "? (" + tt.piezas + " piezas en " + tt.claves + " claves). No se guarda; queda anotado en la bitácora.")) return;
+    if (!confirm("¿Descartar este inventario de " + SUCS[INV.suc] + "? (" + pl(tt.piezas, "pieza", "piezas") + " en " + pl(tt.claves, "clave", "claves") + "). No se guarda; queda anotado en la bitácora.")) return;
     try { if (INV.nube) { const r = await rpc("inventario_borrador_borrar", {p_token: invToken(), p_id: INV.id}); if (r && !r.ok) { toast(r.error, true); return; } } }
     catch (e) { if (invErrorPin(e, () => $("#invBorrar") && $("#invBorrar").click())) return; toast(e.message, true); return; }
     clearTimeout(INV_ST.timer);
@@ -7637,7 +7647,7 @@ async function icSubirRc() {
   IC.rcPend = {};
   try {
     const r = await rpc("invc_reconteo_guardar", {p_token: invToken(), p_comp: IC.comp.id, p_items: pend});
-    if (r && r.ok) { IC.comp.reconteo = Object.assign({}, IC.comp.reconteo || {}, pend); IC.sub = "Reconteo guardado · " + r.recontadas + " claves"; return true; }
+    if (r && r.ok) { IC.comp.reconteo = Object.assign({}, IC.comp.reconteo || {}, pend); IC.sub = "Reconteo guardado · " + pl(r.recontadas, "clave", "claves"); return true; }
     IC.rcPend = Object.assign({}, pend, IC.rcPend);
     IC.sub = r && r.error === "estado" ? "Este inventario ya no está en reconteo." : "No se guardó el reconteo: " + ((r && r.error) || "error");
     if (r && r.error === "estado") icCargar(true);
@@ -8012,7 +8022,7 @@ function spPintar(nueva) {
 }
 function spResultado(x, cab, K) {
   const bien = !K.faltan && !K.sobran, C = SP.cmp;
-  x.innerHTML = cab + '<div class="vtRes ' + (bien ? "ok" : "mal") + '"><b>' + (bien ? "✓ Pedido surtido completo." : "Surtido con diferencias.") + '</b> ' + K.got + " de " + K.esp + " piezas" +
+  x.innerHTML = cab + '<div class="vtRes ' + (bien ? "ok" : "mal") + '"><b>' + (bien ? "✓ Pedido surtido completo." : "Surtido con diferencias.") + '</b> ' + K.got + " de " + pl(K.esp, "pieza", "piezas") +
       (K.faltan ? " · faltan " + K.faltan : "") + (K.sobran ? " · no van / de más " + K.sobran : "") + ". Surtió " + esc(SP.quien) + " · terminado el " + vtFechaHora(SP.fin) + "</div>" +
     '<div class="spPaso"><b>Siguiente paso:</b> en la mesa de empaque, crea en SICAR el traspaso de CEDIS a ' + esc(SUCS[SP.des]) + ' escaneando otra vez cada pieza. Cuando el traspaso aparezca en el tablero (unos minutos), toca «Comparar con el traspaso de SICAR» para confirmar que el segundo escaneo coincide con este surtido.</div>' +
     '<div class="vtBtns"><button type="button" class="invbtn lleno" id="spCmpB">Comparar con el traspaso de SICAR</button><button type="button" class="invbtn" id="spPdfB">Reporte PDF del surtido</button>' +
@@ -8490,7 +8500,7 @@ function piFicha(p) {
   const hd = Number(p.precio_hd) > 0 ? 'HD $' + Number(p.precio_hd).toLocaleString("en-US") : 'sin HD';
   return '<div class="piCard ' + (nuevo ? p.decision : "reg") + '" data-pim="' + esc(p.modelo) + '">' + piImg(p, "ft") +
     '<div style="min-width:0"><div class="k">' + esc(p.modelo) + '</div><div class="d">' + esc((p.marca || "") + " · " + (p.categoria || "")) + '</div><div class="d">' + esc(p.descripcion || "") + '</div>' +
-    '<div class="n"><span>' + hd + '</span><span>% <input class="pct" type="number" step="0.01" min="0.3" max="2" value="' + (Number(p.pct_hd) > 0 ? Number(p.pct_hd).toFixed(2) : "") + '" data-pipct="' + esc(p.modelo) + '" aria-label="% HD"' + (piConHd(p) || nuevo ? '' : ' title="precio directo: no sale de HD × %"') + '></span>' +
+    '<div class="n"><span>' + hd + '</span><span>× <input class="pct" type="number" step="0.01" min="0.3" max="2" value="' + (Number(p.pct_hd) > 0 ? Number(p.pct_hd).toFixed(2) : "") + '" data-pipct="' + esc(p.modelo) + '" aria-label="factor sobre el precio de Home Depot"' + (piConHd(p) || nuevo ? '' : ' title="precio directo: no sale de HD × %"') + '></span>' +
     '<b class="num">' + pesos(v.AA) + '</b><span class="piChip ' + s[0] + '">' + s[1] + '</span>' + dec + met + '</div></div>' +
     '<div class="acc">' + (nuevo ? '<button type="button" class="invbtn lleno" data-piok="' + esc(p.modelo) + '">Aprobar</button><button type="button" class="invbtn rojo" data-pino="' + esc(p.modelo) + '">Rechazar</button>' : '') +
     '<button type="button" class="invbtn" data-piver="' + esc(p.modelo) + '">Abrir dashboard</button></div></div>';
@@ -8569,7 +8579,7 @@ async function piDecidir(m, d) {
 }
 async function piIngresar() {
   const n = piNuevos().filter(p => p.decision === "aprobado").length, r = piNuevos().filter(p => p.decision === "rechazado").length;
-  if (!confirm("¿Ingresar " + n + " productos aprobados al catálogo" + (r ? " y borrar " + r + " rechazados" : "") + "? Después se genera el Excel para SICAR con el comando de la Mac.")) return;
+  if (!confirm("¿Ingresar " + (n === 1 ? "1 producto aprobado" : n + " productos aprobados") + " al catálogo" + (r ? " y borrar " + (r === 1 ? "1 rechazado" : r + " rechazados") : "") + "? Después se genera el Excel para SICAR con el comando de la Mac.")) return;
   try {
     const res = await rpc("pi_ingresar", {});
     $("#piPaso").innerHTML = '<div class="piPaso"><b>✓ ' + res.ingresados + ' productos ingresados al catálogo' + (res.borrados ? ' · ' + res.borrados + ' rechazados borrados' : '') + '.</b><br>Siguiente paso en la Mac: <b>ingresar_nuevos.command</b> (genera el Excel ESTANDAR para SICAR, acomoda las fotos y prepara la página). Luego el operador los mete a compra en SICAR.</div>';
@@ -8964,7 +8974,7 @@ async function piXls(productos, nombre, conCarac) {
     a.href = URL.createObjectURL(new Blob([xlsCfb(xlsBiff(filas))], {type: "application/vnd.ms-excel"}));
     a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     const extra = fuera.concat(avisos);
-    toast(nombre + ": " + (filas.length - 1) + " renglones de " + (filas.length - 1) / 7 + " productos" + (extra.length ? " · OJO: " + extra.join(" · ").slice(0, 160) : ""), extra.length > 0);
+    toast(nombre + ": " + pl(filas.length - 1, "renglón", "renglones") + " de " + pl((filas.length - 1) / 7, "producto", "productos") + (extra.length ? " · OJO: " + extra.join(" · ").slice(0, 160) : ""), extra.length > 0);
     const van = new Set(filas.slice(1).map(x => x[0].replace(/-(AA|[A-F])$/, ""))), cortas = [...van].filter(m => conCarac && (PI.carac[m] || "").length === 600);
     $("#piPaso").innerHTML = (fuera.length ? '<div class="piPaso" id="piXlsFuera"><b>' + fuera.length + (fuera.length === 1 ? ' producto no va' : ' productos no van') + ' en este Excel:</b> ' + esc(fuera.join(" · ")) + '</div>' : "") +
       (cortas.length ? '<div class="piPaso" id="piXlsCortas" style="border-color:var(--bad,#b3261e);background:var(--bad-soft,#fbe9e7)"><b>OJO: ' + cortas.length + (cortas.length === 1 ? ' producto lleva' : ' productos llevan') + ' la columna CARACTERISTICAS recortada a 600 letras.</b> Si en SICAR está completa, importar este Excel la acortaría.</div>' : "");
